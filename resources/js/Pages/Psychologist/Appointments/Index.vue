@@ -85,7 +85,7 @@
                     <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="12" height="12" rx="2" /><path d="m15 10 6-3v10l-6-3" /></svg>{{ t('psychologistAppointments.joinRoom') }}
                   </Link>
                   <button v-else-if="canStartCall(a)" type="button" @click="startCall(a)" :disabled="startingCallId === a.id" class="appointment-primary" :title="t('psychologistAppointments.startVideoCall')">{{ startingCallId === a.id ? t('psychologistAppointments.starting') : t('psychologistAppointments.startCall') }}</button>
-                  <button v-if="normalizeStatus(a.status) === 'completed'" type="button" @click="onNotesClick(a, $event)" class="appointment-primary" :title="t('psychologistAppointments.editNotes')">{{ t('psychologistAppointments.notes') }}</button>
+                  <button v-if="a.has_legacy_notes" type="button" class="appointment-secondary" @click="openLegacyNotes(a)">{{ t('psychologistAppointments.legacyNotes') }}</button>
                   <button v-if="canCancelAppointment(a)" type="button" @click="cancelWithReason(a)" :disabled="savingId === a.id" class="appointment-secondary text-red-600 hover:border-red-200 hover:bg-red-50" :title="t('psychologistAppointments.cancelAppointment')">{{ t('psychologistAppointments.cancel') }}</button>
                   <button v-else-if="showCancelDisabled(a)" type="button" disabled class="appointment-secondary cursor-not-allowed text-gray-400" :title="t('psychologistAppointments.cancelDisabled')">{{ t('psychologistAppointments.cancel') }}</button>
                   <button v-if="currentUser && String(currentUser.role || '').toUpperCase() === 'PSYCHOLOGIST'" type="button" @click="openReportForPatient(a)" class="flex h-10 w-10 items-center justify-center rounded-xl text-gray-400 transition hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-200" :title="t('psychologistAppointments.reportPatient')" :aria-label="t('psychologistAppointments.reportPatient')">
@@ -645,59 +645,25 @@ async function fetchJson(url, options = {}) {
   return data
 }
 
-// Open and edit (or create) session notes for an appointment
-async function openEditNotes(a) {
-  if (!a?.id) return
+async function openLegacyNotes(appointment) {
   try {
-    const sessionResp = await fetchJson(`/appointments/${a.id}/session`, { method: 'GET' })
-    const session = sessionResp?.session || null
-    if (!session) {
-      Swal.fire({ toast: true, position: 'top-end', icon: 'error', title: t('psychologistAppointments.noSessionFound'), showConfirmButton: false, timer: 3000 })
-      return
-    }
+    const { note } = await fetchJson(`/appointments/${appointment.id}/session-note`, { method: 'GET' })
+    if (!note || !notesRef.value) return
 
-    let note = null
-    try {
-      const data = await fetchJson(`/appointments/${a.id}/session-note`, { method: 'GET' })
-      note = data?.note || null
-    } catch (err) {
-      note = null
-    }
-
-    const payload = await notesRef.value
-      ? await notesRef.value.open({
-          appointment_session_id: session.id,
-          session_date: (note && note.session_date) || session.started_at,
-          session_duration: (note && note.session_duration) || session.duration_minutes || 0,
-          session_mode: (note && note.session_mode) || 'video_audio',
-          risk_level: (note && note.risk_level) || 'none',
-          subjective: (note && note.subjective) || '',
-          objective: (note && note.objective) || '',
-          assessment: (note && note.assessment) || '',
-          intervention: (note && note.intervention) || '',
-          plan: (note && note.plan) || '',
-        })
-      : null
-
+    const { appointment_session_id, session_date, session_duration, session_mode, risk_level, subjective, objective, assessment, intervention, plan } = note
+    const payload = await notesRef.value.open({
+      appointment_session_id, session_date, session_duration, session_mode, risk_level,
+      subjective, objective, assessment, intervention, plan,
+    })
     if (!payload) return
 
-    if (note && note.id) {
-      await fetchJson(`/appointment-session-notes/${note.id}`, {
-        method: 'PATCH',
-        body: JSON.stringify(payload),
-      })
-      Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: t('psychologistAppointments.notesUpdated'), showConfirmButton: false, timer: 3000 })
-    } else {
-      await fetchJson(`/appointment-session-notes`, {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      })
-      Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: t('psychologistAppointments.notesCreated'), showConfirmButton: false, timer: 3000 })
-    }
-  } catch (e) {
-    console.error('Failed opening/updating notes', e)
-    const msg = e?.message || t('psychologistAppointments.notesError')
-    Swal.fire({ toast: true, position: 'top-end', icon: 'error', title: msg, showConfirmButton: false, timer: 4000 })
+    await fetchJson(`/appointment-session-notes/${note.id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    })
+    Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: t('psychologistAppointments.notesUpdated'), showConfirmButton: false, timer: 3000 })
+  } catch (error) {
+    Swal.fire({ toast: true, position: 'top-end', icon: 'error', title: error.message || t('psychologistAppointments.notesError'), showConfirmButton: false, timer: 4000 })
   }
 }
 
@@ -813,26 +779,6 @@ onBeforeUnmount(() => {
   clearTimeout(errorTimer)
 })
 
-// Notes button click animation: briefly add a class then open modal
-function onNotesClick(a, ev) {
-  try {
-    const btn = ev?.currentTarget || ev?.target
-    if (btn && btn.classList) {
-      btn.classList.remove('btn-click-anim')
-      void btn.offsetWidth
-      btn.classList.add('btn-click-anim')
-      const cleanup = () => {
-        btn.classList.remove('btn-click-anim')
-        btn.removeEventListener('animationend', cleanup)
-      }
-      btn.addEventListener('animationend', cleanup)
-    }
-  } catch (err) {
-    // ignore animation errors
-  }
-
-  openEditNotes(a)
-}
 </script>
 
 <style scoped>
@@ -849,13 +795,4 @@ function onNotesClick(a, ev) {
   text-align: right;
 }
 
-.notes-btn { will-change: background-color, color, border-color; }
-.notes-btn:hover { background-color: rgb(89 151 172 / var(--tw-bg-opacity, 1)); border-color: rgb(89 151 172 / var(--tw-bg-opacity, 1)); color: white !important; }
-.notes-btn:hover svg { color: white !important; }
-.btn-click-anim { animation: btnClick 240ms cubic-bezier(.2,.9,.2,1); }
-@keyframes btnClick {
-  0% { transform: scale(1); box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
-  30% { transform: scale(0.97); box-shadow: 0 6px 18px rgba(0,0,0,0.08); }
-  100% { transform: scale(1); box-shadow: 0 4px 10px rgba(0,0,0,0.06); }
-}
 </style>

@@ -1,7 +1,9 @@
 <script setup>
+import AuthLanguageSelector from '@/Components/AuthLanguageSelector.vue';
 import Checkbox from '@/Components/Checkbox.vue';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
+import PasswordInput from '@/Components/PasswordInput.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
@@ -63,7 +65,7 @@ const submit = () => {
 
     <div class="min-h-screen bg-gradient-to-br from-[#af5166] via-[#af5166] to-[#5997ac] flex items-center justify-center px-4 py-10">
         <div class="w-full max-w-md">
-            <div class="flex items-center justify-center mb-6">
+            <div class="mb-6 flex flex-col items-center gap-4">
                 <Link
                     :href="route('home')"
                     class="inline-flex items-center gap-3 rounded-2xl bg-white/95 px-4 py-3 shadow-xl ring-1 ring-white/40 backdrop-blur hover:bg-white transition"
@@ -72,6 +74,7 @@ const submit = () => {
                 >
                     <img src="/storage/aenhance.svg" alt="AEfhance" class="h-14 sm:h-16 w-auto object-contain" />
                 </Link>
+                <AuthLanguageSelector />
             </div>
 
             <div class="bg-white/95 backdrop-blur rounded-2xl shadow-2xl border border-white/30 overflow-hidden">
@@ -100,10 +103,8 @@ const submit = () => {
 
                         <div>
                             <InputLabel for="password" :value="t('auth.register.password')" />
-                            <TextInput
+                            <PasswordInput
                                 id="password"
-                                type="password"
-                                class="mt-1 block w-full"
                                 v-model="form.password"
                                 required
                                 autocomplete="current-password"

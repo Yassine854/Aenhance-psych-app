@@ -350,7 +350,7 @@
     </div>
 
     <VideoCallRating ref="ratingRef" />
-    <VideoCallSessionNotes ref="notesRef" />
+    <NotesBook v-if="followupPatient" :patient="followupPatient" for-appointment @close="closeFollowup" />
   </div>
 </template>
 
@@ -359,7 +359,7 @@ import { useI18n } from 'vue-i18n'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import VideoCallChat from './VideoCallChat.vue'
 import VideoCallRating from './VideoCallRating.vue'
-import VideoCallSessionNotes from './VideoCallSessionNotes.vue'
+import NotesBook from '@/Pages/Psychologist/Patients/NotesBook.vue'
 import VideoCallToolbar from './VideoCallToolbar.vue'
 import { callInteractionMessage, readCallInteraction, formatCallMessage } from '@/utils/callInteractions'
 // Chat state
@@ -533,7 +533,7 @@ const page = usePage()
 const authUser = computed(() => page.props?.value?.auth?.user ?? page.props?.auth?.user ?? null)
 
   const ratingRef = ref(null)
-  const notesRef = ref(null)
+const followupPatient = ref(null)
 
 const localBaseName = computed(() => {
   const fromProp = String(props.displayName || '').trim()
@@ -1589,47 +1589,23 @@ async function endSession() {
       // ignore
     }
 
-    if (props.role === 'psychologist') {
-      try {
-        const noteValues = notesRef.value ? await notesRef.value.open({
-          appointment_session_id: sessionId.value,
-          session_date: data?.session?.started_at || new Date().toISOString(),
-          session_duration: data?.session?.duration_minutes || 0,
-        }) : null
-
-        if (noteValues) {
-          try {
-            await fetchJson('/appointment-session-notes', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(noteValues),
-            })
-            Swal.fire({ 
-              icon: 'success', 
-              title: t('videoCall.notesSaved'), 
-              text: t('videoCall.notesSavedText'), 
-              confirmButtonColor: 'rgb(89, 151, 172)' // <-- CHANGE THIS LINE
-            })
-          } catch (e) {
-            console.error('Failed to save session notes', e)
-            Swal.fire({ 
-              icon: 'error', 
-              title: t('videoCall.couldNotSaveNotes'), 
-              confirmButtonColor: 'rgb(89, 151, 172)' // <-- CHANGE THIS LINE
-            })
-          }
-        }
-      } catch (e) {
-        // ignore modal errors
-      }
+    const session = data?.session
+    if (data?.patientId && (session?.duration_minutes > 0 || (session?.patient_joined_at && session?.psychologist_joined_at))) {
+      hangUp()
+      followupPatient.value = { id: data.patientId, recipient_appointment_id: props.appointmentId }
+    } else {
+      hangUpAndLeave()
     }
-
-    hangUpAndLeave()
   } catch (e) {
     error.value = e?.message ? String(e.message) : t('videoCall.error.endFailed')
   } finally {
     isEndingSession.value = false
   }
+}
+
+function closeFollowup() {
+  followupPatient.value = null
+  router.visit(props.backHref)
 }
 
 function hangUpAndLeave() {

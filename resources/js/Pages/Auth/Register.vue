@@ -1,10 +1,12 @@
 <script setup>
+import AuthLanguageSelector from '@/Components/AuthLanguageSelector.vue';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
+import PasswordInput from '@/Components/PasswordInput.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
-import { Head, Link, useForm } from '@inertiajs/vue3';
-import { computed, ref, watch } from 'vue'
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { getCountries } from '@/utils/countries'
 import { useProfileCities } from '@/composables/useProfileCities'
@@ -54,7 +56,6 @@ const form = useForm({
     patient_city: '',
     patient_phone: '',
     patient_country_code: '',
-    patient_profile_image: null,
 
     // Psychologist profile
     first_name: '',
@@ -72,17 +73,24 @@ const form = useForm({
     bio: '',
     price_per_session: '',
     profile_image: null,
-    diploma_files: [],
     cv_file: null,
 });
 
 const isPatient = computed(() => String(form.role || '').toUpperCase() === 'PATIENT')
 const isPsychologist = computed(() => String(form.role || '').toUpperCase() === 'PSYCHOLOGIST')
 
-const countriesList = ref(getCountries())
+const countriesList = getCountries().filter(country => country.isoCode !== 'IL')
+const registrationCities = {
+    Tunisia: [
+        'Ariana', 'Béja', 'Ben Arous', 'Bizerte', 'Gabès', 'Gafsa', 'Jendouba', 'Kairouan',
+        'Kasserine', 'Kébili', 'Le Kef', 'Mahdia', 'Manouba', 'Médenine', 'Monastir',
+        'Nabeul', 'Sfax', 'Sidi Bouzid', 'Siliana', 'Sousse', 'Tataouine', 'Tozeur',
+        'Tunis', 'Zaghouan',
+    ],
+}
 
 // Patient geo + phone
-const patientCountryCode = ref('')
+const patientCountryCode = ref('TN')
 const patientDialCode = ref('')
 const patientNationalNumber = ref('')
 
@@ -92,21 +100,21 @@ function syncPatientPhoneToForm() {
 }
 
 watch(patientCountryCode, (code) => {
-    const c = countriesList.value.find(x => x.isoCode === code)
+    const c = countriesList.find(x => x.isoCode === code)
     form.patient_country = c?.name || ''
     form.patient_city = ''
     patientDialCode.value = c?.dialCode || ''
     syncPatientPhoneToForm()
-})
+}, { immediate: true })
 
 watch([patientDialCode, patientNationalNumber], () => syncPatientPhoneToForm())
 
 const { cities: patientCities, citiesLoading: patientCitiesLoading } = useProfileCities(
-    form, 'patient_country', 'patient_city',
+    form, 'patient_country', 'patient_city', registrationCities,
 )
 
 // Psychologist geo + phone
-const countryCode = ref('')
+const countryCode = ref('TN')
 const dialCode = ref('')
 const nationalNumber = ref('')
 
@@ -116,16 +124,16 @@ function syncPhoneToForm() {
 }
 
 watch(countryCode, (code) => {
-    const c = countriesList.value.find(x => x.isoCode === code)
+    const c = countriesList.find(x => x.isoCode === code)
     form.country = c?.name || ''
     form.city = ''
     dialCode.value = c?.dialCode || ''
     syncPhoneToForm()
-})
+}, { immediate: true })
 
 watch([dialCode, nationalNumber], () => syncPhoneToForm())
 
-const { cities, citiesLoading } = useProfileCities(form)
+const { cities, citiesLoading } = useProfileCities(form, 'country', 'city', registrationCities)
 
 const daysOfWeek = computed(() => [
     { value: 0, label: t('auth.register.days.sunday') },
@@ -260,30 +268,49 @@ const flattenedAvailabilities = computed(() => {
 
 const step = ref(1)
 const stepError = ref('')
+const submissionError = ref('')
+const submissionSummary = ref(null)
+const preparingSubmission = ref(false)
+const isSubmitting = computed(() => preparingSubmission.value || form.processing)
+const submissionErrors = computed(() => [...new Set([
+    submissionError.value,
+    ...Object.values(form.errors),
+].filter(Boolean))])
 
-const patientProfileInput = ref(null)
-const diplomaInput = ref(null)
+function showSubmissionError(message) {
+    submissionError.value = message
+    nextTick(() => submissionSummary.value?.focus())
+}
+
+let stopInvalidListener
+let stopExceptionListener
+onMounted(() => {
+    stopInvalidListener = router.on('invalid', (event) => {
+        if (!form.processing) return
+        event.preventDefault()
+        const key = event.detail.response.status === 429 ? 'tooManyAttempts' : 'submissionFailed'
+        showSubmissionError(t(`auth.register.${key}`))
+    })
+    stopExceptionListener = router.on('exception', (event) => {
+        if (!form.processing) return
+        event.preventDefault()
+        showSubmissionError(t('auth.register.submissionFailed'))
+    })
+})
+onUnmounted(() => {
+    stopInvalidListener?.()
+    stopExceptionListener?.()
+})
+
 const cvInput = ref(null)
 const profileInput = ref(null)
-
-const patientImagePreview = computed(() => {
-    if (form.patient_profile_image) return URL.createObjectURL(form.patient_profile_image)
-    return ''
-})
 
 const imagePreview = computed(() => {
     if (form.profile_image) return URL.createObjectURL(form.profile_image)
     return ''
 })
 
-const diplomaLabel = computed(() => {
-  if (Array.isArray(form.diploma_files) && form.diploma_files.length) {
-    if (form.diploma_files.length === 1) return form.diploma_files[0].name
-    return `${form.diploma_files.length} files selected`
-  }
-  return 'Drag & drop or click'
-})
-const cvLabel = computed(() => form.cv_file?.name || 'Drag & drop or click')
+const cvLabel = computed(() => form.cv_file?.name || t('auth.register.dragDropOrClick'))
 
 function goNext() {
     stepError.value = ''
@@ -372,8 +399,12 @@ function goNextFromProfile() {
         stepError.value = 'Price per session is required.'
         return
     }
-    if (!Array.isArray(form.diploma_files) || form.diploma_files.length === 0) {
-        stepError.value = 'Diploma (PDF) is required.'
+    if (!form.bio.trim()) {
+        stepError.value = t('auth.register.bioRequired')
+        return
+    }
+    if (!form.profile_image) {
+        stepError.value = t('auth.register.profileImageRequired')
         return
     }
     if (!form.cv_file) {
@@ -393,10 +424,6 @@ function goPreviousFromAvailability() {
 function onFileChange(field, e) {
   const files = e?.target?.files || null
   if (!files) return
-  if (field === 'diploma_files') {
-    form[field] = Array.from(files)
-    return
-  }
   const file = files[0] || null
   form[field] = file
 }
@@ -404,23 +431,10 @@ function onFileChange(field, e) {
 function onDrop(field, e) {
     const files = e?.dataTransfer?.files
     if (!files || !files.length) return
-    if (field === 'patient_profile_image') {
-        const file = files[0]
-        if (!file.type.startsWith('image/')) return
-        form[field] = file
-        return
-    }
     if (field === 'profile_image') {
         const file = files[0]
         if (!file.type.startsWith('image/')) return
         form[field] = file
-        return
-    }
-    // diplomas/cv expect PDFs; allow multiple for diplomas
-    if (field === 'diploma_files') {
-        const arr = Array.from(files).filter(f => f.type === 'application/pdf')
-        if (!arr.length) return
-        form[field] = arr
         return
     }
     const file = files[0]
@@ -496,13 +510,20 @@ async function compressImageFile(file, maxKb = 1024) {
 }
 
 const submit = async () => {
+    if (isSubmitting.value) return
+    if (step.value === 1) return goNext()
+    if (step.value === 2 && isPsychologist.value) return goNextFromProfile()
+
     stepError.value = ''
+    submissionError.value = ''
+    form.clearErrors()
 
     if (isPsychologist.value) {
         clearAvailabilityErrors()
 
         if (!flattenedAvailabilities.value.length) {
             availabilityRequiredError.value = 'Please add at least one availability slot.'
+            showSubmissionError(availabilityRequiredError.value)
             return
         }
 
@@ -513,6 +534,7 @@ const submit = async () => {
             }
         }
         if (!availabilityOk) {
+            showSubmissionError(t('auth.register.availabilityInvalid'))
             return
         }
     }
@@ -522,21 +544,6 @@ const submit = async () => {
         availabilities: isPsychologist.value ? JSON.stringify(flattenedAvailabilities.value) : null,
     }))
 
-    // Compress profile images client-side if larger than 1024 KB
-    try {
-        if (form.patient_profile_image) {
-            const compressed = await compressImageFile(form.patient_profile_image, 1024);
-            form.patient_profile_image = compressed;
-        }
-        if (form.profile_image) {
-            const compressed = await compressImageFile(form.profile_image, 1024);
-            form.profile_image = compressed;
-        }
-    } catch (e) {
-        // If compression fails, proceed with original files
-        console.warn('Image compression failed:', e);
-    }
-
     // Validate patient DOB (must be >= 18)
     if (isPatient.value) {
         if (!form.patient_date_of_birth || !isAtLeastAge(form.patient_date_of_birth, 18)) {
@@ -545,9 +552,26 @@ const submit = async () => {
         }
     }
 
+    if (isPsychologist.value) {
+        preparingSubmission.value = true
+        try {
+            form.profile_image = await compressImageFile(form.profile_image, 1024)
+        } catch {
+            showSubmissionError(t('auth.register.profileImageInvalid'))
+            return
+        } finally {
+            preparingSubmission.value = false
+        }
+        if (form.profile_image.size > 1024 * 1024) {
+            showSubmissionError(t('auth.register.profileImageInvalid'))
+            return
+        }
+    }
+
     form.post(route('register'), {
         forceFormData: true,
-        onFinish: () => form.reset('password', 'password_confirmation'),
+        onError: () => nextTick(() => submissionSummary.value?.focus()),
+        onSuccess: () => form.reset('password', 'password_confirmation'),
     });
 };
 </script>
@@ -557,7 +581,7 @@ const submit = async () => {
 
     <div class="min-h-screen bg-gradient-to-br from-[#af5166] via-[#af5166] to-[#5997ac] flex items-center justify-center px-4 py-10">
         <div class="w-full max-w-4xl">
-            <div class="flex items-center justify-center mb-6">
+            <div class="mb-6 flex flex-col items-center gap-4">
                 <Link
                     :href="route('home')"
                     class="inline-flex items-center gap-3 rounded-2xl bg-white/95 px-4 py-3 shadow-xl ring-1 ring-white/40 backdrop-blur hover:bg-white transition"
@@ -566,6 +590,7 @@ const submit = async () => {
                 >
                     <img src="/storage/aenhance.svg" alt="AEfhance" class="h-14 sm:h-16 w-auto object-contain" />
                 </Link>
+                <AuthLanguageSelector />
             </div>
 
             <div class="bg-white/95 backdrop-blur rounded-2xl shadow-2xl border border-white/30 overflow-hidden">
@@ -617,7 +642,7 @@ const submit = async () => {
 
                                 <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div>
-                                        <InputLabel for="name" :value="t('auth.register.username')" />
+                                        <InputLabel for="name" :value="t('auth.register.username')" required />
                                         <TextInput
                                             id="name"
                                             type="text"
@@ -631,7 +656,7 @@ const submit = async () => {
                                     </div>
 
                                     <div>
-                                        <InputLabel for="email" :value="t('auth.register.email')" />
+                                        <InputLabel for="email" :value="t('auth.register.email')" required />
                                         <TextInput
                                             id="email"
                                             type="email"
@@ -644,11 +669,9 @@ const submit = async () => {
                                     </div>
 
                                     <div>
-                                        <InputLabel for="password" :value="t('auth.register.password')" />
-                                        <TextInput
+                                        <InputLabel for="password" :value="t('auth.register.password')" required />
+                                        <PasswordInput
                                             id="password"
-                                            type="password"
-                                            class="mt-1 block w-full"
                                             v-model="form.password"
                                             required
                                             autocomplete="new-password"
@@ -657,11 +680,9 @@ const submit = async () => {
                                     </div>
 
                                     <div>
-                                        <InputLabel for="password_confirmation" :value="t('auth.register.confirmPassword')" />
-                                        <TextInput
+                                        <InputLabel for="password_confirmation" :value="t('auth.register.confirmPassword')" required />
+                                        <PasswordInput
                                             id="password_confirmation"
-                                            type="password"
-                                            class="mt-1 block w-full"
                                             v-model="form.password_confirmation"
                                             required
                                             autocomplete="new-password"
@@ -693,19 +714,19 @@ const submit = async () => {
 
                             <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                    <InputLabel for="patient_first_name" :value="t('auth.register.firstName')" />
+                                    <InputLabel for="patient_first_name" :value="t('auth.register.firstName')" required />
                                     <TextInput id="patient_first_name" type="text" class="mt-1 block w-full" v-model="form.patient_first_name" required />
                                     <InputError class="mt-2" :message="form.errors.patient_first_name" />
                                 </div>
 
                                 <div>
-                                    <InputLabel for="patient_last_name" :value="t('auth.register.lastName')" />
+                                    <InputLabel for="patient_last_name" :value="t('auth.register.lastName')" required />
                                     <TextInput id="patient_last_name" type="text" class="mt-1 block w-full" v-model="form.patient_last_name" required />
                                     <InputError class="mt-2" :message="form.errors.patient_last_name" />
                                 </div>
 
                                 <div>
-                                    <InputLabel for="patient_date_of_birth" :value="t('auth.register.dateOfBirth')" />
+                                    <InputLabel for="patient_date_of_birth" :value="t('auth.register.dateOfBirth')" required />
                                     <TextInput id="patient_date_of_birth" type="date" class="mt-1 block w-full" v-model="form.patient_date_of_birth" required />
                                     <InputError class="mt-2" :message="form.errors.patient_date_of_birth" />
                                 </div>
@@ -720,7 +741,7 @@ const submit = async () => {
                                         <option value="">{{ t('auth.register.selectGender') }}</option>
                                         <option value="MALE">Male</option>
                                         <option value="FEMALE">Female</option>
-                                        <option value="OTHER">Other</option>
+                                        <option value="OTHER">{{ $t('profile.genderOptions.nonSpecific') }}</option>
                                     </select>
                                     <InputError class="mt-2" :message="form.errors.patient_gender" />
                                 </div>
@@ -772,21 +793,6 @@ const submit = async () => {
                                     <InputError class="mt-2" :message="form.errors.patient_country_code" />
                                     <InputError class="mt-2" :message="form.errors.patient_phone" />
                                 </div>
-
-                                <div class="md:col-span-2">
-                                    <InputLabel for="patient_profile_image" :value="t('auth.register.profileImageOptional')" />
-                                    <div
-                                        @click="patientProfileInput?.click()"
-                                        @drop.prevent="onDrop('patient_profile_image', $event)"
-                                        @dragover.prevent
-                                        class="mt-1 border-2 border-dashed border-gray-300 rounded-lg p-3 flex items-center justify-center hover:border-[rgb(89,151,172)] hover:bg-gray-50 transition cursor-pointer"
-                                    >
-                                        <img v-if="patientImagePreview" :src="patientImagePreview" class="h-16 w-16 rounded-full object-cover" />
-                                        <span v-else class="text-sm text-gray-600">{{ t('auth.register.dragDropOrClick') }}</span>
-                                    </div>
-                                    <input ref="patientProfileInput" id="patient_profile_image" type="file" accept="image/*" class="hidden" @change="(e) => onFileChange('patient_profile_image', e)" />
-                                    <InputError class="mt-2" :message="form.errors.patient_profile_image" />
-                                </div>
                             </div>
                             </div>
 
@@ -804,19 +810,19 @@ const submit = async () => {
 
                             <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                    <InputLabel for="first_name" :value="t('auth.register.firstName')" />
+                                    <InputLabel for="first_name" :value="t('auth.register.firstName')" required />
                                     <TextInput id="first_name" type="text" class="mt-1 block w-full" v-model="form.first_name" required />
                                     <InputError class="mt-2" :message="form.errors.first_name" />
                                 </div>
 
                                 <div>
-                                    <InputLabel for="last_name" :value="t('auth.register.lastName')" />
+                                    <InputLabel for="last_name" :value="t('auth.register.lastName')" required />
                                     <TextInput id="last_name" type="text" class="mt-1 block w-full" v-model="form.last_name" required />
                                     <InputError class="mt-2" :message="form.errors.last_name" />
                                 </div>
 
                                 <div class="md:col-span-2">
-                                    <InputLabel for="specialisation_ids" :value="t('auth.register.specialisations')" />
+                                    <InputLabel for="specialisation_ids" :value="t('auth.register.specialisations')" required />
                                     <div class="mt-1">
                                         <Multiselect
                                             id="specialisation_ids"
@@ -848,7 +854,7 @@ const submit = async () => {
                                     </div>
 
                                 <div class="md:col-span-2">
-                                    <InputLabel for="languages" :value="t('auth.register.languages')" />
+                                    <InputLabel for="languages" :value="t('auth.register.languages')" required />
                                     <div class="mt-1">
                                         <Multiselect
                                             id="languages"
@@ -864,7 +870,7 @@ const submit = async () => {
                                 </div>
 
                                 <div>
-                                    <InputLabel for="date_of_birth" :value="t('auth.register.dateOfBirth')" />
+                                    <InputLabel for="date_of_birth" :value="t('auth.register.dateOfBirth')" required />
                                     <TextInput id="date_of_birth" type="date" class="mt-1 block w-full" v-model="form.date_of_birth" required />
                                     <InputError class="mt-2" :message="form.errors.date_of_birth" />
                                 </div>
@@ -879,13 +885,13 @@ const submit = async () => {
                                         <option value="">{{ t('auth.register.selectGender') }}</option>
                                         <option value="MALE">Male</option>
                                         <option value="FEMALE">Female</option>
-                                        <option value="OTHER">Other</option>
+                                        <option value="OTHER">{{ $t('profile.genderOptions.nonSpecific') }}</option>
                                     </select>
                                     <InputError class="mt-2" :message="form.errors.gender" />
                                 </div>
 
                                 <div>
-                                    <InputLabel for="country" :value="t('auth.register.country')" />
+                                    <InputLabel for="country" :value="t('auth.register.country')" required />
                                     <select
                                         id="country"
                                         v-model="countryCode"
@@ -899,7 +905,7 @@ const submit = async () => {
                                 </div>
 
                                 <div>
-                                    <InputLabel for="city" :value="t('auth.register.city')" />
+                                    <InputLabel for="city" :value="t('auth.register.city')" required />
                                     <select
                                         id="city"
                                         v-model="form.city"
@@ -915,7 +921,7 @@ const submit = async () => {
                                 </div>
 
                                 <div>
-                                    <InputLabel for="country_code" :value="t('auth.register.phone')" />
+                                    <InputLabel for="country_code" :value="t('auth.register.phone')" required />
                                     <div class="mt-1 flex">
                                         <input
                                             v-model="dialCode"
@@ -936,7 +942,7 @@ const submit = async () => {
                                 </div>
 
                                 <div>
-                                    <InputLabel for="price_per_session" :value="t('auth.register.pricePerSession')" />
+                                    <InputLabel for="price_per_session" :value="t('auth.register.pricePerSession')" required />
                                     <div class="mt-1 flex">
                                         <TextInput id="price_per_session" type="number" class="block w-full rounded-r-none" v-model="form.price_per_session" required min="0" step="0.01" />
                                         <span class="inline-flex items-center px-3 rounded-r-md border border-l-0 border-gray-300 bg-gray-50 text-sm text-gray-700">Dt</span>
@@ -951,59 +957,43 @@ const submit = async () => {
                                 </div>
 
                                 <div class="md:col-span-2">
-                                    <InputLabel for="bio" :value="t('auth.register.bioOptional')" />
-                                    <textarea id="bio" v-model="form.bio" rows="3" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[#5997ac] focus:ring-[#5997ac]"></textarea>
+                                    <InputLabel for="bio" :value="t('auth.register.bio')" required />
+                                    <textarea id="bio" v-model="form.bio" rows="3" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[#5997ac] focus:ring-[#5997ac]"></textarea>
                                     <InputError class="mt-2" :message="form.errors.bio" />
                                 </div>
 
-                                <div class="md:col-span-2">
-                                    <InputLabel for="profile_image" :value="t('auth.register.profileImageOptional')" />
-                                    <div
+                                <div>
+                                    <InputLabel for="profile_image_picker" :value="t('auth.register.profileImage')" required />
+                                    <button
+                                        id="profile_image_picker"
+                                        type="button"
                                         @click="profileInput?.click()"
                                         @drop.prevent="onDrop('profile_image', $event)"
                                         @dragover.prevent
-                                        class="mt-1 border-2 border-dashed border-gray-300 rounded-lg p-3 flex items-center justify-center hover:border-[rgb(89,151,172)] hover:bg-gray-50 transition cursor-pointer"
+                                        class="mt-1 flex min-h-16 w-full items-center justify-center rounded-lg border-2 border-dashed border-gray-300 p-3 transition hover:border-[#5997ac] hover:bg-gray-50"
                                     >
-                                        <img v-if="imagePreview" :src="imagePreview" class="h-16 w-16 rounded-full object-cover" />
+                                        <img v-if="imagePreview" :src="imagePreview" :alt="form.profile_image.name" class="h-10 w-10 rounded-full object-cover" />
                                         <span v-else class="text-sm text-gray-600">{{ t('auth.register.dragDropOrClick') }}</span>
-                                    </div>
+                                    </button>
                                     <input ref="profileInput" id="profile_image" type="file" accept="image/*" class="hidden" @change="(e) => onFileChange('profile_image', e)" />
                                     <InputError class="mt-2" :message="form.errors.profile_image" />
                                 </div>
 
                                 <div>
-                                    <InputLabel for="diploma_files" :value="t('auth.register.diplomaPdf')" />
-                                    <div
-                                        @click="diplomaInput?.click()"
-                                        @drop.prevent="onDrop('diploma_files', $event)"
-                                        @dragover.prevent
-                                        class="mt-1 border-2 border-dashed border-gray-300 rounded-lg p-3 text-center text-sm text-gray-600 hover:border-[rgb(89,151,172)] hover:bg-gray-50 transition cursor-pointer"
-                                    >
-                                        {{ diplomaLabel }}
-                                    </div>
-                                    <input ref="diplomaInput" id="diploma_files" type="file" accept="application/pdf" multiple class="hidden" @change="(e) => onFileChange('diploma_files', e)" required />
-                                    <InputError class="mt-2" :message="form.errors.diploma_files" />
-                                </div>
-
-                                <!-- CIN removed -->
-
-                                <div>
-                                    <InputLabel for="cv_file" :value="t('auth.register.cvPdf')" />
-                                    <div
+                                    <InputLabel for="cv_file_picker" :value="t('auth.register.cvPdf')" required />
+                                    <button
+                                        id="cv_file_picker"
+                                        type="button"
                                         @click="cvInput?.click()"
                                         @drop.prevent="onDrop('cv_file', $event)"
                                         @dragover.prevent
-                                        class="mt-1 border-2 border-dashed border-gray-300 rounded-lg p-3 text-center text-sm text-gray-600 hover:border-[rgb(89,151,172)] hover:bg-gray-50 transition cursor-pointer"
+                                        class="mt-1 min-h-16 w-full break-all rounded-lg border-2 border-dashed border-gray-300 p-3 text-sm text-gray-600 transition hover:border-[#5997ac] hover:bg-gray-50"
                                     >
                                         {{ cvLabel }}
-                                    </div>
-                                    <input ref="cvInput" id="cv_file" type="file" accept="application/pdf" class="hidden" @change="(e) => onFileChange('cv_file', e)" required />
+                                    </button>
+                                    <input ref="cvInput" id="cv_file" type="file" accept="application/pdf" class="hidden" @change="(e) => onFileChange('cv_file', e)" />
                                     <InputError class="mt-2" :message="form.errors.cv_file" />
                                 </div>
-                            </div>
-
-                            <div class="mt-4 rounded-lg border border-[#5997ac]/30 bg-[#5997ac]/10 px-4 py-3 text-sm text-gray-700">
-                                {{ t('auth.register.reviewNote') }}
                             </div>
                             </div>
 
@@ -1016,8 +1006,8 @@ const submit = async () => {
 
                                 <PrimaryButton
                                     v-if="isPatient"
-                                    :class="{ 'opacity-25': form.processing }"
-                                    :disabled="form.processing"
+                                    :class="{ 'opacity-25': isSubmitting }"
+                                    :disabled="isSubmitting"
                                 >
                                     {{ t('auth.register.createAccount') }}
                                 </PrimaryButton>
@@ -1037,7 +1027,7 @@ const submit = async () => {
                             <div class="rounded-xl border border-gray-200 bg-white p-5">
                                 <div class="flex items-center justify-between">
                                     <div>
-                                        <div class="text-sm font-semibold text-gray-900">{{ t('auth.register.availabilityTitle') }}</div>
+                                        <div class="text-sm font-semibold text-gray-900">{{ t('auth.register.availabilityTitle') }} <span class="text-red-600" aria-hidden="true">*</span></div>
                                         <div class="text-xs text-gray-500">{{ t('auth.register.availabilitySubtitle') }}</div>
                                     </div>
                                     <div class="h-9 w-9 rounded-lg bg-[#5997ac]/10 flex items-center justify-center text-xs font-semibold text-gray-700">
@@ -1113,11 +1103,23 @@ const submit = async () => {
                             </div>
 
                             <div class="flex items-center justify-between">
-                                <button type="button" class="text-sm text-[#5997ac] hover:underline" @click="goPreviousFromAvailability">{{ t('auth.register.previous') }}</button>
-                                <PrimaryButton :class="{ 'opacity-25': form.processing }" :disabled="form.processing">
+                                <button type="button" class="text-sm text-[#5997ac] hover:underline" :disabled="isSubmitting" @click="goPreviousFromAvailability">{{ t('auth.register.previous') }}</button>
+                                <PrimaryButton :class="{ 'opacity-25': isSubmitting }" :disabled="isSubmitting">
                                     {{ t('auth.register.createAccount') }}
                                 </PrimaryButton>
                             </div>
+                        </div>
+
+                        <div
+                            v-if="submissionErrors.length"
+                            ref="submissionSummary"
+                            role="alert"
+                            tabindex="-1"
+                            class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+                        >
+                            <ul class="list-disc space-y-1 ps-5">
+                                <li v-for="message in submissionErrors" :key="message">{{ message }}</li>
+                            </ul>
                         </div>
                     </form>
                 </div>

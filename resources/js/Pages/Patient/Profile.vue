@@ -293,7 +293,7 @@ async function submit() {
                 <option value="">{{ t('profile.selectGender') }}</option>
                 <option value="MALE">{{ t('profile.genderOptions.male') }}</option>
                 <option value="FEMALE">{{ t('profile.genderOptions.female') }}</option>
-                <option value="OTHER">{{ t('profile.genderOptions.other') }}</option>
+                <option value="OTHER">{{ $t('profile.genderOptions.nonSpecific') }}</option>
               </select>
               <InputError class="mt-2" :message="form.errors.gender" />
             </div>

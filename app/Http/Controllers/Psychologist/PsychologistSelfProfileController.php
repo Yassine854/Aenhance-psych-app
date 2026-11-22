@@ -105,12 +105,11 @@ class PsychologistSelfProfileController extends Controller
             'canLogin' => Route::has('login'),
             'canRegister' => Route::has('register'),
             'authUser' => $user,
-            'profile' => $profile ? $profile->load(['diplomas', 'specialisations', 'expertises']) : null,
+            'profile' => $profile ? $profile->load(['specialisations', 'expertises']) : null,
             'verification_details' => $profile ? $profile->verificationDetails : null,
             'specialisations' => Specialisation::all(),
             'expertises' => Expertise::all(),
             'cv_required' => $profile ? !$profile->cv : true,
-            'diplomas_required' => $profile ? $profile->diplomas->isEmpty() : true,
             'status' => session('status'),
         ]);
     }
@@ -155,7 +154,7 @@ class PsychologistSelfProfileController extends Controller
             'address' => ['nullable', 'string', 'max:500'],
             'phone' => ['required', 'string', 'max:50'],
             'country_code' => ['nullable', 'string', 'max:10'],
-            'bio' => ['nullable', 'string', 'max:2000'],
+            'bio' => ['required', 'string', 'max:2000'],
             'price_per_session' => ['required', 'numeric', 'min:0'],
             'languages' => ['nullable', 'array'],
             'languages.*' => ['string', 'max:50'],
@@ -174,11 +173,6 @@ class PsychologistSelfProfileController extends Controller
 
         if (! $profile || ! $profile->cv) {
             $rules['cv'] = ['required', 'file', 'max:10240'];
-        }
-
-        if (! $profile || $profile->diplomas->isEmpty()) {
-            $rules['diploma_files'] = ['required', 'array', 'min:1'];
-            $rules['diploma_files.*'] = ['file', 'max:10240'];
         }
 
         $validated = $request->validate($rules);

@@ -97,7 +97,7 @@
                     <img v-if="p.profile_image_url" :src="resolveStorageUrl(p.profile_image_url)" class="h-9 w-9 rounded-full object-cover" />
                     <div>
                       <div class="text-sm font-medium text-gray-900">{{ p.first_name }} {{ p.last_name }}</div>
-                      <div class="text-xs text-gray-500">{{ p.gender || '-' }}</div>
+                      <div class="text-xs text-gray-500">{{ p.gender?.toUpperCase() === 'OTHER' ? $t('profile.genderOptions.nonSpecific') : p.gender || '-' }}</div>
                     </div>
                   </div>
                 </td>

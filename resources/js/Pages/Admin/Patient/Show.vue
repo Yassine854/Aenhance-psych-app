@@ -49,7 +49,7 @@
                   </div>
                   <div class="flex items-start justify-between gap-4">
                     <dt class="text-xs font-medium text-gray-500">Gender</dt>
-                    <dd class="text-sm font-medium text-gray-900 text-right">{{ patient.gender || '—' }}</dd>
+                    <dd class="text-sm font-medium text-gray-900 text-right">{{ patient.gender?.toUpperCase() === 'OTHER' ? $t('profile.genderOptions.nonSpecific') : patient.gender || '—' }}</dd>
                   </div>
                   <div class="flex items-start justify-between gap-4">
                     <dt class="text-xs font-medium text-gray-500">Date of birth</dt>

@@ -1,0 +1,1652 @@
+[
+  {
+    "id": 1,
+    "title": "Patient & assessment",
+    "hint": "Administrative information is supplied by AEnhance. Avoid direct identifiers in clinical notes.",
+    "fields": [
+      {
+        "id": "assessment_date",
+        "label": "Assessment date and time",
+        "type": "datetime-local",
+        "options": [],
+        "when": null
+      },
+      {
+        "id": "mode",
+        "label": "Consultation mode",
+        "type": "select",
+        "options": [
+          "Online",
+          "In-person"
+        ],
+        "when": null
+      },
+      {
+        "id": "consent",
+        "label": "Consent verified against administrative record",
+        "type": "select",
+        "options": [
+          "Verified",
+          "Pending verification",
+          "Not recorded"
+        ],
+        "when": null
+      },
+      {
+        "id": "language",
+        "label": "Preferred language",
+        "type": "select",
+        "options": [
+          "Tunisian Arabic",
+          "Standard Arabic",
+          "French",
+          "English",
+          "Other"
+        ],
+        "when": null
+      },
+      {
+        "id": "language_other",
+        "label": "Other language",
+        "type": "text",
+        "options": [],
+        "when": [
+          "language",
+          "Other"
+        ]
+      },
+      {
+        "id": "relationship",
+        "label": "Relationship status",
+        "type": "select",
+        "options": [
+          "Single",
+          "Married",
+          "In a relationship",
+          "Separated",
+          "Divorced",
+          "Widowed",
+          "Other",
+          "Not disclosed"
+        ],
+        "when": null
+      },
+      {
+        "id": "employment",
+        "label": "Employment status",
+        "type": "select",
+        "options": [
+          "Employed",
+          "Self-employed",
+          "Unemployed",
+          "Student",
+          "Homemaker",
+          "Retired",
+          "On medical leave",
+          "Other",
+          "Not disclosed"
+        ],
+        "when": null
+      },
+      {
+        "id": "referral",
+        "label": "Referral source",
+        "type": "select",
+        "options": [
+          "Self-referral",
+          "Family / Friend",
+          "Psychologist",
+          "Psychiatrist",
+          "Physician",
+          "Institution",
+          "Other",
+          "Unknown"
+        ],
+        "when": null
+      },
+      {
+        "id": "sources",
+        "label": "Sources of information",
+        "type": "multi",
+        "options": [
+          "Patient",
+          "Family member / Partner",
+          "Previous clinical records",
+          "Referring professional",
+          "Other"
+        ],
+        "when": null
+      },
+      {
+        "id": "interpreter",
+        "label": "Interpreter required",
+        "type": "select",
+        "options": [
+          "Yes",
+          "No",
+          "Not assessed"
+        ],
+        "when": null
+      },
+      {
+        "id": "participant",
+        "label": "Additional participant present",
+        "type": "select",
+        "options": [
+          "Yes",
+          "No"
+        ],
+        "when": null
+      },
+      {
+        "id": "participant_consent",
+        "label": "Participant role and consent / authorisation (without names)",
+        "type": "textarea",
+        "options": [],
+        "when": [
+          "participant",
+          "Yes"
+        ]
+      },
+      {
+        "id": "information",
+        "label": "Assessment information",
+        "type": "select",
+        "options": [
+          "Adequate",
+          "Partial",
+          "Limited",
+          "Not assessed"
+        ],
+        "when": null
+      },
+      {
+        "id": "remote_checks",
+        "label": "Remote consultation checks — repeat each session",
+        "type": "multi",
+        "options": [
+          "Privacy sufficiently ensured",
+          "Current location confirmed in restricted safety record",
+          "Working callback method available",
+          "Local emergency arrangements verified"
+        ],
+        "when": [
+          "mode",
+          "Online"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "title": "Consultation & expectations",
+    "hint": "Understand the patient’s request and why they seek help now.",
+    "fields": [
+      {
+        "id": "reasons",
+        "label": "Reasons for consultation",
+        "type": "multi",
+        "options": [
+          "Anxiety / Stress",
+          "Low mood / Mood difficulties",
+          "Relationship / Couple difficulties",
+          "Family difficulties",
+          "Emotional / Behavioral difficulties",
+          "Work / Academic difficulties",
+          "Trauma-related concerns",
+          "Grief / Loss",
+          "Sleep difficulties",
+          "Physical symptoms / Health concerns",
+          "Self-esteem difficulties",
+          "Substance use / Addictive behaviors",
+          "Psychological assessment",
+          "Personal development",
+          "Other",
+          "Reason for consultation not yet clear"
+        ],
+        "when": null
+      },
+      {
+        "id": "primary_concern",
+        "label": "Primary concern, if identifiable",
+        "type": "text",
+        "options": [],
+        "when": null
+      },
+      {
+        "id": "request",
+        "label": "Patient’s request in their own words",
+        "type": "textarea",
+        "options": [],
+        "when": null
+      },
+      {
+        "id": "why_now",
+        "label": "Why seek help now? Context or precipitating event",
+        "type": "textarea",
+        "options": [],
+        "when": null
+      },
+      {
+        "id": "duration",
+        "label": "Duration",
+        "type": "select",
+        "options": [
+          "Less than 1 month",
+          "1–6 months",
+          "6–12 months",
+          "More than 1 year",
+          "Long-standing / Since childhood",
+          "Unknown"
+        ],
+        "when": null
+      },
+      {
+        "id": "evolution",
+        "label": "Evolution",
+        "type": "select",
+        "options": [
+          "Improving",
+          "Stable",
+          "Worsening",
+          "Fluctuating",
+          "Not assessed"
+        ],
+        "when": null
+      },
+      {
+        "id": "expectations",
+        "label": "Patient expectations",
+        "type": "multi",
+        "options": [
+          "Symptom relief",
+          "Emotional support",
+          "Better coping strategies",
+          "Self-understanding",
+          "Improved relationships",
+          "Behavioral change",
+          "Diagnostic clarification",
+          "Personal growth",
+          "Other",
+          "Uncertain"
+        ],
+        "when": null
+      },
+      {
+        "id": "notes",
+        "label": "Additional clinical notes (optional)",
+        "type": "textarea",
+        "options": [],
+        "when": null
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "title": "Clinical & psychiatric history",
+    "hint": "Distinguish reported diagnoses from verified clinical records.",
+    "fields": [
+      {
+        "id": "care",
+        "label": "Previous mental health care",
+        "type": "multi",
+        "options": [
+          "No previous mental health care",
+          "Previous psychotherapy",
+          "Currently receiving psychotherapy",
+          "Previous psychiatric consultation",
+          "Currently receiving psychiatric care",
+          "Previous psychiatric hospitalization",
+          "Previous psychiatric emergency visit",
+          "Unknown"
+        ],
+        "when": null
+      },
+      {
+        "id": "diagnoses",
+        "label": "Previously reported diagnoses",
+        "type": "multi",
+        "options": [
+          "No previously reported diagnosis",
+          "Depressive disorder",
+          "Anxiety disorder",
+          "Bipolar disorder",
+          "Psychotic disorder",
+          "Trauma-related disorder",
+          "Obsessive-compulsive disorder",
+          "Personality disorder",
+          "Neurodevelopmental disorder",
+          "Substance use disorder",
+          "Other",
+          "Unknown"
+        ],
+        "when": null
+      },
+      {
+        "id": "diagnosis_source",
+        "label": "Source of reported diagnoses",
+        "type": "multi",
+        "options": [
+          "Patient-reported",
+          "Documented in clinical records",
+          "Reported by another professional"
+        ],
+        "when": null
+      },
+      {
+        "id": "response",
+        "label": "Response to previous treatment",
+        "type": "select",
+        "options": [
+          "Significant improvement",
+          "Partial improvement",
+          "No significant improvement",
+          "Worsening",
+          "Mixed response",
+          "Treatment discontinued",
+          "Not applicable",
+          "Unknown"
+        ],
+        "when": null
+      },
+      {
+        "id": "family_history",
+        "label": "Family psychiatric history",
+        "type": "multi",
+        "options": [
+          "No known family psychiatric history",
+          "Depression",
+          "Anxiety disorders",
+          "Bipolar disorder",
+          "Psychotic disorders",
+          "Substance use disorders",
+          "Suicide attempt",
+          "Death(s) by suicide",
+          "Other",
+          "Unknown"
+        ],
+        "when": null
+      },
+      {
+        "id": "family_details",
+        "label": "Condition and family relationship(s), without names",
+        "type": "textarea",
+        "options": [],
+        "when": null
+      },
+      {
+        "id": "notes",
+        "label": "Previous treatment, duration, recurrence and other history. Record suicide-related details in Part 8.",
+        "type": "textarea",
+        "options": [],
+        "when": null
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "title": "Medical & medication history",
+    "hint": "Record relevant medical contributors. Medication changes belong to the responsible prescriber.",
+    "fields": [
+      {
+        "id": "medical_history",
+        "label": "Medical history",
+        "type": "multi",
+        "options": [
+          "No known medical conditions",
+          "Chronic medical illness",
+          "Neurological disorder",
+          "Head injury / Traumatic brain injury",
+          "Endocrine / Hormonal disorder",
+          "Chronic pain",
+          "Sleep-related medical disorder",
+          "Pregnancy / Postpartum-related condition",
+          "Significant surgery / Hospitalization",
+          "Other",
+          "Unknown"
+        ],
+        "when": null
+      },
+      {
+        "id": "medications",
+        "label": "Current medications",
+        "type": "multi",
+        "options": [
+          "No current medication",
+          "Antidepressants",
+          "Anxiolytics / Sedatives",
+          "Antipsychotics",
+          "Mood stabilizers",
+          "ADHD medications",
+          "Other prescribed medication",
+          "Non-prescription medication / Supplements",
+          "Unknown"
+        ],
+        "when": null
+      },
+      {
+        "id": "medication_details",
+        "label": "Medication details — one row per medication",
+        "type": "medications",
+        "options": [],
+        "when": null
+      },
+      {
+        "id": "allergies",
+        "label": "Allergies / adverse reactions",
+        "type": "select",
+        "options": [
+          "None known",
+          "Present",
+          "Unknown"
+        ],
+        "when": null
+      },
+      {
+        "id": "allergy_details",
+        "label": "Substance and reaction",
+        "type": "textarea",
+        "options": [],
+        "when": [
+          "allergies",
+          "Present"
+        ]
+      },
+      {
+        "id": "followup",
+        "label": "Current medical follow-up",
+        "type": "select",
+        "options": [
+          "Regular medical follow-up",
+          "Occasional medical consultations",
+          "No current medical follow-up",
+          "Unknown"
+        ],
+        "when": null
+      },
+      {
+        "id": "notes",
+        "label": "Additional clinical notes (optional)",
+        "type": "textarea",
+        "options": [],
+        "when": null
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "title": "Psychosocial & trauma history",
+    "hint": "Respect non-disclosure. Do not require detailed trauma descriptions; document ongoing danger in Part 8.",
+    "fields": [
+      {
+        "id": "living",
+        "label": "Living situation",
+        "type": "multi",
+        "options": [
+          "Living alone",
+          "Living with spouse / Partner",
+          "Living with children",
+          "Living with parents / Family",
+          "Shared accommodation",
+          "Supported living arrangement",
+          "Other",
+          "Not disclosed"
+        ],
+        "when": null
+      },
+      {
+        "id": "stressors",
+        "label": "Current psychosocial stressors",
+        "type": "multi",
+        "options": [
+          "No significant stressors reported",
+          "Couple / Relationship difficulties",
+          "Family conflicts",
+          "Parenting difficulties",
+          "Work-related stress",
+          "Academic difficulties",
+          "Financial difficulties",
+          "Housing difficulties",
+          "Social isolation",
+          "Bereavement / Loss",
+          "Migration / Cultural adjustment",
+          "Legal difficulties",
+          "Health-related stress",
+          "Other",
+          "Not assessed"
+        ],
+        "when": null
+      },
+      {
+        "id": "childhood",
+        "label": "Childhood & developmental history",
+        "type": "multi",
+        "options": [
+          "No significant difficulties reported",
+          "Difficult family environment",
+          "Parental separation / Divorce",
+          "Childhood neglect",
+          "Childhood abuse / Violence",
+          "Significant childhood loss",
+          "Bullying",
+          "Developmental difficulties",
+          "Learning difficulties",
+          "Other",
+          "Not explored"
+        ],
+        "when": null
+      },
+      {
+        "id": "trauma",
+        "label": "Potentially traumatic experiences",
+        "type": "select",
+        "options": [
+          "No traumatic experiences disclosed",
+          "Past traumatic experience(s) reported",
+          "Ongoing potentially traumatic circumstances",
+          "Patient prefers not to disclose",
+          "Not yet explored"
+        ],
+        "when": null
+      },
+      {
+        "id": "notes",
+        "label": "Additional clinical notes (optional)",
+        "type": "textarea",
+        "options": [],
+        "when": null
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "title": "Substance use",
+    "hint": "Record the pattern separately for each substance. Explore quantity, last use and withdrawal when relevant.",
+    "fields": [
+      {
+        "id": "substances",
+        "label": "Substance use",
+        "type": "multi",
+        "options": [
+          "No use reported",
+          "Tobacco / Nicotine",
+          "Alcohol",
+          "Cannabis",
+          "Cocaine / Other stimulants",
+          "Opioids",
+          "Sedatives / Non-medical prescription drug use",
+          "Hallucinogens",
+          "Other",
+          "Not disclosed",
+          "Not assessed"
+        ],
+        "when": null
+      },
+      {
+        "id": "patterns",
+        "label": "Pattern, quantity and most recent use — per substance",
+        "type": "substances",
+        "options": [],
+        "when": null
+      },
+      {
+        "id": "difficulties",
+        "label": "Substance-related difficulties",
+        "type": "multi",
+        "options": [
+          "No difficulties reported",
+          "Difficulty controlling use",
+          "Increased tolerance",
+          "Withdrawal symptoms",
+          "Craving",
+          "Negative impact on functioning",
+          "Unsuccessful attempts to reduce / Stop",
+          "Other",
+          "Not assessed"
+        ],
+        "when": null
+      },
+      {
+        "id": "notes",
+        "label": "Recent changes, withdrawal and specialised care needs",
+        "type": "textarea",
+        "options": [],
+        "when": null
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "title": "Symptom screening",
+    "hint": "A symptom screen does not establish a diagnosis. Safety-relevant findings require Part 8.",
+    "fields": [
+      {
+        "id": "domain_0",
+        "label": "Depressive symptoms",
+        "type": "select",
+        "options": [
+          "Not identified after assessment",
+          "Present",
+          "Suspected or unclear",
+          "Not assessed"
+        ],
+        "when": null
+      },
+      {
+        "id": "domain_1",
+        "label": "Manic / Hypomanic symptoms",
+        "type": "select",
+        "options": [
+          "Not identified after assessment",
+          "Present",
+          "Suspected or unclear",
+          "Not assessed"
+        ],
+        "when": null
+      },
+      {
+        "id": "domain_2",
+        "label": "Psychotic symptoms",
+        "type": "select",
+        "options": [
+          "Not identified after assessment",
+          "Present",
+          "Suspected or unclear",
+          "Not assessed"
+        ],
+        "when": null
+      },
+      {
+        "id": "domain_3",
+        "label": "Generalized anxiety symptoms",
+        "type": "select",
+        "options": [
+          "Not identified after assessment",
+          "Present",
+          "Suspected or unclear",
+          "Not assessed"
+        ],
+        "when": null
+      },
+      {
+        "id": "domain_4",
+        "label": "Panic attacks / Agoraphobia",
+        "type": "select",
+        "options": [
+          "Not identified after assessment",
+          "Present",
+          "Suspected or unclear",
+          "Not assessed"
+        ],
+        "when": null
+      },
+      {
+        "id": "domain_5",
+        "label": "Social anxiety / Specific phobias",
+        "type": "select",
+        "options": [
+          "Not identified after assessment",
+          "Present",
+          "Suspected or unclear",
+          "Not assessed"
+        ],
+        "when": null
+      },
+      {
+        "id": "domain_6",
+        "label": "Obsessive-compulsive symptoms",
+        "type": "select",
+        "options": [
+          "Not identified after assessment",
+          "Present",
+          "Suspected or unclear",
+          "Not assessed"
+        ],
+        "when": null
+      },
+      {
+        "id": "domain_7",
+        "label": "Trauma / Stress-related symptoms",
+        "type": "select",
+        "options": [
+          "Not identified after assessment",
+          "Present",
+          "Suspected or unclear",
+          "Not assessed"
+        ],
+        "when": null
+      },
+      {
+        "id": "domain_8",
+        "label": "Adjustment-related symptoms",
+        "type": "select",
+        "options": [
+          "Not identified after assessment",
+          "Present",
+          "Suspected or unclear",
+          "Not assessed"
+        ],
+        "when": null
+      },
+      {
+        "id": "domain_9",
+        "label": "Eating-related symptoms",
+        "type": "select",
+        "options": [
+          "Not identified after assessment",
+          "Present",
+          "Suspected or unclear",
+          "Not assessed"
+        ],
+        "when": null
+      },
+      {
+        "id": "domain_10",
+        "label": "Somatic symptoms / Health anxiety",
+        "type": "select",
+        "options": [
+          "Not identified after assessment",
+          "Present",
+          "Suspected or unclear",
+          "Not assessed"
+        ],
+        "when": null
+      },
+      {
+        "id": "domain_11",
+        "label": "Sleep disturbances",
+        "type": "select",
+        "options": [
+          "Not identified after assessment",
+          "Present",
+          "Suspected or unclear",
+          "Not assessed"
+        ],
+        "when": null
+      },
+      {
+        "id": "domain_12",
+        "label": "Attention / Hyperactivity symptoms",
+        "type": "select",
+        "options": [
+          "Not identified after assessment",
+          "Present",
+          "Suspected or unclear",
+          "Not assessed"
+        ],
+        "when": null
+      },
+      {
+        "id": "domain_13",
+        "label": "Dissociative symptoms",
+        "type": "select",
+        "options": [
+          "Not identified after assessment",
+          "Present",
+          "Suspected or unclear",
+          "Not assessed"
+        ],
+        "when": null
+      },
+      {
+        "id": "domain_14",
+        "label": "Persistent personality / Interpersonal difficulties",
+        "type": "select",
+        "options": [
+          "Not identified after assessment",
+          "Present",
+          "Suspected or unclear",
+          "Not assessed"
+        ],
+        "when": null
+      },
+      {
+        "id": "domain_15",
+        "label": "Other symptoms",
+        "type": "select",
+        "options": [
+          "Not identified after assessment",
+          "Present",
+          "Suspected or unclear",
+          "Not assessed"
+        ],
+        "when": null
+      },
+      {
+        "id": "further",
+        "label": "Further assessment needed",
+        "type": "select",
+        "options": [
+          "No additional assessment currently indicated",
+          "Further psychological assessment needed",
+          "Specialised diagnostic assessment indicated",
+          "Psychiatric evaluation indicated",
+          "Not yet determined"
+        ],
+        "when": null
+      },
+      {
+        "id": "expanded",
+        "label": "Expanded assessment: symptoms / criteria, onset, duration, course, functional impact, medical / medication / substance explanations, differentials and conclusion",
+        "type": "textarea",
+        "options": [],
+        "when": null
+      },
+      {
+        "id": "notes",
+        "label": "Additional clinical notes (optional)",
+        "type": "textarea",
+        "options": [],
+        "when": null
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "title": "Risk & safety",
+    "hint": "Required at intake; reassess when indicated. Use clinical reasoning and local emergency procedures, never an automatic risk score.",
+    "fields": [
+      {
+        "id": "suicidal_ideation",
+        "label": "Suicidal ideation",
+        "type": "select",
+        "options": [
+          "No suicidal ideation reported following assessment",
+          "Past suicidal ideation only",
+          "Current passive thoughts of death",
+          "Current suicidal thoughts",
+          "Unable to determine",
+          "Not assessed"
+        ],
+        "when": null
+      },
+      {
+        "id": "self_harm",
+        "label": "Suicidal behavior & self-harm",
+        "type": "multi",
+        "options": [
+          "No history reported following assessment",
+          "Previous suicide attempt(s)",
+          "Recent suicide attempt",
+          "Past non-suicidal self-injury",
+          "Current / Recent non-suicidal self-injury",
+          "Other",
+          "Unknown",
+          "Not assessed"
+        ],
+        "when": null
+      },
+      {
+        "id": "harm_others",
+        "label": "Risk of harm to others",
+        "type": "select",
+        "options": [
+          "No concerns identified following assessment",
+          "Past aggressive behavior",
+          "Current aggressive thoughts",
+          "Current threats / Intent to harm",
+          "Unable to determine",
+          "Not assessed"
+        ],
+        "when": null
+      },
+      {
+        "id": "vulnerability",
+        "label": "Personal safety & vulnerability",
+        "type": "multi",
+        "options": [
+          "No concerns identified following assessment",
+          "Domestic / Intimate partner violence",
+          "Family violence",
+          "Abuse / Exploitation",
+          "Threats / Harassment",
+          "Unsafe living environment",
+          "Concern regarding a child / Vulnerable person",
+          "Other",
+          "Not assessed",
+          "Not disclosed"
+        ],
+        "when": null
+      },
+      {
+        "id": "safety_actions",
+        "label": "Safety actions",
+        "type": "multi",
+        "options": [
+          "No immediate safety intervention indicated after assessment",
+          "Expanded risk assessment completed",
+          "Safety plan developed / Updated",
+          "Support person involved where safe and appropriate",
+          "Psychiatric referral",
+          "Urgent psychiatric / Medical evaluation",
+          "Emergency services / Safeguarding response",
+          "Other"
+        ],
+        "when": null
+      },
+      {
+        "id": "risk_notes",
+        "label": "Clinical risk findings, reasoned formulation, actions and follow-up arrangements",
+        "type": "textarea",
+        "options": [],
+        "when": null
+      },
+      {
+        "id": "expanded_risk",
+        "label": "Expanded assessment: frequency / recency, intent, plans, preparation, access to means, attempt history, current mental state, precipitants, vulnerabilities and protective factors",
+        "type": "textarea",
+        "options": [],
+        "when": null
+      },
+      {
+        "id": "safety_plan",
+        "label": "Immediate safety plan, referrals, emergency / safeguarding response and follow-up",
+        "type": "textarea",
+        "options": [],
+        "when": null
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "title": "Mental status examination",
+    "hint": "Mood is patient-reported; affect is clinician-observed. No normal finding is preselected.",
+    "fields": [
+      {
+        "id": "limitations",
+        "label": "Assessment limitations",
+        "type": "multi",
+        "options": [
+          "No significant limitations identified",
+          "Limited camera view / Poor lighting",
+          "Poor audio or video / Connection interruptions",
+          "Limited privacy / Environmental distractions",
+          "Language / Communication barriers",
+          "Other"
+        ],
+        "when": null
+      },
+      {
+        "id": "appearance",
+        "label": "Appearance & behavior",
+        "type": "multi",
+        "options": [
+          "Appropriate appearance and behavior",
+          "Unkempt appearance within visible areas",
+          "Agitated / Restless",
+          "Withdrawn / Avoidant",
+          "Guarded / Uncooperative",
+          "Unusual behavior",
+          "Other",
+          "Not observable",
+          "Not assessed",
+          "Unable to assess reliably"
+        ],
+        "when": null
+      },
+      {
+        "id": "speech",
+        "label": "Speech",
+        "type": "select",
+        "options": [
+          "Within expected limits",
+          "Slow / Reduced",
+          "Rapid / Pressured",
+          "Excessive",
+          "Incoherent / Disorganized",
+          "Other",
+          "Not assessed",
+          "Unable to assess reliably"
+        ],
+        "when": null
+      },
+      {
+        "id": "mood",
+        "label": "Mood — patient-reported",
+        "type": "select",
+        "options": [
+          "Euthymic / Neutral",
+          "Depressed / Sad",
+          "Anxious",
+          "Irritable",
+          "Elevated",
+          "Other",
+          "Not assessed",
+          "Unable to assess reliably"
+        ],
+        "when": null
+      },
+      {
+        "id": "affect",
+        "label": "Affect — clinician-observed",
+        "type": "select",
+        "options": [
+          "Appropriate / Congruent",
+          "Restricted",
+          "Blunted / Flat",
+          "Labile",
+          "Incongruent",
+          "Not observable",
+          "Other",
+          "Not assessed",
+          "Unable to assess reliably"
+        ],
+        "when": null
+      },
+      {
+        "id": "thought_process",
+        "label": "Thought process",
+        "type": "select",
+        "options": [
+          "Organized / Coherent",
+          "Circumstantial",
+          "Tangential",
+          "Accelerated",
+          "Disorganized",
+          "Other",
+          "Not assessed",
+          "Unable to assess reliably"
+        ],
+        "when": null
+      },
+      {
+        "id": "thought_content",
+        "label": "Thought content",
+        "type": "multi",
+        "options": [
+          "No abnormalities elicited",
+          "Excessive worries / Rumination",
+          "Obsessions",
+          "Delusional / Unusual beliefs",
+          "Other",
+          "Not assessed",
+          "Unable to assess reliably"
+        ],
+        "when": null
+      },
+      {
+        "id": "perception",
+        "label": "Perception",
+        "type": "select",
+        "options": [
+          "No perceptual abnormalities elicited",
+          "Hallucination-like experiences",
+          "Other perceptual disturbances",
+          "Not assessed",
+          "Unable to assess reliably"
+        ],
+        "when": null
+      },
+      {
+        "id": "cognition",
+        "label": "Cognition",
+        "type": "multi",
+        "options": [
+          "Alert and oriented",
+          "Attention / Concentration difficulties",
+          "Memory difficulties",
+          "Disorientation / Confusion",
+          "Other",
+          "Not assessed",
+          "Unable to assess reliably"
+        ],
+        "when": null
+      },
+      {
+        "id": "insight",
+        "label": "Insight",
+        "type": "select",
+        "options": [
+          "Good",
+          "Partial",
+          "Limited",
+          "Not assessed",
+          "Unable to assess reliably"
+        ],
+        "when": null
+      },
+      {
+        "id": "judgment",
+        "label": "Judgment",
+        "type": "select",
+        "options": [
+          "Intact",
+          "Partially impaired",
+          "Impaired",
+          "Not assessed",
+          "Unable to assess reliably"
+        ],
+        "when": null
+      },
+      {
+        "id": "notes",
+        "label": "Additional clinical notes (optional)",
+        "type": "textarea",
+        "options": [],
+        "when": null
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "title": "Functioning & strengths",
+    "hint": "These are clinician ratings, not validated WHODAS scores.",
+    "fields": [
+      {
+        "id": "function_0",
+        "label": "Work / Academic functioning",
+        "type": "select",
+        "options": [
+          "None",
+          "Mild",
+          "Moderate",
+          "Severe",
+          "Not applicable",
+          "Not assessed"
+        ],
+        "when": null
+      },
+      {
+        "id": "function_1",
+        "label": "Family / Relationship functioning",
+        "type": "select",
+        "options": [
+          "None",
+          "Mild",
+          "Moderate",
+          "Severe",
+          "Not applicable",
+          "Not assessed"
+        ],
+        "when": null
+      },
+      {
+        "id": "function_2",
+        "label": "Social functioning",
+        "type": "select",
+        "options": [
+          "None",
+          "Mild",
+          "Moderate",
+          "Severe",
+          "Not applicable",
+          "Not assessed"
+        ],
+        "when": null
+      },
+      {
+        "id": "function_3",
+        "label": "Daily activities / Self-care",
+        "type": "select",
+        "options": [
+          "None",
+          "Mild",
+          "Moderate",
+          "Severe",
+          "Not applicable",
+          "Not assessed"
+        ],
+        "when": null
+      },
+      {
+        "id": "strengths",
+        "label": "Strengths & protective factors",
+        "type": "multi",
+        "options": [
+          "Supportive family / Partner",
+          "Supportive friends / Social network",
+          "Effective coping strategies",
+          "Good self-awareness / Insight",
+          "Motivation for change",
+          "Problem-solving abilities",
+          "Stable employment / Financial resources",
+          "Personal interests / Hobbies",
+          "Physical activity",
+          "Religious / Spiritual resources",
+          "Resilience / Previous successful coping",
+          "Access to professional support",
+          "Future goals / Sense of purpose",
+          "Other",
+          "Not identified",
+          "Not assessed"
+        ],
+        "when": null
+      },
+      {
+        "id": "notes",
+        "label": "Additional clinical notes (optional)",
+        "type": "textarea",
+        "options": [],
+        "when": null
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "title": "Formulation & diagnosis",
+    "hint": "Only the authorised clinician confirms diagnoses. Screening results never generate a diagnosis automatically.",
+    "fields": [
+      {
+        "id": "impression",
+        "label": "Diagnostic impression",
+        "type": "select",
+        "options": [
+          "No diagnosis established at this stage",
+          "Provisional / Working diagnosis",
+          "Established diagnosis",
+          "No current mental disorder identified following assessment",
+          "Further assessment required"
+        ],
+        "when": null
+      },
+      {
+        "id": "diagnoses",
+        "label": "Primary & secondary diagnoses — clinician-entered and verified codes",
+        "type": "diagnoses",
+        "options": [],
+        "when": null
+      },
+      {
+        "id": "differential",
+        "label": "Differential diagnosis",
+        "type": "select",
+        "options": [
+          "No differential currently identified",
+          "Differential diagnosis under consideration",
+          "Further evaluation needed"
+        ],
+        "when": null
+      },
+      {
+        "id": "differential_details",
+        "label": "Differentials and remaining uncertainty",
+        "type": "textarea",
+        "options": [],
+        "when": null
+      },
+      {
+        "id": "presenting",
+        "label": "Presenting — current difficulties",
+        "type": "textarea",
+        "options": [],
+        "when": null
+      },
+      {
+        "id": "predisposing",
+        "label": "Predisposing — previous vulnerabilities",
+        "type": "textarea",
+        "options": [],
+        "when": null
+      },
+      {
+        "id": "precipitating",
+        "label": "Precipitating — triggering events",
+        "type": "textarea",
+        "options": [],
+        "when": null
+      },
+      {
+        "id": "perpetuating",
+        "label": "Perpetuating — maintaining factors",
+        "type": "textarea",
+        "options": [],
+        "when": null
+      },
+      {
+        "id": "protective",
+        "label": "Protective — strengths and resources",
+        "type": "textarea",
+        "options": [],
+        "when": null
+      },
+      {
+        "id": "notes",
+        "label": "Integrated clinical formulation",
+        "type": "textarea",
+        "options": [],
+        "when": null
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "title": "Treatment plan & measures",
+    "hint": "Agree goals with the patient. Use authorised instrument versions, translations and scoring rules.",
+    "fields": [
+      {
+        "id": "decision",
+        "label": "Treatment decision",
+        "type": "select",
+        "options": [
+          "Psychological treatment indicated",
+          "Further psychological assessment required",
+          "Referral to another professional indicated",
+          "Psychological treatment not currently indicated",
+          "Not yet determined"
+        ],
+        "when": null
+      },
+      {
+        "id": "approach",
+        "label": "Therapeutic approach",
+        "type": "multi",
+        "options": [
+          "Cognitive Behavioral Therapy (CBT)",
+          "Acceptance and Commitment Therapy (ACT)",
+          "Dialectical Behavior Therapy / DBT-informed",
+          "Psychodynamic / Psychoanalytic Therapy",
+          "Supportive Psychotherapy",
+          "Interpersonal Therapy (IPT)",
+          "Humanistic / Person-Centered Therapy",
+          "Systemic / Family Therapy",
+          "Trauma-Focused Therapy",
+          "Integrative / Eclectic Approach",
+          "Other",
+          "Not yet determined"
+        ],
+        "when": null
+      },
+      {
+        "id": "modality",
+        "label": "Treatment modality",
+        "type": "select",
+        "options": [
+          "Individual",
+          "Couple",
+          "Family",
+          "Other"
+        ],
+        "when": null
+      },
+      {
+        "id": "frequency",
+        "label": "Session frequency",
+        "type": "select",
+        "options": [
+          "Weekly",
+          "Every 2 weeks",
+          "Every 3 weeks",
+          "Monthly",
+          "As needed",
+          "Not yet determined"
+        ],
+        "when": null
+      },
+      {
+        "id": "goals",
+        "label": "Up to three active goals",
+        "type": "goals",
+        "options": [],
+        "when": null
+      },
+      {
+        "id": "measures",
+        "label": "Psychometric measures",
+        "type": "multi",
+        "options": [
+          "PHQ-9 — Depression",
+          "GAD-7 — Anxiety",
+          "PCL-5 — PTSD symptoms",
+          "ASRS — Adult ADHD screening",
+          "AUDIT — Alcohol use",
+          "Other",
+          "No measure currently indicated"
+        ],
+        "when": null
+      },
+      {
+        "id": "measure_results",
+        "label": "Measure administrations — repeated scores show progress over time",
+        "type": "measures",
+        "options": [],
+        "when": null
+      },
+      {
+        "id": "referrals",
+        "label": "Referrals & additional care",
+        "type": "multi",
+        "options": [
+          "No referral currently indicated",
+          "Psychiatrist",
+          "General practitioner / Medical specialist",
+          "Neuropsychological assessment",
+          "Other psychological specialist",
+          "Couple / Family therapy",
+          "Social support services",
+          "Emergency / Specialized services",
+          "Other",
+          "Not yet determined"
+        ],
+        "when": null
+      },
+      {
+        "id": "agreement",
+        "label": "Patient agreement",
+        "type": "select",
+        "options": [
+          "Treatment plan discussed and agreed",
+          "Partially agreed / Modifications requested",
+          "Decision pending",
+          "Patient declined proposed treatment",
+          "Not yet discussed"
+        ],
+        "when": null
+      },
+      {
+        "id": "notes",
+        "label": "Additional clinical notes (optional)",
+        "type": "textarea",
+        "options": [],
+        "when": null
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "title": "Follow-up sessions",
+    "hint": "Create a separate entry for each therapy session. Every completed session needs a meaningful clinical narrative.",
+    "fields": [
+      {
+        "id": "session_date",
+        "label": "Session date and time",
+        "type": "datetime-local",
+        "options": [],
+        "when": null
+      },
+      {
+        "id": "duration",
+        "label": "Duration (minutes)",
+        "type": "number",
+        "options": [],
+        "when": null
+      },
+      {
+        "id": "mode",
+        "label": "Consultation mode",
+        "type": "select",
+        "options": [
+          "Online",
+          "In-person"
+        ],
+        "when": null
+      },
+      {
+        "id": "remote_checks",
+        "label": "Remote session checks",
+        "type": "multi",
+        "options": [
+          "Privacy sufficiently ensured",
+          "Location confirmed in restricted safety record",
+          "Callback available",
+          "Emergency arrangements verified"
+        ],
+        "when": [
+          "mode",
+          "Online"
+        ]
+      },
+      {
+        "id": "current_status",
+        "label": "Patient current status",
+        "type": "select",
+        "options": [
+          "Significant improvement",
+          "Partial improvement",
+          "Stable / No significant change",
+          "Worsening",
+          "Fluctuating",
+          "Unable to determine"
+        ],
+        "when": null
+      },
+      {
+        "id": "focus",
+        "label": "Main session focus",
+        "type": "multi",
+        "options": [
+          "Mood / Emotional difficulties",
+          "Anxiety / Stress",
+          "Relationships / Couple",
+          "Family / Parenting",
+          "Trauma / Grief",
+          "Work / Academic issues",
+          "Self-esteem / Identity",
+          "Behavioral difficulties",
+          "Coping strategies",
+          "Personal development",
+          "Clinical reassessment",
+          "Other"
+        ],
+        "when": null
+      },
+      {
+        "id": "interventions",
+        "label": "Therapeutic interventions",
+        "type": "multi",
+        "options": [
+          "Supportive listening / Emotional validation",
+          "Psychoeducation",
+          "Cognitive restructuring",
+          "Behavioral interventions",
+          "Exposure-based techniques",
+          "Relaxation / Breathing exercises",
+          "Mindfulness / Acceptance",
+          "Emotional regulation skills",
+          "Problem-solving",
+          "Communication / Interpersonal skills",
+          "Motivational interviewing",
+          "Psychodynamic exploration",
+          "Other"
+        ],
+        "when": null
+      },
+      {
+        "id": "response",
+        "label": "Response to intervention",
+        "type": "select",
+        "options": [
+          "Positive / Engaged",
+          "Partially engaged",
+          "Limited response",
+          "Difficulties engaging",
+          "Not yet determined"
+        ],
+        "when": null
+      },
+      {
+        "id": "progress",
+        "label": "Progress toward goals",
+        "type": "select",
+        "options": [
+          "Goals progressing",
+          "Partial progress",
+          "No significant progress",
+          "Setback / Regression",
+          "Goals achieved",
+          "Not evaluated during this session"
+        ],
+        "when": null
+      },
+      {
+        "id": "safety",
+        "label": "Risk & safety update",
+        "type": "select",
+        "options": [
+          "No new safety concerns identified following assessment",
+          "Existing safety concerns reassessed",
+          "New / Increased safety concern identified",
+          "Not assessed"
+        ],
+        "when": null
+      },
+      {
+        "id": "next_steps",
+        "label": "Next steps",
+        "type": "multi",
+        "options": [
+          "Continue current treatment plan",
+          "Adjust therapeutic approach",
+          "Continue current therapeutic goals",
+          "Introduce new therapeutic goals",
+          "Homework / Exercises assigned",
+          "Psychometric reassessment planned",
+          "Psychiatric / Medical referral",
+          "Further clinical assessment required",
+          "Treatment completion / Discharge",
+          "Other"
+        ],
+        "when": null
+      },
+      {
+        "id": "session_notes",
+        "label": "Session clinical narrative — developments, actions, patient response and clinical reasoning",
+        "type": "textarea",
+        "options": [],
+        "when": null
+      },
+      {
+        "id": "discharge_reason",
+        "label": "Reason for discharge",
+        "type": "select",
+        "options": [
+          "Therapeutic goals achieved",
+          "Planned treatment completion",
+          "Patient requested termination",
+          "Referral / Transfer of care",
+          "Treatment discontinued / Lost to follow-up",
+          "Other"
+        ],
+        "when": [
+          "next_steps",
+          "Treatment completion / Discharge"
+        ]
+      },
+      {
+        "id": "discharge_outcome",
+        "label": "Outcome at discharge",
+        "type": "select",
+        "options": [
+          "Significant improvement",
+          "Partial improvement",
+          "No significant change",
+          "Deterioration",
+          "Unable to determine"
+        ],
+        "when": [
+          "next_steps",
+          "Treatment completion / Discharge"
+        ]
+      },
+      {
+        "id": "discharge_notes",
+        "label": "Discharge summary — remaining difficulties, safety, handover and follow-up",
+        "type": "textarea",
+        "options": [],
+        "when": [
+          "next_steps",
+          "Treatment completion / Discharge"
+        ]
+      }
+    ]
+  }
+]

@@ -39,11 +39,14 @@ class EmailVerificationTest extends TestCase
             ['id' => $user->id, 'hash' => sha1($user->email)]
         );
 
-        $response = $this->actingAs($user)->get($verificationUrl);
+        $response = $this->actingAs($user)
+            ->withSession(['url.intended' => '/admin/appointments'])
+            ->get($verificationUrl);
 
         Event::assertDispatched(Verified::class);
         $this->assertTrue($user->fresh()->hasVerifiedEmail());
         $response->assertRedirect(RouteServiceProvider::HOME.'?verified=1');
+        $response->assertSessionMissing('url.intended');
     }
 
     public function test_email_is_not_verified_with_invalid_hash(): void
@@ -58,7 +61,9 @@ class EmailVerificationTest extends TestCase
             ['id' => $user->id, 'hash' => sha1('wrong-email')]
         );
 
-        $this->actingAs($user)->get($verificationUrl);
+        $this->actingAs($user)->get($verificationUrl)
+            ->assertRedirect(route('verification.notice'))
+            ->assertSessionHas('status', 'verification-link-account-mismatch');
 
         $this->assertFalse($user->fresh()->hasVerifiedEmail());
     }

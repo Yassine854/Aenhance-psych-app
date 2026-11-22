@@ -24,7 +24,6 @@ const props = defineProps({
   specialisations: Array,
   expertises: Array,
   cv_required: Boolean,
-  diplomas_required: Boolean,
   verification_details: Object,
   status: String,
 })
@@ -76,8 +75,6 @@ const form = useForm({
   profile_image: null,
   remove_profile_image: false,
   cv: null,
-  diploma_files: [],
-  remove_diplomas: [],
 })
 
 const countriesList = ref(getCountries())
@@ -88,7 +85,6 @@ const availableLanguages = [
   'English', 'French', 'Arabic'
 ]
 const selectedLanguage = ref('')
-const diplomaInput = ref(null)
 const cvInput = ref(null)
 
 const dialCodes = computed(() => countriesList.value.map(c => c.dialCode).filter(Boolean))
@@ -252,14 +248,6 @@ function removeLanguage(lang) {
   }
 }
 
-function onDiplomaChange(e) {
-  const files = e.target.files
-  if (files && files.length > 0) {
-    form.diploma_files = [...form.diploma_files, ...Array.from(files)]
-    e.target.value = ''
-  }
-}
-
 async function submit() {
   syncPhoneToForm()
 
@@ -277,10 +265,6 @@ async function submit() {
     forceFormData: true,
     preserveScroll: true,
     onSuccess: (page) => {
-      form.diploma_files.splice(0)
-      if (diplomaInput.value) {
-        diplomaInput.value.value = ''
-      }
       Swal.fire({
         position: 'top-end',
         icon: 'success',
@@ -531,11 +515,13 @@ watch(() => Object.keys(form.errors).length, (errorCount, oldErrorCount) => {
 
               <!-- Bio Section -->
               <div class="w-full space-y-2">
-                <InputLabel :value="t('profile.bio')" class="text-sm font-medium text-gray-700" />
+                <InputLabel for="bio" :value="t('auth.register.bio')" required class="text-sm font-medium text-gray-700" />
                 <div class="relative">
                   <Textarea
+                    id="bio"
                     v-model="form.bio"
                     rows="4"
+                    required
                     class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#5997ac] focus:border-transparent transition-colors duration-200 resize-none"
                     :placeholder="t('profile.bioPlaceholder')"
                   />
@@ -654,7 +640,7 @@ watch(() => Object.keys(form.errors).length, (errorCount, oldErrorCount) => {
                       <option value="">{{ t('profile.selectGender') }}</option>
                       <option value="MALE">{{ t('profile.male') }}</option>
                       <option value="FEMALE">{{ t('profile.female') }}</option>
-                      <option value="OTHER">{{ t('profile.other') }}</option>
+                      <option value="OTHER">{{ $t('profile.genderOptions.nonSpecific') }}</option>
                     </select>
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                       <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -941,97 +927,7 @@ watch(() => Object.keys(form.errors).length, (errorCount, oldErrorCount) => {
               </div>
             </div>
             <div class="p-6 sm:p-8">
-              <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                <!-- Diplomas -->
-                <div class="space-y-4">
-                  <div class="flex items-center gap-3 mb-4">
-                    <div class="w-10 h-10 bg-[#5997ac]/10 rounded-lg flex items-center justify-center">
-                      <svg class="w-5 h-5 text-[#5997ac]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"></path>
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"></path>
-                      </svg>
-                    </div>
-                    <div>
-                      <h3 class="text-sm font-semibold text-gray-900">{{ t('profile.diplomasCertificates') }} <span v-if="diplomas_required" class="text-red-500">*</span></h3>
-                      <p class="text-xs text-gray-600">{{ t('profile.diplomasDesc') }}</p>
-                    </div>
-                  </div>
-
-                  <div class="space-y-3">
-                    <input ref="diplomaInput" type="file" multiple accept=".pdf" @change="onDiplomaChange" class="hidden" />
-                    <div class="flex items-center gap-3">
-                      <PrimaryButton type="button" @click="diplomaInput?.click()" class="px-4 py-2 bg-[#5997ac] hover:bg-[#4a7a95] rounded-lg transition-colors duration-200 flex items-center gap-2">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
-                        </svg>
-                        {{ t('profile.addDiploma') }}
-                      </PrimaryButton>
-                      <div v-if="form.diploma_files.length > 0" class="text-sm text-gray-600">
-                        {{ t('profile.filesSelected', { count: form.diploma_files.length }) }}
-                      </div>
-                    </div>
-                    <div class="text-xs text-gray-500 bg-gray-50 p-2 rounded-lg">
-                      {{ t('profile.diplomaFileNote') }}
-                    </div>
-                    <InputError class="mt-2" :message="form.errors.diploma_files" />
-                  </div>
-
-                  <!-- Existing diplomas -->
-                  <div v-if="profile?.diplomas?.length" class="space-y-3">
-                    <h4 class="text-sm font-medium text-gray-900 flex items-center gap-2">
-                      <svg class="w-4 h-4 text-[#5997ac]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                      </svg>
-                      {{ t('profile.currentDiplomas') }}
-                    </h4>
-                    <div class="space-y-2">
-                      <div
-                        v-for="diploma in profile.diplomas.filter(d => !form.remove_diplomas.includes(d.id))"
-                        :key="diploma.id"
-                        class="flex items-center justify-between p-3 bg-gradient-to-r from-gray-50 to-gray-100 rounded-lg border border-gray-200 hover:shadow-sm transition-shadow duration-200"
-                      >
-                        <div class="flex min-w-0 flex-1 items-center gap-3">
-                          <div class="w-8 h-8 bg-[#5997ac]/10 rounded-lg flex items-center justify-center">
-                            <svg class="w-4 h-4 text-[#5997ac]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                            </svg>
-                          </div>
-                          <span class="truncate text-sm font-medium text-gray-700" :title="getFileName(diploma.file_url)">{{ getFileName(diploma.file_url) }}</span>
-                        </div>
-                        <div class="ml-3 flex shrink-0 items-center gap-2">
-                          <a
-                            :href="resolveStorageUrl(diploma.file_url)"
-                            target="_blank"
-                            rel="noopener"
-                            class="p-1.5 text-[#5997ac] hover:text-white hover:bg-[#5997ac] rounded-lg transition-colors duration-200"
-                            :title="t('profile.viewDocument')"
-                          >
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
-                            </svg>
-                          </a>
-                          <button
-                            type="button"
-                            @click="() => {
-                              if (!form.remove_diplomas) form.remove_diplomas = []
-                              if (!form.remove_diplomas.includes(diploma.id)) {
-                                form.remove_diplomas.push(diploma.id)
-                              }
-                            }"
-                            class="p-1.5 text-red-500 hover:text-white hover:bg-red-500 rounded-lg transition-colors duration-200"
-                            :title="t('profile.removeDocument')"
-                          >
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                            </svg>
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
+              <div>
                 <!-- CV/Resume -->
                 <div class="space-y-4">
                   <div class="flex items-center gap-3 mb-4">

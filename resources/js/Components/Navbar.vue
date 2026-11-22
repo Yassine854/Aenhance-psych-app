@@ -18,10 +18,11 @@
 
     <div class="flex gap-2.5 items-center">
       <!-- Patient notifications (navbar) -->
-      <div v-if="isPatient" class="relative" ref="patientNotificationDropdownRef">
+      <div v-if="isPatient" class="relative" ref="patientNotificationDropdownRef" @keydown.esc="closePatientNotifications">
         <button
           type="button"
           @click.stop="togglePatientNotifications"
+          :aria-expanded="showPatientNotifications"
           class="inline-flex items-center justify-center p-2 bg-white/10 text-white rounded-full border border-white/20 hover:bg-white/20 transition"
           :aria-label="t('navbar.notifications')"
           :title="t('navbar.notifications')"
@@ -41,12 +42,16 @@
           {{ patientUnreadCount }}
         </span>
 
+        <div v-if="showPatientNotifications" aria-hidden="true" class="fixed inset-0 z-50 bg-slate-900/30 lg:hidden" @click.stop="closePatientNotifications" />
         <div
           v-if="showPatientNotifications"
+          role="region"
+          :aria-label="t('navbar.notifications')"
           @click.stop
-          :class="['absolute top-full mt-1 bg-white dark:bg-gray-800 text-black dark:text-white rounded shadow-md w-80 z-50 overflow-hidden', isRtl ? 'left-0' : 'right-0']"
+          :style="{ '--notification-top': notificationTop }"
+          class="notification-popover fixed inset-x-0 top-[var(--notification-top)] z-[51] mx-auto flex h-fit max-h-[calc(100dvh-var(--notification-top)-1rem)] w-[calc(100%-2rem)] max-w-sm flex-col overflow-hidden rounded-2xl bg-white text-black shadow-xl dark:bg-gray-800 dark:text-white lg:absolute lg:inset-auto lg:end-0 lg:top-full lg:mt-2 lg:w-80"
         >
-          <div class="px-4 py-3 border-b border-gray-200 bg-gray-50 dark:bg-gray-700 flex items-center justify-between">
+          <div class="shrink-0 px-4 py-3 border-b border-gray-200 bg-gray-50 dark:bg-gray-700 flex items-center justify-between gap-2">
             <div class="text-sm font-medium text-gray-900 dark:text-white">{{ t('navbar.notifications') }}</div>
             <button
               type="button"
@@ -58,7 +63,7 @@
             </button>
           </div>
 
-          <ul class="max-h-80 overflow-y-auto">
+          <ul class="min-h-0 max-h-80 overflow-y-auto overscroll-contain">
             <li
               v-for="notification in patientNotifications"
               :key="notification.id"
@@ -66,7 +71,7 @@
             >
               <button
                 type="button"
-                class="w-full text-left px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-700 transition"
+                class="w-full px-4 py-3 text-start transition hover:bg-gray-100 dark:hover:bg-gray-700"
                 :class="notification.is_read ? 'opacity-80' : ''"
                 @click="openPatientNotification(notification)"
               >
@@ -77,7 +82,7 @@
                   ></span>
                   <div class="flex-1 min-w-0">
                     <div class="text-sm font-medium text-gray-900 dark:text-white truncate">{{ notification.title }}</div>
-                    <div class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{{ notification.message }}</div>
+                    <div class="mt-0.5 break-words text-xs text-gray-500 dark:text-gray-400">{{ notification.message }}</div>
                     <div class="text-[11px] text-gray-400 mt-1">{{ notification.time_ago }}</div>
                   </div>
                 </div>
@@ -91,7 +96,7 @@
 
           <button
             type="button"
-            class="w-full px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition"
+            class="w-full shrink-0 px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition"
             @click="viewAllPatientNotifications"
           >
             {{ t('navbar.viewAll') }}
@@ -219,10 +224,11 @@
       </div>
 
       <!-- Psychologist notifications (navbar) -->
-      <div v-if="isPsychologist" class="relative" ref="psychologistNotificationDropdownRef">
+      <div v-if="isPsychologist" class="relative" ref="psychologistNotificationDropdownRef" @keydown.esc="closePsychologistNotifications">
         <button
           type="button"
           @click.stop="togglePsychologistNotifications"
+          :aria-expanded="showPsychologistNotifications"
           class="inline-flex items-center justify-center p-2 bg-white/10 text-white rounded-full border border-white/20 hover:bg-white/20 transition"
           :aria-label="t('navbar.notifications')"
           :title="t('navbar.notifications')"
@@ -242,12 +248,16 @@
           {{ psychologistUnreadCount }}
         </span>
 
+        <div v-if="showPsychologistNotifications" aria-hidden="true" class="fixed inset-0 z-50 bg-slate-900/30 lg:hidden" @click.stop="closePsychologistNotifications" />
         <div
           v-if="showPsychologistNotifications"
+          role="region"
+          :aria-label="t('navbar.notifications')"
           @click.stop
-          :class="['absolute top-full mt-1 bg-white dark:bg-gray-800 text-black dark:text-white rounded shadow-md w-80 z-50 overflow-hidden', isRtl ? 'left-0' : 'right-0']"
+          :style="{ '--notification-top': notificationTop }"
+          class="notification-popover fixed inset-x-0 top-[var(--notification-top)] z-[51] mx-auto flex h-fit max-h-[calc(100dvh-var(--notification-top)-1rem)] w-[calc(100%-2rem)] max-w-sm flex-col overflow-hidden rounded-2xl bg-white text-black shadow-xl dark:bg-gray-800 dark:text-white lg:absolute lg:inset-auto lg:end-0 lg:top-full lg:mt-2 lg:w-80"
         >
-          <div class="px-4 py-3 border-b border-gray-200 bg-gray-50 dark:bg-gray-700 flex items-center justify-between">
+          <div class="shrink-0 px-4 py-3 border-b border-gray-200 bg-gray-50 dark:bg-gray-700 flex items-center justify-between gap-2">
             <div class="text-sm font-medium text-gray-900 dark:text-white">{{ t('navbar.notifications') }}</div>
             <button
               type="button"
@@ -259,7 +269,7 @@
             </button>
           </div>
 
-          <ul class="max-h-80 overflow-y-auto">
+          <ul class="min-h-0 max-h-80 overflow-y-auto overscroll-contain">
             <li
               v-for="notification in psychologistNotifications"
               :key="notification.id"
@@ -267,7 +277,7 @@
             >
               <button
                 type="button"
-                class="w-full text-left px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-700 transition"
+                class="w-full px-4 py-3 text-start transition hover:bg-gray-100 dark:hover:bg-gray-700"
                 :class="notification.is_read ? 'opacity-80' : ''"
                 @click="openPsychologistNotification(notification)"
               >
@@ -278,7 +288,7 @@
                   ></span>
                   <div class="flex-1 min-w-0">
                     <div class="text-sm font-medium text-gray-900 dark:text-white truncate">{{ notification.title }}</div>
-                    <div class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{{ notification.message }}</div>
+                    <div class="mt-0.5 break-words text-xs text-gray-500 dark:text-gray-400">{{ notification.message }}</div>
                     <div class="text-[11px] text-gray-400 mt-1">{{ notification.time_ago }}</div>
                   </div>
                 </div>
@@ -292,7 +302,7 @@
 
           <button
             type="button"
-            class="w-full px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition"
+            class="w-full shrink-0 px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition"
             @click="viewAllPsychologistNotifications"
           >
             {{ t('navbar.viewAll') }}
@@ -650,6 +660,7 @@ const showPatientNotifications = ref(false)
 const showPsychologistNotifications = ref(false)
 const patientNotificationDropdownRef = ref(null)
 const psychologistNotificationDropdownRef = ref(null)
+const notificationTop = ref('4rem')
 const patientMenuRef = ref(null)
 const psychologistMenuRef = ref(null)
 const patientNotifications = ref([])
@@ -978,7 +989,8 @@ function handlePatientNotificationWindowFocus() {
   if (isPsychologist.value) fetchPsychologistNotificationLite()
 }
 
-function togglePatientNotifications() {
+function togglePatientNotifications(event) {
+  notificationTop.value = `${Math.ceil(event.currentTarget.getBoundingClientRect().bottom) + 8}px`
   showPatientNotifications.value = !showPatientNotifications.value
   showPsychologistNotifications.value = false
   showPatientMenu.value = false
@@ -989,7 +1001,8 @@ function togglePatientNotifications() {
   }
 }
 
-function togglePsychologistNotifications() {
+function togglePsychologistNotifications(event) {
+  notificationTop.value = `${Math.ceil(event.currentTarget.getBoundingClientRect().bottom) + 8}px`
   showPsychologistNotifications.value = !showPsychologistNotifications.value
   showPatientNotifications.value = false
   showPatientMenu.value = false

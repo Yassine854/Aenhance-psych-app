@@ -706,7 +706,7 @@ function submit() {
                         <option value="">{{ t('appointment.preferNotSay') }}</option>
                         <option value="female">{{ t('appointment.female') }}</option>
                         <option value="male">{{ t('appointment.male') }}</option>
-                        <option value="other">{{ t('appointment.other') }}</option>
+                        <option value="other">{{ $t('profile.genderOptions.nonSpecific') }}</option>
                       </select>
                       <div v-if="form.errors.beneficiary_gender" class="mt-1 text-sm text-red-600">{{ form.errors.beneficiary_gender }}</div>
                     </div>

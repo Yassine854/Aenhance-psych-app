@@ -5,14 +5,17 @@
 
   <div class="min-h-[calc(100vh-112px)] bg-gray-50">
     <div class="bg-gradient-to-r from-[#af5166] to-[#5997ac]">
-      <div class="app-page-shell px-4 py-8">
+      <div class="app-page-shell flex items-center justify-between gap-4 px-4 py-8">
+        <div>
         <h1 class="text-2xl sm:text-3xl font-semibold text-white">{{ t('psychologistPatients.title') }}</h1>
         <p class="mt-1 text-sm text-white/90">{{ t('psychologistPatients.subtitle') }}</p>
+        </div>
+        <div class="rounded-xl border border-white/30 bg-white/15 px-5 py-3 text-center text-white"><span class="text-2xl font-semibold">{{ patients.total || 0 }}</span><p class="text-xs">{{ t('psychologistPatients.title') }}</p></div>
       </div>
     </div>
 
     <div class="app-page-shell px-4 py-8">
-      <div class="p-6 space-y-6">
+      <div class="space-y-6">
         <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           <div>
             <div v-if="flashMessage" class="mb-3 rounded-lg border border-green-200 bg-green-50 px-4 py-3">
@@ -55,6 +58,8 @@
           </div>
         </header>
 
+        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2"><h2 class="font-semibold text-slate-800">{{ t('patientRecord.ui.patientWorkspace') }}</h2><p class="text-xs text-slate-500">{{ t('patientRecord.ui.workspaceHint') }}</p></div>
         <div class="flex items-center gap-3 w-full md:w-auto">
           <div class="flex items-center gap-2 flex-1">
             <select
@@ -72,6 +77,7 @@
                   v-model="searchQuery"
                   type="text"
                   :placeholder="searchPlaceholder"
+                  :aria-label="searchPlaceholder"
                   class="w-full rounded-lg border-gray-300 pl-10 pr-3 py-2"
                 />
 
@@ -121,8 +127,9 @@
             </div>
           </div>
         </div>
+        </div>
 
-        <div class="bg-white rounded-lg shadow overflow-hidden">
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="overflow-x-auto">
             <template v-if="data.length">
               <table class="min-w-full divide-y divide-gray-200">
@@ -153,11 +160,17 @@
                 <tbody class="bg-white divide-y divide-gray-200">
                   <tr
                     v-for="p in sorted"
-                    :key="p.id"
+                    :key="`${p.id}-${p.recipient_key || 'self'}`"
                     class="hover:bg-gray-50"
                   >
                     <td class="px-4 py-3">
-                      <div class="text-sm font-medium text-gray-900">{{ p.name }}</div>
+                      <div class="flex items-center gap-3">
+                        <span class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#5997ac]/10 text-sm font-semibold text-[#40778b]">
+                          <img v-if="p.profile_image_url && !failedAvatars.has(p.profile_image_url)" :src="p.profile_image_url" :alt="p.name" class="h-full w-full object-cover" loading="lazy" decoding="async" @error="failedAvatars.add(p.profile_image_url)" />
+                          <span v-else>{{ patientInitials(p.name) }}</span>
+                        </span>
+                        <div><div class="text-sm font-semibold text-gray-900">{{ p.name }}</div><div class="mt-0.5 text-xs text-slate-500">{{ p.age != null ? t('patientRecord.ui.age', { age: p.age }) : t('patientRecord.ui.ageUnknown') }}</div></div>
+                      </div>
                     </td>
                     <td class="px-4 py-3">
                       <div class="text-sm text-gray-900">{{ formatDate(latestSessionDate(p)) }}</div>
@@ -166,17 +179,9 @@
                       <div class="text-sm text-gray-900">{{ latestSessionDuration(p) ? (latestSessionDuration(p) + ' ' + t('psychologistPatients.mins')) : '—' }}</div>
                     </td>
                     <td class="px-4 py-3 text-right">
-                      <button
-                        @click="openNotes(p)"
-                        class="notes-btn inline-flex items-center gap-2 h-9 px-3 rounded-lg text-xs font-medium border shadow-sm transition duration-150 hover:shadow-md"
-                        style="border-color: rgb(89 151 172 / var(--tw-bg-opacity, 1)); color: rgb(89 151 172 / var(--tw-bg-opacity, 1));"
-                        :title="t('psychologistPatients.notes')"
-                      >
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" :style="{ color: 'inherit' }">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5M18.5 2.5l3 3L12 15l-4 1 1-4 9.5-9.5z" />
-                        </svg>
-                        {{ t('psychologistPatients.notes') }}
-                      </button>
+                      <div class="flex flex-wrap justify-end gap-2">
+                      <button type="button" @click="openDossier(p)" class="inline-flex h-9 items-center gap-2 rounded-lg bg-[#5997ac] px-4 text-xs font-semibold text-white shadow-sm transition hover:bg-[#477f92]" :aria-label="t('patientRecord.ui.openRecordFor', { name: p.name })"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 4H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-4M9 2h6v4H9zM7 11h10M7 15h10M7 19h6" /></svg>{{ t('patientRecord.ui.openRecord') }}</button>
+                      </div>
                     </td>
                   </tr>
                 </tbody>
@@ -189,27 +194,30 @@
               </svg>
               <div class="mt-4 text-lg font-medium">{{ t('psychologistPatients.noPatients') }}</div>
               <div class="mt-1 text-sm">{{ t('psychologistPatients.noPatientsDesc') }}</div>
+              <button v-if="searchQuery || searchDate" class="mt-4 rounded-lg border px-4 py-2 text-sm text-[#40778b]" @click="resetFilters">{{ t('patientRecord.ui.resetFilters') }}</button>
             </div>
           </div>
 
-          <div class="flex items-center justify-between px-4 py-3 border-t border-gray-200">
+          <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-t border-gray-200">
             <div class="text-sm text-gray-600">{{ t('psychologistPatients.showing') }} {{ patients.from || 0 }}-{{ patients.to || 0 }} {{ t('psychologistPatients.of') }} {{ patients.total || 0 }}</div>
             <div class="flex items-center gap-2">
-              <Link
+              <component
+                :is="link.url ? Link : 'span'"
                 v-for="(link, i) in patients.links"
                 :key="i"
-                :href="link.url || '#'"
+                :href="link.url || undefined"
+                :aria-disabled="!link.url || undefined"
                 :class="linkClasses(link)"
                 :style="link.active ? { backgroundColor: brandColor, borderColor: brandColor, color: '#fff' } : null"
                 preserve-scroll
               >
                 <span v-safe-html="link.label"></span>
-              </Link>
+              </component>
             </div>
           </div>
         </div>
 
-        <NotesBook v-if="showNotes" :patient="selectedPatient" @close="closeNotes" />
+        <PatientDossier v-if="showDossier" :patient="selectedPatient" @close="closeDossier" />
       </div>
     </div>
   </div>
@@ -217,10 +225,10 @@
 
 <script setup>
 import { Head, Link, router, usePage } from '@inertiajs/vue3'
-import { ref, computed, watch, onMounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Navbar from '@/Components/Navbar.vue'
-import NotesBook from './NotesBook.vue'
+import PatientDossier from './PatientDossier.vue'
 import SortIcon from '@/Components/SortIcon.vue'
 
 const { t, locale } = useI18n()
@@ -319,6 +327,10 @@ function clearError() {
 }
 
 const data = computed(() => props.patients?.data || [])
+const failedAvatars = ref(new Set())
+function patientInitials(name) {
+  return String(name || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map(word => word[0]).join('').toUpperCase()
+}
 
 const searchQuery = ref('')
 const searchDate = ref('')
@@ -417,7 +429,11 @@ watch(searchDate, () => {
 })
 
 const selectedPatient = ref(null)
-const showNotes = ref(false)
+const showDossier = ref(false)
+function openDossier(patient) { selectedPatient.value = patient; showDossier.value = true }
+function closeDossier() { showDossier.value = false; selectedPatient.value = null }
+function resetFilters() { searchQuery.value = ''; searchDate.value = ''; applyServerFilters() }
+onUnmounted(() => { clearTimeout(searchDebounce); clearTimeout(flashTimer); clearTimeout(errorTimer) })
 
 const sortKey = ref('last_session')
 const sortDir = ref('desc')
@@ -473,9 +489,6 @@ const sorted = computed(() => {
   })
 })
 
-function openNotes(p) { selectedPatient.value = p; showNotes.value = true }
-function closeNotes() { selectedPatient.value = null; showNotes.value = false }
-
 const searchPlaceholder = computed(() => 
   searchField.value === 'date' 
     ? t('psychologistPatients.searchBySessionDate') 
@@ -497,9 +510,6 @@ const brandColor = 'rgb(89 151 172 / var(--tw-bg-opacity, 1))'
   text-align: right;
 }
 
-.notes-btn { will-change: background-color, color, border-color; }
-.notes-btn:hover { background-color: rgb(89 151 172 / var(--tw-bg-opacity, 1)); border-color: rgb(89 151 172 / var(--tw-bg-opacity, 1)); color: white !important; }
-.notes-btn:hover svg { color: white !important; }
 .btn-click-anim { animation: btnClick 240ms cubic-bezier(.2,.9,.2,1); }
 @keyframes btnClick {
   0% { transform: scale(1); box-shadow: 0 1px 2px rgba(0,0,0,0.04); }

@@ -88,18 +88,16 @@ class PsychologistProfileRequest extends FormRequest
             'city' => ['required', 'string', 'max:100'],
             'address' => ['nullable', 'string', 'max:255'],
             'date_of_birth' => ['required', 'date'],
-            'bio' => ['nullable', 'string'],
+            'bio' => ['required', 'string'],
             'price_per_session' => ['required', 'numeric', 'min:0'],
             'is_approved' => ['nullable', 'boolean'],
             'profile_image_url' => ['nullable', 'string', 'max:1024'],
 
-            // File uploads (required on create, optional on update)
+            // File uploads
             'profile_image' => ['nullable', 'image', 'max:1024'],
-            // Accept either a single file key for backward compatibility or multiple files under diploma_files[]
             // Accept either a single diploma file (legacy) or multiple diploma files.
-            // On create, require at least one of the two using required_without.
-            'diploma_file' => [$isCreate ? 'required_without:diploma_files' : 'nullable', 'mimes:pdf', 'max:1024'],
-            'diploma_files' => [$isCreate ? 'required_without:diploma_file' : 'nullable', 'array'],
+            'diploma_file' => ['nullable', 'mimes:pdf', 'max:1024'],
+            'diploma_files' => ['nullable', 'array'],
             'diploma_files.*' => ['file', 'mimes:pdf', 'max:1024'],
             // CIN removed
             'cv_file' => [$isCreate ? 'required' : 'nullable', 'mimes:pdf', 'max:1024'],

@@ -10,6 +10,8 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Support\ConsultationRecipient;
+use App\Models\PatientProfile;
 
 class PsychologistPatientController extends Controller
 {
@@ -28,40 +30,50 @@ class PsychologistPatientController extends Controller
             $searchField = 'patient';
         }
 
-        $latestDurationSub = DB::table('appointment_sessions as s2')
-            ->join('appointments as a2', 'a2.id', '=', 's2.appointment_id')
-            ->select('s2.duration_minutes')
-            ->whereColumn('a2.patient_id', 'patients.id')
-            ->where('a2.psychologist_id', $user->id)
-            ->orderByDesc('s2.started_at')
-            ->limit(1);
-
-        $patientsQuery = DB::table('appointments')
+        $consultations = DB::table('appointments')
             ->join('users as patients', 'appointments.patient_id', '=', 'patients.id')
             ->leftJoin('patient_profiles', 'patients.id', '=', 'patient_profiles.user_id')
-            ->join('appointment_sessions', 'appointment_sessions.appointment_id', '=', 'appointments.id')
+            ->leftJoin('appointment_beneficiaries as beneficiary', 'beneficiary.appointment_id', '=', 'appointments.id')
             ->where('appointments.psychologist_id', $user->id)
+            ->where(fn ($q) => $q->where('appointments.booking_for', 'self')->orWhereNull('appointments.booking_for')->orWhereNotNull('beneficiary.id'))
+            ->select('appointments.id as appointment_id', 'patients.id as patient_id', 'patients.name as account_name')
+            ->selectRaw("CASE WHEN appointments.booking_for = 'other' THEN 'other' ELSE 'self' END as booking_for")
+            ->selectRaw("CASE WHEN appointments.booking_for = 'other' THEN beneficiary.first_name ELSE patient_profiles.first_name END as first_name")
+            ->selectRaw("CASE WHEN appointments.booking_for = 'other' THEN beneficiary.last_name ELSE patient_profiles.last_name END as last_name")
+            ->selectRaw("CASE WHEN appointments.booking_for = 'other' THEN beneficiary.date_of_birth ELSE patient_profiles.date_of_birth END as date_of_birth")
+            ->selectRaw("CASE WHEN appointments.booking_for = 'other' THEN NULL ELSE patient_profiles.profile_image_url END as profile_image_url");
+
+        $patientsQuery = DB::query()->fromSub($consultations, 'recipients')
+            ->leftJoin('appointment_sessions', 'appointment_sessions.appointment_id', '=', 'recipients.appointment_id')
             ->when($searchField === 'date' && $searchDate !== '', function ($q) use ($searchDate) {
-                $q->whereDate('appointment_sessions.started_at', $searchDate);
+                $q->havingRaw('DATE(MAX(appointment_sessions.started_at)) = ?', [$searchDate]);
             })
             ->when($searchField === 'patient' && $searchQuery !== '', function ($q) use ($searchQuery) {
-                $q->where('patients.name', 'like', '%'.$searchQuery.'%');
+                foreach (preg_split('/\s+/u', $searchQuery, -1, PREG_SPLIT_NO_EMPTY) as $word) {
+                    $q->where(function ($name) use ($word) {
+                        $name->where('recipients.first_name', 'like', '%'.$word.'%')
+                            ->orWhere('recipients.last_name', 'like', '%'.$word.'%')
+                            ->orWhere(function ($fallback) use ($word) {
+                                $fallback->whereNull('recipients.first_name')->whereNull('recipients.last_name')
+                                    ->where('recipients.account_name', 'like', '%'.$word.'%');
+                            });
+                    });
+                }
             })
             ->select(
-                'patients.id as patient_id',
-                'patients.name as patient_name',
-                'patient_profiles.profile_image_url as profile_image_url',
-                'patient_profiles.date_of_birth as date_of_birth',
+                'recipients.patient_id', 'recipients.account_name', 'recipients.booking_for',
+                'recipients.profile_image_url', 'recipients.date_of_birth',
+                DB::raw('MIN(recipients.first_name) as first_name'),
+                DB::raw('MIN(recipients.last_name) as last_name'),
+                DB::raw('MIN(recipients.appointment_id) as recipient_appointment_id'),
                 DB::raw('MAX(appointment_sessions.started_at) as last_session_started_at')
             )
-            ->selectSub($latestDurationSub, 'last_session_duration')
             ->groupBy(
-                'patients.id',
-                'patients.name',
-                'patient_profiles.profile_image_url',
-                'patient_profiles.date_of_birth'
+                'recipients.patient_id', 'recipients.account_name', 'recipients.booking_for',
+                'recipients.profile_image_url', 'recipients.date_of_birth'
             )
-            ->orderBy('patients.name')
+            ->groupByRaw('LOWER(TRIM(recipients.first_name)), LOWER(TRIM(recipients.last_name))')
+            ->orderBy('first_name')->orderBy('last_name')
             ->orderByDesc('last_session_started_at');
 
         /** @var LengthAwarePaginator $patients */
@@ -69,15 +81,23 @@ class PsychologistPatientController extends Controller
             ->paginate(15)
             ->appends($request->query());
 
-        $mappedItems = collect($patients->items())->map(function ($r) {
+        $mappedItems = collect($patients->items())->map(function ($r) use ($user) {
+            $recipient = ['booking_for' => $r->booking_for, 'first_name' => $r->first_name ?? '', 'last_name' => $r->last_name ?? '', 'date_of_birth' => $r->date_of_birth];
+            $duration = DB::table('appointment_sessions')
+                ->whereIn('appointment_id', ConsultationRecipient::appointments($user->id, $r->patient_id, $recipient))
+                ->orderByDesc('started_at')->orderByDesc('id')->value('duration_minutes');
             return [
                 'id' => $r->patient_id,
-                'name' => $r->patient_name,
-                'profile_image_url' => $r->profile_image_url ?? null,
+                'recipient_key' => ConsultationRecipient::key($r->booking_for, $r->first_name, $r->last_name, $r->date_of_birth),
+                'recipient_appointment_id' => (int) $r->recipient_appointment_id,
+                'booking_for' => $r->booking_for,
+                'first_name' => trim($r->first_name ?? ''), 'last_name' => trim($r->last_name ?? ''),
+                'name' => trim(($r->first_name ?? '').' '.($r->last_name ?? '')) ?: $r->account_name,
+                'profile_image_url' => (new PatientProfile(['profile_image_url' => $r->profile_image_url]))->profile_image_url,
                 'date_of_birth' => $r->date_of_birth ?? null,
                 'age' => $r->date_of_birth ? Carbon::parse($r->date_of_birth)->age : null,
                 'last_session_started_at' => $r->last_session_started_at,
-                'last_session_duration' => $r->last_session_duration !== null ? (int) $r->last_session_duration : null,
+                'last_session_duration' => $duration !== null ? (int) $duration : null,
             ];
         })->values()->all();
 
@@ -105,27 +125,17 @@ class PsychologistPatientController extends Controller
     // Return notes for a patient (filtered by optional start_date/end_date)
     public function notes(Request $request, $patientId)
     {
+        $recipient = ConsultationRecipient::resolve($request, (int) $patientId);
         $user = $request->user();
-        if (! $user || ! method_exists($user, 'isPsychologist') || ! $user->isPsychologist()) {
-            return response()->json(['message' => 'Forbidden'], 403);
-        }
-
-        // ensure the psychologist has at least one appointment with this patient
-        $has = DB::table('appointments')
-            ->where('psychologist_id', $user->id)
-            ->where('patient_id', $patientId)
-            ->exists();
-
-        if (! $has) {
-            return response()->json(['message' => 'Forbidden'], 403);
-        }
 
         $start = $request->input('start_date');
         $end = $request->input('end_date');
 
         $q = DB::table('appointment_session_notes')
             ->where('patient_id', $patientId)
-            ->where('psychologist_id', $user->id);
+            ->where('psychologist_id', $user->id)
+            ->whereIn('appointment_session_id', DB::table('appointment_sessions')
+                ->whereIn('appointment_id', ConsultationRecipient::appointments($user->id, (int) $patientId, $recipient))->select('id'));
 
         if ($start) {
             $q->whereDate('session_date', '>=', $start);

@@ -28,6 +28,7 @@ class AppointmentBookingBeneficiaryTest extends TestCase
             'first_name' => 'Nora',
             'last_name' => 'Smith',
             'date_of_birth' => '1988-04-02',
+            'bio' => 'Test psychologist biography.',
             'price_per_session' => 120,
             'is_approved' => true,
         ]);
@@ -66,6 +67,7 @@ class AppointmentBookingBeneficiaryTest extends TestCase
             'first_name' => 'Nora',
             'last_name' => 'Smith',
             'date_of_birth' => '1988-04-02',
+            'bio' => 'Test psychologist biography.',
             'price_per_session' => 120,
             'is_approved' => true,
         ]);
@@ -111,6 +113,7 @@ class AppointmentBookingBeneficiaryTest extends TestCase
             'first_name' => 'Nora',
             'last_name' => 'Smith',
             'date_of_birth' => '1988-04-02',
+            'bio' => 'Test psychologist biography.',
             'price_per_session' => 120,
             'is_approved' => true,
         ]);
@@ -148,6 +151,7 @@ class AppointmentBookingBeneficiaryTest extends TestCase
             'first_name' => 'Nora',
             'last_name' => 'Smith',
             'date_of_birth' => '1988-04-02',
+            'bio' => 'Test psychologist biography.',
             'price_per_session' => 120,
             'is_approved' => true,
         ]);
@@ -191,6 +195,7 @@ class AppointmentBookingBeneficiaryTest extends TestCase
             'first_name' => 'Nora',
             'last_name' => 'Smith',
             'date_of_birth' => '1988-04-02',
+            'bio' => 'Test psychologist biography.',
             'price_per_session' => 120,
             'is_approved' => true,
         ]);

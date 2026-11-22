@@ -41,6 +41,10 @@ class AuthenticatedSessionController extends Controller
         $request->session()->regenerate();
 
         $user = Auth::user();
+        if ($user->needsEmailVerification()) {
+            return redirect()->intended(route('verification.notice'));
+        }
+
         if ($user && method_exists($user, 'isPatient') && $user->isPatient()) {
             return redirect()->intended('/');
         }

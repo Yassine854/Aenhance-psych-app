@@ -16,8 +16,16 @@ class EmailVerificationPromptController extends Controller
      */
     public function __invoke(Request $request): RedirectResponse|Response
     {
-        return $request->user()->hasVerifiedEmail()
-                    ? redirect()->intended(RouteServiceProvider::HOME)
-                    : Inertia::render('Auth/VerifyEmail', ['status' => session('status')]);
+        $status = $request->session()->get('status');
+        $canResend = ! $request->user()->hasVerifiedEmail();
+
+        if (! $canResend && $status !== 'verification-link-account-mismatch') {
+            return redirect()->intended(RouteServiceProvider::HOME);
+        }
+
+        return Inertia::render('Auth/VerifyEmail', [
+            'status' => $status,
+            'canResend' => $canResend,
+        ]);
     }
 }

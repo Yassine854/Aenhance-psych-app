@@ -8,13 +8,13 @@ use App\Models\PsychologistProfile;
 use App\Models\Specialisation;
 use App\Models\Expertise;
 use App\Models\User;
-use App\Providers\RouteServiceProvider;
 use CloudinaryLabs\CloudinaryLaravel\Facades\Cloudinary;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rules;
@@ -23,6 +23,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 use App\Services\ActivityLogger;
 use App\Services\NotificationService;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class RegisteredUserController extends Controller
 {
@@ -32,7 +33,7 @@ class RegisteredUserController extends Controller
     public function create(Request $request): Response
     {
         $redirect = $request->query('redirect');
-        if (is_string($redirect) && $redirect !== '') {
+        if (is_string($redirect) && preg_match('~^/(?!/)[^\\\\\x00-\x20\x7f]*$~D', $redirect)) {
             $request->session()->put('url.intended', $redirect);
         }
 
@@ -99,11 +100,9 @@ class RegisteredUserController extends Controller
             'phone' => [$role === 'PSYCHOLOGIST' ? 'required' : 'nullable', 'string', 'max:50'],
             'country_code' => ['nullable', 'string', 'max:10'],
             'address' => ['nullable', 'string', 'max:255'],
-            'bio' => ['nullable', 'string'],
+            'bio' => [$role === 'PSYCHOLOGIST' ? 'required' : 'nullable', 'string'],
             'price_per_session' => [$role === 'PSYCHOLOGIST' ? 'required' : 'nullable', 'numeric', 'min:0'],
-            'profile_image' => ['nullable', 'file', 'image', 'max:1024'],
-            'diploma_files' => [$role === 'PSYCHOLOGIST' ? 'required' : 'nullable', 'array', 'min:1'],
-            'diploma_files.*' => ['file', 'mimes:pdf', 'max:1024'],
+            'profile_image' => [$role === 'PSYCHOLOGIST' ? 'required' : 'nullable', 'file', 'image', 'max:1024'],
             // CIN removed
             'cv_file' => [$role === 'PSYCHOLOGIST' ? 'required' : 'nullable', 'file', 'mimes:pdf', 'max:1024'],
 
@@ -212,11 +211,30 @@ class RegisteredUserController extends Controller
             }, $availabilities);
         }
 
+        $user = DB::transaction(fn () => $this->createAccount($request, $validated, $availabilities));
+
+        Auth::login($user);
+
+        try {
+            event(new Registered($user));
+        } catch (TransportExceptionInterface $exception) {
+            report($exception);
+
+            return redirect()->route('verification.notice')->with('status', 'verification-link-failed');
+        }
+
+        return redirect()->route('verification.notice')->with('status', 'verification-link-sent');
+    }
+
+    private function createAccount(Request $request, array $validated, array $availabilities): User
+    {
+        $role = $validated['role'];
         $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
             'role' => $validated['role'],
+            'email_verification_required' => true,
         ]);
 
         ActivityLogger::log($user->id, $user->role ?? null, 'registered', 'User', $user->id, 'New user registered');
@@ -264,40 +282,18 @@ class RegisteredUserController extends Controller
                     $profileImageUrl = method_exists($uploaded, 'getSecurePath')
                         ? $uploaded->getSecurePath()
                         : (method_exists($uploaded, 'getPath') ? $uploaded->getPath() : null);
-                } catch (\Throwable $e) {
+                } catch (\Throwable) {
+                    // Fall back to local storage when the cloud upload fails.
+                }
+
+                if (! $profileImageUrl) {
                     $path = $request->file('profile_image')->store('psychologist_profiles', 'public');
+                    if (! $path) {
+                        throw new \RuntimeException('Unable to store the psychologist profile image.');
+                    }
                     $profileImageUrl = Storage::url($path);
                 }
             }
-
-            // Handle multiple diplomas
-            $diplomaUploads = [];
-            if ($request->hasFile('diploma_files')) {
-                $files = $request->file('diploma_files');
-                if (!is_array($files)) $files = [$files];
-                foreach ($files as $file) {
-                    try {
-                        $uploaded = Cloudinary::uploadFile($file->getRealPath(), [
-                            'folder' => 'psychologist_profiles/diplomas',
-                            'resource_type' => 'image',
-                        ]);
-                        $url = method_exists($uploaded, 'getSecurePath') ? $uploaded->getSecurePath() : (method_exists($uploaded, 'getPath') ? $uploaded->getPath() : null);
-                        if ($url) {
-                            $diplomaUploads[] = [
-                                'file_url' => $url,
-                            ];
-                        }
-                    } catch (\Throwable $e) {
-                        $path = $file->store('psychologist_profiles/diplomas', 'public');
-                        $url = Storage::url($path);
-                        $diplomaUploads[] = [
-                            'file_url' => $url,
-                        ];
-                    }
-                }
-            }
-
-            // CIN field removed - not collecting CIN on registration
 
             $cvUrl = '';
             if ($request->hasFile('cv_file')) {
@@ -307,8 +303,15 @@ class RegisteredUserController extends Controller
                         'resource_type' => 'image',
                     ]);
                     $cvUrl = method_exists($uploaded, 'getSecurePath') ? $uploaded->getSecurePath() : (method_exists($uploaded, 'getPath') ? $uploaded->getPath() : null);
-                } catch (\Throwable $e) {
+                } catch (\Throwable) {
+                    // Fall back to local storage when the cloud upload fails.
+                }
+
+                if (! $cvUrl) {
                     $path = $request->file('cv_file')->store('psychologist_profiles/cvs', 'public');
+                    if (! $path) {
+                        throw new \RuntimeException('Unable to store the psychologist CV.');
+                    }
                     $cvUrl = Storage::url($path);
                 }
             }
@@ -326,16 +329,11 @@ class RegisteredUserController extends Controller
                 'country_code' => $validated['country_code'] ?? null,
                 'address' => $validated['address'] ?? null,
                 'date_of_birth' => $validated['date_of_birth'],
-                'bio' => $validated['bio'] ?? null,
+                'bio' => $validated['bio'],
                 'price_per_session' => $validated['price_per_session'],
                 'is_approved' => false,
                 'profile_image_url' => $profileImageUrl,
             ]);
-
-            // Attach uploaded diplomas
-            if (!empty($diplomaUploads)) {
-                $profile->diplomas()->createMany($diplomaUploads);
-            }
 
             $specialisationIds = array_values(array_unique($validated['specialisation_ids'] ?? []));
             if (! empty($specialisationIds)) {
@@ -355,14 +353,6 @@ class RegisteredUserController extends Controller
 
         NotificationService::notifyNewRegistration($user);
 
-        event(new Registered($user));
-
-        Auth::login($user);
-
-        if (method_exists($user, 'isPatient') && $user->isPatient()) {
-            return redirect()->intended('/');
-        }
-
-        return redirect()->intended(RouteServiceProvider::HOME);
+        return $user;
     }
 }

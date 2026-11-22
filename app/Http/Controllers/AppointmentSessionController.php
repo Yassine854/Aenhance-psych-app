@@ -221,6 +221,7 @@ class AppointmentSessionController extends Controller
 
         return response()->json([
             'appointmentId' => $appointment->id,
+            'patientId' => (int) $appointment->patient_id,
             'session' => $this->sessionPayload($session),
             'serverNow' => now()->toIso8601String(),
         ]);

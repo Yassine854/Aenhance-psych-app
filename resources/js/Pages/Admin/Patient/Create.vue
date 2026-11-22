@@ -79,7 +79,7 @@
                   <option value="">Select gender</option>
                   <option value="MALE">Male</option>
                   <option value="FEMALE">Female</option>
-                  <option value="OTHER">Other</option>
+                  <option value="OTHER">{{ $t('profile.genderOptions.nonSpecific') }}</option>
                 </select>
                 <p v-if="form.errors.gender" class="mt-1 text-sm text-red-600">{{ form.errors.gender }}</p>
               </div>

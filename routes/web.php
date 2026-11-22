@@ -183,16 +183,14 @@ Route::get('/test-cloudinary', function () {
 });
 
 
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', \App\Http\Middleware\EnsureRegistrationEmailIsVerified::class])->group(function () {
     // Shared authenticated appointment routes (all roles)
     Route::middleware('role:ADMIN,PSYCHOLOGIST,PATIENT')->group(function () {
         Route::get('/appointments/pending-count', [AppointmentController::class, 'pendingCount'])->name('appointments.pendingCount');
         Route::post('/appointments', [AppointmentController::class, 'store'])->name('appointments.store');
         Route::patch('/appointments/{appointment}', [AppointmentController::class, 'update'])->name('appointments.update');
         Route::delete('/appointments/{appointment}', [AppointmentController::class, 'destroy'])->name('appointments.destroy');
-        Route::get('/dashboard', [DashboardController::class, 'index'])
-        ->middleware(['auth', 'verified'])
-        ->name('dashboard');
+        Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
         // Shared notifications UI/API (admin + psychologist + patient)
         Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
@@ -342,6 +340,11 @@ Route::middleware(['auth'])->group(function () {
             ->name('psychologist.appointments.video_call.start');
 
         // Psychologist patients UI
+        Route::get('/psychologist/patients/{patient}/dossier', [\App\Http\Controllers\Psychologist\PatientDossierController::class, 'show'])->whereNumber('patient')->name('psychologist.patients.dossier');
+        Route::put('/psychologist/patients/{patient}/dossier', [\App\Http\Controllers\Psychologist\PatientDossierController::class, 'save'])->whereNumber('patient')->name('psychologist.patients.dossier.save');
+        Route::get('/psychologist/patients/{patient}/dossier/revisions/{revision}', [\App\Http\Controllers\Psychologist\PatientDossierController::class, 'revision'])->whereNumber('patient')->whereNumber('revision')->name('psychologist.patients.dossier.revision');
+        Route::put('/psychologist/patients/{patient}/dossier/revisions/{revision}/current', [\App\Http\Controllers\Psychologist\PatientDossierController::class, 'activateRevision'])->whereNumber('patient')->whereNumber('revision')->name('psychologist.patients.dossier.revision.activate');
+        Route::delete('/psychologist/patients/{patient}/dossier/revisions/{revision}', [\App\Http\Controllers\Psychologist\PatientDossierController::class, 'deleteRevision'])->whereNumber('patient')->whereNumber('revision')->name('psychologist.patients.dossier.revision.delete');
         Route::get('/psychologist/patients', [PsychologistPatientController::class, 'index'])
             ->name('psychologist.patients.index');
         Route::get('/psychologist/payouts', [PsychologistPayoutController::class, 'index'])

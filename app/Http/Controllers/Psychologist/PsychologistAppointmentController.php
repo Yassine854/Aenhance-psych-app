@@ -50,6 +50,11 @@ class PsychologistAppointmentController extends Controller
         /** @var LengthAwarePaginator $appointments */
         $appointmentsQuery = Appointment::query()
             ->where('psychologist_id', $user->id)
+            ->withExists(['session as has_legacy_notes' => fn ($session) => $session->whereExists(
+                fn ($notes) => $notes->selectRaw('1')->from('appointment_session_notes')
+                    ->whereColumn('appointment_session_notes.appointment_session_id', 'appointment_sessions.id')
+                    ->where('appointment_session_notes.psychologist_id', $user->id)
+            )])
             ->with([
                 'patient:id,name,role',
                 'beneficiary:appointment_id,first_name,last_name,date_of_birth,gender,relationship_to_patient',
@@ -116,6 +121,7 @@ class PsychologistAppointmentController extends Controller
                 'session_room_id' => (string) ($a->session?->room_id ?: ''),
                 'session_status' => (string) ($a->session?->status ?: ''),
                 'session_started_at' => optional($a->session?->started_at)->toISOString() ?? ($a->session?->started_at ? (string) $a->session->started_at : null),
+                'has_legacy_notes' => $a->has_legacy_notes,
             ];
         })->values()->all();
 

@@ -1,6 +1,9 @@
 <template>
-  <div class="relative" ref="dropdownRef">
+  <div class="relative" ref="dropdownRef" @keydown.esc="closeDropdown">
     <button
+      type="button"
+      aria-label="Notifications"
+      :aria-expanded="dropdownOpen"
       class="relative flex items-center justify-center text-gray-500 transition-colors bg-white border border-gray-200 rounded-full hover:text-dark-900 h-11 w-11 hover:bg-gray-100 hover:text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
       @click="toggleDropdown"
     >
@@ -29,17 +32,20 @@
       </svg>
     </button>
 
-    <!-- Dropdown Start -->
+    <div v-if="dropdownOpen" aria-hidden="true" class="fixed inset-0 z-[79] bg-slate-900/30 lg:hidden" @click="closeDropdown" />
     <div
       v-if="dropdownOpen"
-      class="absolute -right-[240px] mt-[17px] flex h-[480px] w-[350px] flex-col rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg dark:border-gray-800 dark:bg-gray-800 sm:w-[361px] lg:right-0"
+      role="region"
+      aria-label="Notifications"
+      :style="{ '--notification-top': notificationTop }"
+      class="notification-popover fixed inset-x-0 top-[var(--notification-top)] z-[80] mx-auto flex h-fit max-h-[calc(100dvh-var(--notification-top)-1rem)] w-[calc(100%-2rem)] max-w-sm flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white p-3 shadow-xl dark:border-gray-800 dark:bg-gray-800 lg:absolute lg:inset-auto lg:end-0 lg:top-full lg:mt-2 lg:h-[480px] lg:w-[361px]"
     >
       <div
-        class="flex items-center justify-between pb-3 mb-3 border-b border-gray-100 dark:border-gray-800"
+        class="mb-3 flex shrink-0 items-center justify-between border-b border-gray-100 pb-3 dark:border-gray-800"
       >
         <h5 class="text-lg font-semibold text-gray-800 dark:text-white/90">Notifications</h5>
 
-        <button @click="closeDropdown" class="text-gray-500 dark:text-gray-400">
+        <button type="button" aria-label="Close notifications" @click="closeDropdown" class="text-gray-500 dark:text-gray-400">
           <svg
             class="fill-current"
             width="24"
@@ -58,7 +64,7 @@
         </button>
       </div>
 
-      <div v-if="canUseNotifications" class="mb-2 flex items-center justify-between px-1">
+      <div v-if="canUseNotifications" class="mb-2 flex shrink-0 items-center justify-between px-1">
         <p class="text-xs text-gray-500 dark:text-gray-400">
           {{ unreadCount }} unread
         </p>
@@ -72,7 +78,7 @@
         </button>
       </div>
 
-      <ul class="flex flex-col h-auto overflow-y-auto custom-scrollbar">
+      <ul class="custom-scrollbar min-h-0 overflow-y-auto overscroll-contain">
         <li
           v-for="notification in notifications"
           :key="notification.id"
@@ -93,7 +99,7 @@
               ></span>
             </span>
 
-            <span class="block">
+            <span class="block min-w-0 break-words">
               <span class="mb-1.5 block text-theme-sm text-gray-500 dark:text-gray-400">
                 <span class="font-medium text-gray-800 dark:text-white/90">
                   {{ notification.title }}
@@ -123,7 +129,7 @@
 
       <button
         @click="handleViewAllClick"
-        class="mt-3 flex w-full items-center justify-center rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-700"
+        class="mt-3 flex w-full shrink-0 items-center justify-center rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-700"
       >
         View all notifications
       </button>
@@ -137,6 +143,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { router, usePage } from '@inertiajs/vue3'
 
 const dropdownOpen = ref(false)
+const notificationTop = ref('4rem')
 const notifying = ref(false)
 const dropdownRef = ref(null)
 const notifications = ref([])
@@ -204,7 +211,8 @@ const stopPolling = () => {
   pollTimerRef.value = null
 }
 
-const toggleDropdown = () => {
+const toggleDropdown = (event) => {
+  notificationTop.value = `${Math.ceil(event.currentTarget.getBoundingClientRect().bottom) + 8}px`
   dropdownOpen.value = !dropdownOpen.value
   if (dropdownOpen.value) {
     notifying.value = unreadCount.value > 0

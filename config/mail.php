@@ -35,7 +35,8 @@ return [
 
     'mailers' => [
         'smtp' => [
-            'transport' => 'smtp',
+            'transport' => env('MAIL_CA_FILE') ? 'smtp-with-ca' : 'smtp',
+            'ca_file' => env('MAIL_CA_FILE'),
             'url' => env('MAIL_URL'),
             'host' => env('MAIL_HOST', 'smtp.mailgun.org'),
             'port' => env('MAIL_PORT', 587),

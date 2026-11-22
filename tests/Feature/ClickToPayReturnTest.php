@@ -133,6 +133,7 @@ class ClickToPayReturnTest extends TestCase
             'cv' => 'psychologists/test-cv.pdf',
             'country' => 'Tunisia',
             'city' => 'Tunis',
+            'bio' => 'Test psychologist biography.',
             'price_per_session' => 120,
             'is_approved' => true,
         ]);

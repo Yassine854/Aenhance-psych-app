@@ -131,7 +131,7 @@
                 <option value="">Select gender</option>
                   <option value="MALE">Male</option>
                   <option value="FEMALE">Female</option>
-                  <option value="OTHER">Other</option>
+                  <option value="OTHER">{{ $t('profile.genderOptions.nonSpecific') }}</option>
               </select>
               <p v-if="form.errors.gender" class="mt-1 text-sm text-red-600">{{ form.errors.gender }}</p>
             </div>
@@ -198,7 +198,7 @@
           <!-- Uploads: Diploma, CV, Profile image -->
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div>
-              <label class="text-sm font-medium text-gray-700">Diploma (PDF) <span class="text-red-500">*</span></label>
+              <label class="text-sm font-medium text-gray-700">Diploma (PDF, optional)</label>
               <div class="mt-1 group relative flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 p-4 text-center cursor-pointer transition hover:bg-gray-100 hover:border-[rgb(89,151,172)]" @click="() => diplomaInput?.click()" @dragover.prevent @drop.prevent="onDrop('diploma_files', $event)">
                 <input ref="diplomaInput" type="file" accept="application/pdf" class="hidden" @change="onFileChange('diploma_files', $event)" multiple />
                 <div class="flex items-center gap-2 text-gray-600">
@@ -237,8 +237,8 @@
           </div>
 
           <div>
-            <label class="text-sm font-medium text-gray-700">Bio</label>
-            <textarea v-model="form.bio" class="mt-1 block w-full rounded-md border-gray-300 h-28 focus:ring-2 focus:ring-[rgb(89,151,172)]"></textarea>
+            <label for="bio" class="text-sm font-medium text-gray-700">Bio <span class="text-red-500">*</span></label>
+            <textarea id="bio" v-model="form.bio" required class="mt-1 block w-full rounded-md border-gray-300 h-28 focus:ring-2 focus:ring-[rgb(89,151,172)]"></textarea>
             <p v-if="form.errors.bio" class="mt-1 text-sm text-red-600">{{ form.errors.bio }}</p>
           </div>
 
@@ -1123,6 +1123,10 @@ async function submitProfile() {
   form.clearErrors()
   generalError.value = null
   clearAvailabilityErrors()
+  if (!form.bio.trim()) {
+    form.setError('bio', 'Bio is required')
+    return
+  }
   
   const cleanPhone = (form.phone || '').replace(/\D/g, '')
   
