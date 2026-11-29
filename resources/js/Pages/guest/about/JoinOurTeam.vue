@@ -108,7 +108,7 @@ const ctaLabel = computed(() => {
 				<div class="lg:col-span-3 space-y-8">
 					<section class="relative overflow-hidden rounded-[32px] bg-white shadow-sm ring-1 ring-black/5">
 						<div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(89,151,172,0.15),_transparent_34%),radial-gradient(circle_at_bottom_right,_rgba(175,81,102,0.14),_transparent_32%)]"></div>
-						<div class="relative grid gap-8 px-6 py-8 md:px-8 md:py-10 xl:grid-cols-[minmax(0,1.1fr)_320px] xl:items-center">
+						<div class="relative grid gap-8 px-6 py-8 md:px-8 md:py-10 xl:grid-cols-[minmax(0,1fr)_240px] xl:items-center xl:gap-6 xl:pe-10">
 							<div>
 								<p class="inline-flex items-center rounded-full bg-[#5997ac]/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.22em] text-[#5997ac]">
 									{{ t('joinOurTeamPage.hero.eyebrow') }}
@@ -130,8 +130,8 @@ const ctaLabel = computed(() => {
 								</div>
 							</div>
 
-							<div class="flex justify-center xl:justify-end">
-								<img src="/storage/home/aenhance-psychologues-85.jpg" alt="Join Our Team" class="w-full max-w-[280px] object-contain" />
+							<div class="flex items-center justify-center self-center xl:self-start">
+								<img src="/storage/home/aenhance-psychologues-85.png" alt="Join Our Team" class="w-full max-w-[240px] object-contain" />
 							</div>
 						</div>
 					</section>

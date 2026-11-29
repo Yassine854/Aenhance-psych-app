@@ -124,7 +124,7 @@
           class="flex justify-center transition-all duration-1000 delay-400"
           :class="telehealthVisible ? 'animate-slide-left opacity-100' : 'opacity-0 translate-x-10'"
         >
-          <img src="/storage/home/aenhance-mental-telehealth-15.jpg" alt="Mental Telehealth" class="w-48 h-48 sm:w-52 sm:h-52 md:w-56 md:h-56 lg:w-64 lg:h-64 object-contain hover:scale-105 transition-transform duration-500" />
+          <img src="/storage/home/aenhance-mental-telehealth-15.png" alt="Mental Telehealth" class="w-52 h-52 sm:w-56 sm:h-56 md:w-60 md:h-60 lg:w-72 lg:h-72 object-contain hover:scale-105 transition-transform duration-500" />
         </div>
 
       </div>
@@ -340,7 +340,7 @@
           class="flex justify-center transition-all duration-1000 delay-400"
           :class="supportVisible ? 'animate-slide-left opacity-100' : 'opacity-0 translate-x-10'"
         >
-          <img src="/storage/home/aenhance-patient-88.jpg" alt="You Need Support" class="w-48 h-48 sm:w-52 sm:h-52 md:w-56 md:h-56 lg:w-64 lg:h-64 object-contain hover:scale-105 transition-transform duration-500" />
+          <img src="/storage/home/aenhance-patient-88.png" alt="You Need Support" class="w-52 h-52 sm:w-56 sm:h-56 md:w-60 md:h-60 lg:w-72 lg:h-72 object-contain hover:scale-105 transition-transform duration-500" />
         </div>
 
       </div>
@@ -357,7 +357,7 @@
           class="flex justify-center order-2 lg:order-1 transition-all duration-1000 delay-400"
           :class="joinTeamVisible ? 'animate-slide-right opacity-100' : 'opacity-0 -translate-x-10'"
         >
-          <img src="/storage/home/aenhance-psychologues-85.jpg" alt="Join Our Team" class="w-48 h-48 sm:w-52 sm:h-52 md:w-56 md:h-56 lg:w-64 lg:h-64 object-contain hover:scale-105 transition-transform duration-500" />
+          <img src="/storage/home/aenhance-psychologues-85.png" alt="Join Our Team" class="w-52 h-52 sm:w-56 sm:h-56 md:w-60 md:h-60 lg:w-72 lg:h-72 object-contain hover:scale-105 transition-transform duration-500" />
         </div>
 
         <!-- Join Our Team Content -->
