@@ -1,2 +1,10 @@
 *
 !.gitignore
+!/home/
+!/home/*.[Pp][Nn][Gg]
+!/home/*.[Jj][Pp][Gg]
+!/home/*.[Jj][Pp][Ee][Gg]
+!/home/*.[Ww][Ee][Bb][Pp]
+!/home/*.[Ss][Vv][Gg]
+!/home/*.[Aa][Vv][Ii][Ff]
+!/home/*.[Gg][Ii][Ff]
