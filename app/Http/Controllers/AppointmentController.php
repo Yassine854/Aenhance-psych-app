@@ -119,7 +119,7 @@ class AppointmentController extends Controller
         }
 
         $profile = PsychologistProfile::query()
-            ->with(['user', 'availabilities', 'specialisations', 'expertises'])
+            ->with(['user', 'availabilities', 'specialisations', 'expertises', 'approvedCatalogProposals'])
             ->whereKey($psychologist_profile->id)
             ->firstOrFail();
 
@@ -232,14 +232,8 @@ class AppointmentController extends Controller
                 'languages' => $profile->languages ?? [],
                 'bio' => $profile->bio ?? '',
                 'price_per_session' => $profile->price_per_session,
-                'specialisations' => $profile->specialisations
-                    ->sortBy('name')
-                    ->values()
-                    ->map(fn ($s) => ['id' => $s->id, 'name' => $s->name]),
-                'expertises' => $profile->expertises
-                    ->sortBy('name')
-                    ->values()
-                    ->map(fn ($s) => ['id' => $s->id, 'name' => $s->name]),
+                'specialisations' => $profile->publicCatalog('specialisation'),
+                'expertises' => $profile->publicCatalog('expertise'),
             ],
             'days' => $days,
             'sessionMinutes' => self::SESSION_MINUTES,

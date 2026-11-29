@@ -32,16 +32,26 @@
         <div class="absolute inset-0 bg-black bg-opacity-20"></div>
       </div>
 
+    </div>
+
       <!-- Content -->
       <div class="relative h-full min-h-full flex items-center justify-center py-6 sm:py-8 md:py-0 hero-carousel-content">
         <div class="container mx-auto px-4 sm:px-6 lg:px-8 h-full flex items-center pl-10 sm:pl-14 md:pl-16 lg:pl-20">
           <div class="max-w-xl lg:max-w-2xl text-white" :class="locale === 'ar' ? 'text-right' : ''">
-            <h1 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-2 md:mb-3 drop-shadow-lg">{{ t(slide.titleKey) }}</h1>
-            <p class="text-xs sm:text-sm md:text-base mb-3 md:mb-4 leading-relaxed drop-shadow-md">{{ t(slide.descriptionKey) }}</p>
+            <h1 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-2 md:mb-3 drop-shadow-lg">{{ t(slides[currentSlide].titleKey) }}</h1>
+            <p class="text-xs sm:text-sm md:text-base mb-3 md:mb-4 leading-relaxed drop-shadow-md">{{ t(slides[currentSlide].descriptionKey) }}</p>
+            <Link
+              :href="route('services.consultation')"
+              class="relative top-4 inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#af5166] px-5 py-3 text-sm font-semibold text-white shadow-md transition-colors hover:bg-[#964559] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:text-base"
+            >
+              {{ t('homeConsultationButton') }}
+              <svg aria-hidden="true" class="h-4 w-4 shrink-0 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6" />
+              </svg>
+            </Link>
           </div>
         </div>
       </div>
-    </div>
 
     <!-- Left Arrow -->
     <button
@@ -114,7 +124,7 @@
           class="flex justify-center transition-all duration-1000 delay-400"
           :class="telehealthVisible ? 'animate-slide-left opacity-100' : 'opacity-0 translate-x-10'"
         >
-          <img src="/storage/home/aenhance-mental-telehealth-15.png" alt="Mental Telehealth" class="w-48 h-48 sm:w-52 sm:h-52 md:w-56 md:h-56 lg:w-64 lg:h-64 object-contain hover:scale-105 transition-transform duration-500" />
+          <img src="/storage/home/aenhance-mental-telehealth-15.jpg" alt="Mental Telehealth" class="w-48 h-48 sm:w-52 sm:h-52 md:w-56 md:h-56 lg:w-64 lg:h-64 object-contain hover:scale-105 transition-transform duration-500" />
         </div>
 
       </div>
@@ -330,7 +340,7 @@
           class="flex justify-center transition-all duration-1000 delay-400"
           :class="supportVisible ? 'animate-slide-left opacity-100' : 'opacity-0 translate-x-10'"
         >
-          <img src="/storage/home/aenhance-patient-88.png" alt="You Need Support" class="w-48 h-48 sm:w-52 sm:h-52 md:w-56 md:h-56 lg:w-64 lg:h-64 object-contain hover:scale-105 transition-transform duration-500" />
+          <img src="/storage/home/aenhance-patient-88.jpg" alt="You Need Support" class="w-48 h-48 sm:w-52 sm:h-52 md:w-56 md:h-56 lg:w-64 lg:h-64 object-contain hover:scale-105 transition-transform duration-500" />
         </div>
 
       </div>
@@ -347,7 +357,7 @@
           class="flex justify-center order-2 lg:order-1 transition-all duration-1000 delay-400"
           :class="joinTeamVisible ? 'animate-slide-right opacity-100' : 'opacity-0 -translate-x-10'"
         >
-          <img src="/storage/home/aenhance-psychologues-85.png" alt="Join Our Team" class="w-48 h-48 sm:w-52 sm:h-52 md:w-56 md:h-56 lg:w-64 lg:h-64 object-contain hover:scale-105 transition-transform duration-500" />
+          <img src="/storage/home/aenhance-psychologues-85.jpg" alt="Join Our Team" class="w-48 h-48 sm:w-52 sm:h-52 md:w-56 md:h-56 lg:w-64 lg:h-64 object-contain hover:scale-105 transition-transform duration-500" />
         </div>
 
         <!-- Join Our Team Content -->

@@ -97,6 +97,7 @@
                     <img v-if="p.profile_image_url" :src="resolveStorageUrl(p.profile_image_url)" class="h-9 w-9 rounded-full object-cover" />
                     <div>
                       <div class="text-sm font-medium text-gray-900">{{ p.first_name }} {{ p.last_name }}</div>
+                      <button v-if="p.catalog_proposals?.some(item => item.status === 'pending')" type="button" class="text-xs font-medium text-amber-800 underline" @click="openEdit(p)">{{ $t('catalog.reviewTitle') }}</button>
                       <div class="text-xs text-gray-500">{{ p.gender?.toUpperCase() === 'OTHER' ? $t('profile.genderOptions.nonSpecific') : p.gender || '-' }}</div>
                     </div>
                   </div>
@@ -197,7 +198,7 @@
       <Show :show="modal === 'show'" :psychologist="selected" @close="closeModal" />
 
       <!-- Edit Modal -->
-      <Edit :show="modal === 'edit'" :psychologist="selected" :specialisations="props.specialisations" :expertises="props.expertises" @close="closeModal" @saved="handleSaved" />
+      <Edit :show="modal === 'edit'" :psychologist="selected" :specialisations="props.specialisations" :expertises="props.expertises" @close="closeModal" @saved="handleSaved" @catalog-reviewed="handleCatalogReviewed" />
     </div>
 </template>
 
@@ -486,6 +487,12 @@ async function openShow(p) {
 function openEdit(p) {
   selected.value = p
   modal.value = 'edit'
+}
+
+function handleCatalogReviewed(proposal) {
+  const profile = profilesData.value.find(item => item.id === proposal.psychologist_profile_id)
+  if (!profile) return
+  profile.catalog_proposals = profile.catalog_proposals.map(item => item.id === proposal.id ? proposal : item)
 }
 
 function handleSaved(payload) {

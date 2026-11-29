@@ -4,11 +4,11 @@ namespace App\Http\Controllers\Psychologist;
 
 use App\Http\Controllers\Controller;
 use App\Models\PsychologistProfile;
-use App\Models\Specialisation;
-use App\Models\Expertise;
 use App\Models\PsychologistVerificationDetails;
 use CloudinaryLabs\CloudinaryLaravel\Facades\Cloudinary;
+use App\Support\PsychologistCatalog;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
@@ -105,10 +105,11 @@ class PsychologistSelfProfileController extends Controller
             'canLogin' => Route::has('login'),
             'canRegister' => Route::has('register'),
             'authUser' => $user,
-            'profile' => $profile ? $profile->load(['specialisations', 'expertises']) : null,
+            'profile' => $profile ? $profile->load(['specialisations', 'expertises', 'catalogProposals']) : null,
             'verification_details' => $profile ? $profile->verificationDetails : null,
-            'specialisations' => Specialisation::all(),
-            'expertises' => Expertise::all(),
+            'specialisations' => PsychologistCatalog::options('specialisation'),
+            'expertises' => PsychologistCatalog::options('expertise'),
+            'expertiseLimit' => PsychologistCatalog::expertiseLimit($profile),
             'cv_required' => $profile ? !$profile->cv : true,
             'status' => session('status'),
         ]);
@@ -145,6 +146,7 @@ class PsychologistSelfProfileController extends Controller
         $profile = $user->psychologistProfile;
 
         $rules = [
+            ...PsychologistCatalog::rules($request),
             'first_name' => ['required', 'string', 'max:255'],
             'last_name' => ['required', 'string', 'max:255'],
             'date_of_birth' => ['required', 'date'],
@@ -154,14 +156,15 @@ class PsychologistSelfProfileController extends Controller
             'address' => ['nullable', 'string', 'max:500'],
             'phone' => ['required', 'string', 'max:50'],
             'country_code' => ['nullable', 'string', 'max:10'],
+            'phone_country' => ['nullable', 'string', 'regex:/^[A-Z]{2}$/D', 'not_in:IL'],
             'bio' => ['required', 'string', 'max:2000'],
             'price_per_session' => ['required', 'numeric', 'min:0'],
             'languages' => ['nullable', 'array'],
             'languages.*' => ['string', 'max:50'],
             'specialisation_ids' => ['required', 'array', 'min:1'],
-            'specialisation_ids.*' => ['integer', 'exists:specialisations,id'],
-            'expertise_ids' => ['required', 'array', 'min:1'],
-            'expertise_ids.*' => ['integer', 'exists:expertises,id'],
+            'specialisation_ids.*' => ['integer', 'distinct', 'exists:specialisations,id'],
+            'expertise_ids' => ['nullable', 'array', 'max:'.PsychologistCatalog::expertiseLimit($profile)],
+            'expertise_ids.*' => ['integer', 'distinct', 'exists:expertises,id'],
             'remove_profile_image' => ['nullable', 'boolean'],
             'profile_image' => ['nullable', 'image', 'max:5120'],
             'cv' => ['nullable', 'file', 'max:10240'],
@@ -177,7 +180,7 @@ class PsychologistSelfProfileController extends Controller
 
         $validated = $request->validate($rules);
 
-        $data = $validated;
+        $data = Arr::except($validated, ['specialisation_ids', 'expertise_ids', 'other_specialisation', 'other_expertise']);
 
         // Handle profile image
         if (! empty($data['remove_profile_image'])) {
@@ -248,14 +251,7 @@ class PsychologistSelfProfileController extends Controller
             array_merge($data, ['user_id' => $user->id])
         );
 
-        // Handle specialisations and expertises
-        if (isset($validated['specialisation_ids'])) {
-            $profile->specialisations()->sync($validated['specialisation_ids']);
-        }
-
-        if (isset($validated['expertise_ids'])) {
-            $profile->expertises()->sync($validated['expertise_ids']);
-        }
+        PsychologistCatalog::sync($profile, $validated);
 
         // Handle diploma uploads and removals
         if (!empty($validated['remove_diplomas'])) {

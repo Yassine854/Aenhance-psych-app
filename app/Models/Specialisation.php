@@ -9,6 +9,8 @@ class Specialisation extends Model
 {
     use HasFactory;
 
+    protected $casts = ['translations' => 'array'];
+
     protected $fillable = [
         'name',
     ];

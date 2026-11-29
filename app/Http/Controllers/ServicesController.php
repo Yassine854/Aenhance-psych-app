@@ -44,7 +44,7 @@ class ServicesController extends Controller
     private function approvedPsychologistProfiles()
     {
         return PsychologistProfile::query()
-            ->with(['user', 'availabilities', 'specialisations', 'expertises'])
+            ->with(['user', 'availabilities', 'specialisations', 'expertises', 'approvedCatalogProposals'])
             ->where('is_approved', true)
             ->whereHas('user', function ($query) {
                 $query->where('role', 'PSYCHOLOGIST')
@@ -72,14 +72,8 @@ class ServicesController extends Controller
                     'id' => $profile->id,
                     'first_name' => $profile->first_name,
                     'last_name' => $profile->last_name,
-                    'specialisations' => $profile->specialisations
-                        ->sortBy('name')
-                        ->values()
-                        ->map(fn ($s) => ['id' => $s->id, 'name' => $s->name]),
-                    'expertises' => $profile->expertises
-                        ->sortBy('name')
-                        ->values()
-                        ->map(fn ($s) => ['id' => $s->id, 'name' => $s->name]),
+                    'specialisations' => $profile->publicCatalog('specialisation'),
+                    'expertises' => $profile->publicCatalog('expertise'),
                     'languages' => array_values(array_unique(array_filter($languages))),
                     'bio' => $profile->bio,
                     'price_per_session' => $profile->price_per_session,

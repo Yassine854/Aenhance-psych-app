@@ -1,4 +1,5 @@
 <script setup>
+import { catalogLabel } from '@/utils/psychologistCatalog'
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3'
 import { computed, ref, watch } from 'vue'
 import Swal from 'sweetalert2'
@@ -476,7 +477,7 @@ function submit() {
                   :key="s.name"
                   class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-[#af5166]/10 text-[#af5166]"
                 >
-                  {{ s.name }}
+                  {{ catalogLabel(s, locale) }}
                 </span>
               </div>
 
@@ -486,7 +487,7 @@ function submit() {
                   :key="e.name"
                   class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-[rgba(175,81,102,0.06)] text-[#af5166]"
                 >
-                  {{ e.name }}
+                  {{ catalogLabel(e, locale) }}
                 </span>
               </div>
 

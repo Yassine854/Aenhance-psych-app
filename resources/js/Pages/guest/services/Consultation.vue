@@ -1,4 +1,5 @@
 <script setup>
+import { catalogLabel } from '@/utils/psychologistCatalog'
 import { Head, Link } from "@inertiajs/vue3";
 import { useI18n } from "vue-i18n";
 import { computed, onMounted, ref, onBeforeUnmount, nextTick, reactive } from "vue";
@@ -128,14 +129,14 @@ function languagesFor(profile) {
 function specialisationsFor(profile) {
   const items = Array.isArray(profile?.specialisations) ? profile.specialisations : [];
   return items
-    .map((s) => (s?.name || '').trim())
+    .map((s) => catalogLabel(s, locale.value).trim())
     .filter(Boolean);
 }
 
 function expertisesFor(profile) {
   const items = Array.isArray(profile?.expertises) ? profile.expertises : [];
   return items
-    .map((e) => (e?.name || '').trim())
+    .map((e) => catalogLabel(e, locale.value).trim())
     .filter(Boolean);
 }
 

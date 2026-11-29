@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Arr;
+use Illuminate\Validation\Rule;
 
 class PsychologistProfileRequest extends FormRequest
 {
@@ -45,6 +46,10 @@ class PsychologistProfileRequest extends FormRequest
             $this->merge(['languages' => array_values($normalized)]);
         }
 
+        if ($this->input('specialisation_ids') === '[]') {
+            $this->merge(['specialisation_ids' => []]);
+        }
+
         // Some clients may send expertise_ids as a JSON string when using FormData.
         $rawExp = $this->input('expertise_ids');
         if (is_string($rawExp) && $rawExp !== '') {
@@ -67,20 +72,29 @@ class PsychologistProfileRequest extends FormRequest
         $effectiveMethod = $spoofed !== '' ? $spoofed : strtoupper($this->method());
         $isCreate = $effectiveMethod === 'POST';
 
+        $hasCustomSpecialisation = ! $isCreate && $this->route('psychologist_profile')?->catalogProposals()
+            ->where('kind', 'specialisation')->exists();
+
         return [
             'user_id' => ['nullable', 'exists:users,id'],
             'first_name' => ['required', 'string', 'max:255'],
             'last_name' => ['required', 'string', 'max:255'],
             'languages' => ['required', 'array', 'min:1'],
             'languages.*' => ['required', 'string', 'distinct', 'in:english,french,arabic'],
-            'specialisation_ids' => ['required', 'array', 'min:1'],
-            'specialisation_ids.*' => ['integer', 'distinct', 'exists:specialisations,id'],
+            'specialisation_ids' => $hasCustomSpecialisation ? ['sometimes', 'array'] : ['required', 'array', 'min:1'],
+            'specialisation_ids.*' => [
+                'integer',
+                'distinct',
+                Rule::exists('specialisations', 'id')->where(fn ($query) => $query
+                    ->where(fn ($filter) => $filter->whereNull('catalog_key')->orWhere('catalog_key', '<>', 'other'))),
+            ],
             'expertise_ids' => ['nullable', 'array'],
             // Each item may be an existing id (integer) or a new tag/name (string/object).
             // Validation is lenient here; controller will normalize/create names as needed.
             'expertise_ids.*' => ['nullable', 'distinct'],
             'phone' => ['required', 'string', 'max:50'],
             'country_code' => ['nullable', 'string', 'max:10'],
+            'phone_country' => ['nullable', 'string', 'regex:/^[A-Z]{2}$/D', 'not_in:IL'],
             // diplomas are stored in the separate `psychologist_diplomas` table
             'cv' => ['nullable', 'string', 'max:1024'],
             'gender' => ['nullable', 'string', 'max:50'],

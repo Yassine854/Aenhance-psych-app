@@ -1,4 +1,5 @@
 <script setup>
+import { catalogLabel } from '@/utils/psychologistCatalog'
 import { Head, Link } from "@inertiajs/vue3";
 import { computed, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
@@ -160,12 +161,12 @@ function languagesFor(profile) {
 
 function specialisationsFor(profile) {
 	const items = Array.isArray(profile?.specialisations) ? profile.specialisations : [];
-	return items.map((item) => (item?.name || "").trim()).filter(Boolean);
+	return items.map((item) => catalogLabel(item, locale.value).trim()).filter(Boolean);
 }
 
 function expertisesFor(profile) {
 	const items = Array.isArray(profile?.expertises) ? profile.expertises : [];
-	return items.map((item) => (item?.name || "").trim()).filter(Boolean);
+	return items.map((item) => catalogLabel(item, locale.value).trim()).filter(Boolean);
 }
 
 function ratingStats(profile) {
@@ -260,7 +261,7 @@ function iconPath(icon) {
 				<div class="lg:col-span-3 space-y-8">
 					<section class="relative overflow-hidden rounded-[28px] bg-white p-6 md:p-8 shadow-sm ring-1 ring-black/5">
 						<div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(89,151,172,0.18),_transparent_35%),radial-gradient(circle_at_bottom_right,_rgba(175,81,102,0.16),_transparent_38%)]"></div>
-						<div class="relative grid gap-8 xl:grid-cols-[minmax(0,1.3fr)_minmax(280px,0.7fr)] xl:items-start">
+						<div class="relative grid gap-8 xl:grid-cols-[minmax(0,1.3fr)_minmax(280px,0.7fr)] xl:items-center">
 							<div>
 								<p class="inline-flex items-center rounded-full bg-[#5997ac]/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.22em] text-[#5997ac]">
 									{{ t('ourCareTeam.intro.eyebrow') }}
@@ -272,6 +273,13 @@ function iconPath(icon) {
 									{{ t('ourCareTeam.intro.description') }}
 								</p>
 							</div>
+							<img
+								src="/storage/home/care-team-intro-simple.png"
+								alt=""
+								width="1254"
+								height="1254"
+								class="mx-auto h-auto w-[90%] max-w-xs rounded-2xl"
+							/>
 						</div>
 					</section>
 

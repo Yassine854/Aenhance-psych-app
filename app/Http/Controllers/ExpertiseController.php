@@ -19,7 +19,7 @@ class ExpertiseController extends Controller
 
     public function index(Request $request)
     {
-        $query = Expertise::query()->orderBy('name');
+        $query = Expertise::query()->where(fn ($query) => $query->whereNull('catalog_key')->orWhere('catalog_key', '<>', 'other'))->orderBy('name');
 
         $searchField = strval($request->input('search_field', ''));
         $searchQuery = trim(strval($request->input('search_query', '')));
@@ -66,6 +66,8 @@ class ExpertiseController extends Controller
 
     public function update(Request $request, Expertise $expertise)
     {
+        abort_if($expertise->catalog_key === 'other', 404);
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255', 'unique:expertises,name,' . $expertise->id],
         ]);
@@ -83,6 +85,8 @@ class ExpertiseController extends Controller
 
     public function destroy(Request $request, Expertise $expertise)
     {
+        abort_if($expertise->catalog_key === 'other', 404);
+
         $expertise->delete();
 
         if ($request->expectsJson()) {

@@ -6,8 +6,8 @@ use App\Http\Requests\PsychologistProfileRequest;
 use App\Models\PsychologistProfile;
 use App\Models\PsychologistDiploma;
 use App\Models\PsychologistVerificationDetails;
-use App\Models\Specialisation;
 use App\Models\Expertise;
+use App\Support\PsychologistCatalog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -123,7 +123,7 @@ class PsychologistProfileController extends Controller
      */
     public function index(Request $request): Response
     {
-        $query = PsychologistProfile::query()->with(['user', 'specialisations', 'expertises', 'diplomas', 'availabilities']);
+        $query = PsychologistProfile::query()->with(['user', 'specialisations', 'expertises', 'catalogProposals', 'diplomas', 'availabilities']);
 
         $searchField = strtolower((string) $request->input('search_field', 'id'));
         if (! in_array($searchField, ['id', 'name', 'email', 'specialization'], true)) {
@@ -170,16 +170,16 @@ class PsychologistProfileController extends Controller
                 'search_field' => $searchField,
                 'search_query' => $searchQuery,
             ],
-            'specialisations' => Specialisation::query()->orderBy('name')->get(['id', 'name']),
-            'expertises' => Expertise::query()->orderBy('name')->get(['id', 'name']),
+            'specialisations' => PsychologistCatalog::options('specialisation', includeOther: false),
+            'expertises' => PsychologistCatalog::options('expertise', includeOther: false),
         ]);
     }
 
     public function create(): Response
     {
         return Inertia::render('Admin/Psychologist/Create', [
-            'specialisations' => Specialisation::query()->orderBy('name')->get(['id', 'name']),
-            'expertises' => Expertise::query()->orderBy('name')->get(['id', 'name']),
+            'specialisations' => PsychologistCatalog::options('specialisation', includeOther: false),
+            'expertises' => PsychologistCatalog::options('expertise', includeOther: false),
         ]);
     }
 
@@ -340,7 +340,7 @@ class PsychologistProfileController extends Controller
         // If this was an XHR/JSON request (our admin modal uses fetch), return JSON (no redirects).
         if ($request->expectsJson()) {
             return response()->json([
-                'profile' => $profile->fresh()->load(['user', 'availabilities', 'specialisations', 'expertises']),
+                'profile' => $profile->fresh()->load(['user', 'availabilities', 'specialisations', 'expertises', 'catalogProposals']),
             ], 201);
         }
 
@@ -573,7 +573,7 @@ class PsychologistProfileController extends Controller
 
         if ($request->expectsJson()) {
             return response()->json([
-                'profile' => $psychologistProfile->fresh()->load(['user', 'availabilities', 'specialisations', 'expertises']),
+                'profile' => $psychologistProfile->fresh()->load(['user', 'availabilities', 'specialisations', 'expertises', 'catalogProposals']),
             ]);
         }
 
@@ -588,7 +588,7 @@ class PsychologistProfileController extends Controller
 
     public function show(PsychologistProfile $psychologistProfile): Response
     {
-        $loaded = $psychologistProfile->load(['user', 'availabilities', 'specialisations', 'expertises', 'diplomas', 'verificationDetails.diplomas']);
+        $loaded = $psychologistProfile->load(['user', 'availabilities', 'specialisations', 'expertises', 'catalogProposals', 'diplomas', 'verificationDetails.diplomas']);
 
         // Prepare verification details for frontend similar to other endpoints
         $verification = null;
@@ -619,7 +619,7 @@ class PsychologistProfileController extends Controller
 
     public function edit(PsychologistProfile $psychologistProfile): Response
     {
-        $loaded = $psychologistProfile->load(['user', 'availabilities', 'specialisations', 'expertises', 'diplomas', 'verificationDetails.diplomas']);
+        $loaded = $psychologistProfile->load(['user', 'availabilities', 'specialisations', 'expertises', 'catalogProposals', 'diplomas', 'verificationDetails.diplomas']);
 
         // Prepare transformed verification details for the Vue component (snake_case keys expected)
         $verification = null;
@@ -646,8 +646,8 @@ class PsychologistProfileController extends Controller
         return Inertia::render('Admin/Psychologist/Edit', [
             'profile' => $loaded,
             'psychologist' => $psychologistArray,
-            'specialisations' => Specialisation::query()->orderBy('name')->get(['id', 'name']),
-            'expertises' => Expertise::query()->orderBy('name')->get(['id', 'name']),
+            'specialisations' => PsychologistCatalog::options('specialisation', includeOther: false),
+            'expertises' => PsychologistCatalog::options('expertise', includeOther: false),
         ]);
     }
 
@@ -697,6 +697,24 @@ class PsychologistProfileController extends Controller
         }
 
         return redirect()->route('psychologist-profiles.index');
+    }
+
+    public function reviewCatalogProposal(Request $request, PsychologistProfile $psychologistProfile, int $proposal)
+    {
+        $status = $request->validate(['status' => ['required', 'in:accepted,rejected']])['status'];
+
+        $reviewed = \DB::transaction(function () use ($psychologistProfile, $proposal, $status) {
+            PsychologistProfile::query()->whereKey($psychologistProfile->id)->lockForUpdate()->firstOrFail();
+
+            $entry = $psychologistProfile->catalogProposals()->findOrFail($proposal);
+            abort_unless($entry->status === 'pending', 409);
+            $entry->status = $status;
+            $entry->save();
+
+            return $entry;
+        });
+
+        return response()->json($reviewed);
     }
 
     public function approve(PsychologistProfile $psychologistProfile): HttpResponse
@@ -782,7 +800,9 @@ class PsychologistProfileController extends Controller
             }
         }
 
-        return array_values(array_unique(array_map('intval', $ids)));
+        return Expertise::query()->whereKey($ids)
+            ->where(fn ($query) => $query->whereNull('catalog_key')->orWhere('catalog_key', '<>', 'other'))
+            ->pluck('id')->all();
     }
 
     public function updateVerification(Request $request, PsychologistProfile $psychologistProfile)

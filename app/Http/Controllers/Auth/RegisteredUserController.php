@@ -5,12 +5,11 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\PatientProfile;
 use App\Models\PsychologistProfile;
-use App\Models\Specialisation;
-use App\Models\Expertise;
 use App\Models\User;
 use CloudinaryLabs\CloudinaryLaravel\Facades\Cloudinary;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
+use App\Support\PsychologistCatalog;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Auth;
@@ -38,10 +37,9 @@ class RegisteredUserController extends Controller
         }
 
         return Inertia::render('Auth/Register', [
-            'specialisations' => Specialisation::query()
-                ->orderBy('name')
-                ->get(['id', 'name']),
-            'expertises' => Expertise::query()->orderBy('name')->get(['id', 'name']),
+            'specialisations' => PsychologistCatalog::options('specialisation'),
+            'expertises' => PsychologistCatalog::options('expertise'),
+            'expertiseLimit' => PsychologistCatalog::EXPERTISE_LIMIT,
         ]);
     }
 
@@ -66,6 +64,7 @@ class RegisteredUserController extends Controller
         }
 
         $validated = $request->validate([
+            ...($role === 'PSYCHOLOGIST' ? PsychologistCatalog::rules($request) : []),
             'role' => ['required', 'in:PATIENT,PSYCHOLOGIST'],
 
             // Account fields
@@ -82,6 +81,7 @@ class RegisteredUserController extends Controller
             'patient_city' => ['nullable', 'string', 'max:255'],
             'patient_phone' => ['nullable', 'string', 'max:50'],
             'patient_country_code' => ['nullable', 'string', 'max:10'],
+            'patient_phone_country' => ['nullable', 'string', 'regex:/^[A-Z]{2}$/D', 'not_in:IL'],
             'patient_profile_image' => ['nullable', 'file', 'image', 'max:1024'],
 
             // Psychologist profile fields
@@ -91,7 +91,7 @@ class RegisteredUserController extends Controller
             'languages.*' => ['required', 'string', 'distinct', 'in:english,french,arabic'],
             'specialisation_ids' => [$role === 'PSYCHOLOGIST' ? 'required' : 'nullable', 'array', 'min:1'],
             'specialisation_ids.*' => ['integer', 'distinct', 'exists:specialisations,id'],
-            'expertise_ids' => [$role === 'PSYCHOLOGIST' ? 'nullable' : 'nullable', 'array'],
+            'expertise_ids' => ['nullable', 'array', 'max:'.PsychologistCatalog::EXPERTISE_LIMIT],
             'expertise_ids.*' => ['integer', 'distinct', 'exists:expertises,id'],
             'date_of_birth' => [$role === 'PSYCHOLOGIST' ? 'required' : 'nullable', 'date'],
             'gender' => ['nullable', 'string', 'max:50'],
@@ -99,6 +99,7 @@ class RegisteredUserController extends Controller
             'city' => [$role === 'PSYCHOLOGIST' ? 'required' : 'nullable', 'string', 'max:255'],
             'phone' => [$role === 'PSYCHOLOGIST' ? 'required' : 'nullable', 'string', 'max:50'],
             'country_code' => ['nullable', 'string', 'max:10'],
+            'phone_country' => ['nullable', 'string', 'regex:/^[A-Z]{2}$/D', 'not_in:IL'],
             'address' => ['nullable', 'string', 'max:255'],
             'bio' => [$role === 'PSYCHOLOGIST' ? 'required' : 'nullable', 'string'],
             'price_per_session' => [$role === 'PSYCHOLOGIST' ? 'required' : 'nullable', 'numeric', 'min:0'],
@@ -266,6 +267,7 @@ class RegisteredUserController extends Controller
                 'city' => $validated['patient_city'] ?? null,
                 'phone' => $validated['patient_phone'] ?? null,
                 'country_code' => $validated['patient_country_code'] ?? null,
+                'phone_country' => $validated['patient_phone_country'] ?? null,
                 'profile_image_url' => $profileImageUrl,
             ]);
             ActivityLogger::log($user->id, $user->role ?? null, 'created_profile', 'PatientProfile', $user->id, 'Patient profile created on registration');
@@ -327,6 +329,7 @@ class RegisteredUserController extends Controller
                 'city' => $validated['city'],
                 'phone' => $validated['phone'],
                 'country_code' => $validated['country_code'] ?? null,
+                'phone_country' => $validated['phone_country'] ?? null,
                 'address' => $validated['address'] ?? null,
                 'date_of_birth' => $validated['date_of_birth'],
                 'bio' => $validated['bio'],
@@ -335,15 +338,7 @@ class RegisteredUserController extends Controller
                 'profile_image_url' => $profileImageUrl,
             ]);
 
-            $specialisationIds = array_values(array_unique($validated['specialisation_ids'] ?? []));
-            if (! empty($specialisationIds)) {
-                $profile->specialisations()->sync($specialisationIds);
-            }
-
-            $expertiseIds = array_values(array_unique($validated['expertise_ids'] ?? []));
-            if (! empty($expertiseIds)) {
-                $profile->expertises()->sync($expertiseIds);
-            }
+            PsychologistCatalog::sync($profile, $validated);
 
             if (!empty($availabilities)) {
                 $profile->availabilities()->createMany($availabilities);

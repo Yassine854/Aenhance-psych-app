@@ -25,6 +25,7 @@ class PatientProfileRequest extends FormRequest
             'city' => ['nullable', 'string', 'max:100'],
             'phone' => ['nullable', 'string', 'max:50'],
             'country_code' => ['nullable', 'string', 'max:10'],
+            'phone_country' => ['nullable', 'string', 'regex:/^[A-Z]{2}$/D', 'not_in:IL'],
             'profile_image_url' => ['nullable', 'string', 'max:1024'],
 
             'profile_image' => ['nullable', 'image', 'max:2048'],

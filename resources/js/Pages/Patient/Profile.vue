@@ -1,4 +1,6 @@
 <script setup>
+import PhoneCountrySelect from '@/Components/PhoneCountrySelect.vue'
+import { useProfilePhone } from '@/composables/usePhoneCountry'
 import Navbar from '@/Components/Navbar.vue'
 import InputLabel from '@/Components/InputLabel.vue'
 import TextInput from '@/Components/TextInput.vue'
@@ -8,7 +10,7 @@ import { Head, useForm, usePage } from '@inertiajs/vue3'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Swal from 'sweetalert2'
-import { getCountries, splitInternationalPhoneNumber } from '@/utils/countries'
+import { getCountries } from '@/utils/countries'
 import { useProfileCities } from '@/composables/useProfileCities'
 import { resolveStorageUrl, resolveAvatarUrl } from '@/utils/storage'
 
@@ -67,6 +69,7 @@ const form = useForm({
   city: props.profile?.city || '',
   phone: props.profile?.phone || '',
   country_code: props.profile?.country_code || '',
+  phone_country: props.profile?.phone_country || '',
   profile_image: null,
   remove_profile_image: false,
 })
@@ -74,10 +77,7 @@ const form = useForm({
 const countriesList = ref(getCountries())
 const countryCode = ref('')
 
-const dialCode = ref('')
-const nationalNumber = ref('')
-
-const dialCodes = computed(() => countriesList.value.map(c => c.dialCode).filter(Boolean))
+const { phoneCountry, dialCode, nationalNumber, loadPhone } = useProfilePhone(countryCode)
 
 const { cities, citiesLoading } = useProfileCities(form)
 
@@ -93,30 +93,27 @@ const headerImage = computed(() => {
 
 function syncPhoneToForm() {
   form.country_code = dialCode.value || ''
+  form.phone_country = phoneCountry.value || ''
   const cleanNational = (nationalNumber.value || '').toString().replace(/\D/g, '')
   const cleanDial = (dialCode.value || '').toString().replace(/\s+/g, '')
-  form.phone = `${cleanDial}${cleanNational}`
+  form.phone = cleanNational ? cleanDial + cleanNational : ''
 }
 
 // Init country code from existing profile country
 const found = countriesList.value.find(c => c.name === (props.profile?.country || ''))
 countryCode.value = found?.isoCode || ''
 
-// Init phone parts from stored phone
-const parsed = splitInternationalPhoneNumber(props.profile?.phone || '', dialCodes.value)
-dialCode.value = props.profile?.country_code || parsed.dialCode || (found?.dialCode || '')
-nationalNumber.value = parsed.nationalNumber || ''
+loadPhone(props.profile?.phone, props.profile?.country_code, props.profile?.phone_country)
 syncPhoneToForm()
 
 watch(countryCode, (code) => {
   const c = countriesList.value.find(x => x.isoCode === code)
   form.country = c?.name || ''
   form.city = ''
-  dialCode.value = c?.dialCode || ''
   syncPhoneToForm()
 })
 
-watch([dialCode, nationalNumber], () => syncPhoneToForm())
+watch([phoneCountry, dialCode, nationalNumber], () => syncPhoneToForm())
 
 function onFileChange(e) {
   const file = e?.target?.files?.[0] || null
@@ -328,18 +325,14 @@ async function submit() {
           </div>
 
           <div class="mt-6">
-            <InputLabel :value="t('profile.phone')" />
+            <InputLabel for="patient-profile-phone" :value="t('profile.phone')" />
             <div class="mt-1 flex">
+              <PhoneCountrySelect v-model="phoneCountry" :selected-code="dialCode" />
               <input
-                v-model="dialCode"
-                readonly
-                class="w-24 rounded-l-md border border-gray-300 bg-gray-50 px-3 py-2 text-sm text-gray-700"
-                placeholder="+___"
-              />
-              <input
+                id="patient-profile-phone"
                 v-model="nationalNumber"
                 inputmode="tel"
-                class="block w-full rounded-r-md border border-l-0 border-gray-300 px-3 py-2 text-sm focus:border-[#5997ac] focus:ring-[#5997ac]"
+                class="block min-w-0 flex-1 rounded-e-md border border-s-0 border-gray-300 px-3 py-2 text-sm focus:border-[#5997ac] focus:ring-[#5997ac]"
                 :placeholder="t('profile.enterPhone')"
               />
             </div>

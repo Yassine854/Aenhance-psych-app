@@ -50,6 +50,7 @@ class PatientSelfProfileController extends Controller
             'city' => ['nullable', 'string', 'max:255'],
             'phone' => ['nullable', 'string', 'max:50'],
             'country_code' => ['nullable', 'string', 'max:10'],
+            'phone_country' => ['nullable', 'string', 'regex:/^[A-Z]{2}$/D', 'not_in:IL'],
             'remove_profile_image' => ['nullable', 'boolean'],
             'profile_image' => ['nullable', 'image', 'max:5120'],
         ]);

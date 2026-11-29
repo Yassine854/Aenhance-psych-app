@@ -1,5 +1,5 @@
 <script setup>
-import { Head, Link } from "@inertiajs/vue3";
+import { Head } from "@inertiajs/vue3";
 import { useI18n } from "vue-i18n";
 import { ref, onMounted } from "vue";
 import Navbar from '@/Components/Navbar.vue';
@@ -11,7 +11,7 @@ defineProps({
   authUser: { type: Object },
 });
 
-const { t, locale } = useI18n();
+const { t, tm, locale } = useI18n();
 const openAccordion = ref(null);
 
 // Toggle accordion
@@ -42,9 +42,6 @@ onMounted(() => {
   const savedLang = localStorage.getItem("locale") || locale.value;
   setLang(savedLang);
 });
-
-// FAQ items count (adjust based on your actual questions)
-const faqCount = 7;
 </script>
 
 <template>
@@ -91,230 +88,32 @@ const faqCount = 7;
             <!-- FAQ Accordion -->
             <div class="space-y-4">
               
-              <!-- FAQ Item 1 -->
-              <div class="border-b border-gray-200">
+              <div v-for="key in Object.keys(tm('faq.questions'))" :key="key" class="border-b border-gray-200">
                 <button
-                  @click="toggleAccordion(1)"
-                  class="w-full flex items-start justify-between py-4 text-left hover:text-[#5997ac] transition-colors group"
-                  :class="locale === 'ar' ? 'flex-row-reverse' : ''"
+                  type="button"
+                  :aria-expanded="openAccordion === key"
+                  :aria-controls="`faq-answer-${key}`"
+                  @click="toggleAccordion(key)"
+                  class="flex w-full items-start justify-between gap-4 py-4 text-start"
                 >
-                  <span class="text-[#5997ac] font-semibold text-base md:text-lg pr-4" :class="locale === 'ar' ? 'pr-0 pl-4' : ''">
-                    {{ t('faq.questions.q1.question') }}
+                  <span class="text-[#5997ac] font-semibold text-base md:text-lg">
+                    {{ t(`faq.questions.${key}.question`) }}
                   </span>
-                  <svg 
-                    class="w-5 h-5 text-[#af5166] transform transition-transform duration-300 flex-shrink-0"
-                    :class="openAccordion === 1 ? 'rotate-180' : ''"
-                    fill="none" 
-                    stroke="currentColor" 
+                  <svg
+                    aria-hidden="true"
+                    class="h-5 w-5 shrink-0 text-[#af5166] transition-transform duration-300"
+                    :class="openAccordion === key ? 'rotate-180' : ''"
+                    fill="none"
+                    stroke="currentColor"
                     viewBox="0 0 24 24"
                   >
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                   </svg>
                 </button>
-                <div 
-                  class="overflow-hidden transition-all duration-300"
-                  :style="openAccordion === 1 ? 'max-height: 1000px; opacity: 1;' : 'max-height: 0; opacity: 0;'"
-                >
-                  <div class="pb-4 text-gray-700 text-sm md:text-base leading-relaxed space-y-3">
-                    <p>{{ t('faq.questions.q1.answer.p1') }}</p>
-                    <p>{{ t('faq.questions.q1.answer.p2') }}</p>
-                    <p>{{ t('faq.questions.q1.answer.p3') }}</p>
-                  </div>
+                <div :id="`faq-answer-${key}`" v-show="openAccordion === key" class="pb-4 text-gray-700 text-sm md:text-base leading-relaxed">
+                  <p class="whitespace-pre-line">{{ t(`faq.questions.${key}.answer`) }}</p>
                 </div>
               </div>
-
-              <!-- FAQ Item 2 -->
-              <div class="border-b border-gray-200">
-                <button
-                  @click="toggleAccordion(2)"
-                  class="w-full flex items-start justify-between py-4 text-left hover:text-[#5997ac] transition-colors group"
-                  :class="locale === 'ar' ? 'flex-row-reverse' : ''"
-                >
-                  <span class="text-[#5997ac] font-semibold text-base md:text-lg pr-4" :class="locale === 'ar' ? 'pr-0 pl-4' : ''">
-                    {{ t('faq.questions.q2.question') }}
-                  </span>
-                  <svg 
-                    class="w-5 h-5 text-[#af5166] transform transition-transform duration-300 flex-shrink-0"
-                    :class="openAccordion === 2 ? 'rotate-180' : ''"
-                    fill="none" 
-                    stroke="currentColor" 
-                    viewBox="0 0 24 24"
-                  >
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                  </svg>
-                </button>
-                <div 
-                  class="overflow-hidden transition-all duration-300"
-                  :style="openAccordion === 2 ? 'max-height: 1000px; opacity: 1;' : 'max-height: 0; opacity: 0;'"
-                >
-                  <div class="pb-4 text-gray-700 text-sm md:text-base leading-relaxed">
-                    <p>{{ t('faq.questions.q2.answer') }}</p>
-                  </div>
-                </div>
-              </div>
-
-              <!-- FAQ Item 3 -->
-              <div class="border-b border-gray-200">
-                <button
-                  @click="toggleAccordion(3)"
-                  class="w-full flex items-start justify-between py-4 text-left hover:text-[#5997ac] transition-colors group"
-                  :class="locale === 'ar' ? 'flex-row-reverse' : ''"
-                >
-                  <span class="text-[#5997ac] font-semibold text-base md:text-lg pr-4" :class="locale === 'ar' ? 'pr-0 pl-4' : ''">
-                    {{ t('faq.questions.q3.question') }}
-                  </span>
-                  <svg 
-                    class="w-5 h-5 text-[#af5166] transform transition-transform duration-300 flex-shrink-0"
-                    :class="openAccordion === 3 ? 'rotate-180' : ''"
-                    fill="none" 
-                    stroke="currentColor" 
-                    viewBox="0 0 24 24"
-                  >
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                  </svg>
-                </button>
-                <div 
-                  class="overflow-hidden transition-all duration-300"
-                  :style="openAccordion === 3 ? 'max-height: 1000px; opacity: 1;' : 'max-height: 0; opacity: 0;'"
-                >
-                  <div class="pb-4 text-gray-700 text-sm md:text-base leading-relaxed">
-                    <p>{{ t('faq.questions.q3.answer') }}</p>
-                  </div>
-                </div>
-              </div>
-
-              <!-- FAQ Item 4 -->
-              <div class="border-b border-gray-200">
-                <button
-                  @click="toggleAccordion(4)"
-                  class="w-full flex items-start justify-between py-4 text-left hover:text-[#5997ac] transition-colors group"
-                  :class="locale === 'ar' ? 'flex-row-reverse' : ''"
-                >
-                  <span class="text-[#5997ac] font-semibold text-base md:text-lg pr-4" :class="locale === 'ar' ? 'pr-0 pl-4' : ''">
-                    {{ t('faq.questions.q4.question') }}
-                  </span>
-                  <svg 
-                    class="w-5 h-5 text-[#af5166] transform transition-transform duration-300 flex-shrink-0"
-                    :class="openAccordion === 4 ? 'rotate-180' : ''"
-                    fill="none" 
-                    stroke="currentColor" 
-                    viewBox="0 0 24 24"
-                  >
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                  </svg>
-                </button>
-                <div 
-                  class="overflow-hidden transition-all duration-300"
-                  :style="openAccordion === 4 ? 'max-height: 1000px; opacity: 1;' : 'max-height: 0; opacity: 0;'"
-                >
-                  <div class="pb-4 text-gray-700 text-sm md:text-base leading-relaxed space-y-3">
-                    <p class="font-semibold">{{ t('faq.questions.q4.answer.intro') }}</p>
-                    <ol class="list-decimal list-inside space-y-2 ml-4">
-                      <li>{{ t('faq.questions.q4.answer.step1') }}</li>
-                      <li>{{ t('faq.questions.q4.answer.step2') }}</li>
-                      <li>{{ t('faq.questions.q4.answer.step3') }}</li>
-                      <li>{{ t('faq.questions.q4.answer.step4') }}</li>
-                    </ol>
-                  </div>
-                </div>
-              </div>
-
-              <!-- FAQ Item 5 -->
-              <div class="border-b border-gray-200">
-                <button
-                  @click="toggleAccordion(5)"
-                  class="w-full flex items-start justify-between py-4 text-left hover:text-[#5997ac] transition-colors group"
-                  :class="locale === 'ar' ? 'flex-row-reverse' : ''"
-                >
-                  <span class="text-[#5997ac] font-semibold text-base md:text-lg pr-4" :class="locale === 'ar' ? 'pr-0 pl-4' : ''">
-                    {{ t('faq.questions.q5.question') }}
-                  </span>
-                  <svg 
-                    class="w-5 h-5 text-[#af5166] transform transition-transform duration-300 flex-shrink-0"
-                    :class="openAccordion === 5 ? 'rotate-180' : ''"
-                    fill="none" 
-                    stroke="currentColor" 
-                    viewBox="0 0 24 24"
-                  >
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                  </svg>
-                </button>
-                <div 
-                  class="overflow-hidden transition-all duration-300"
-                  :style="openAccordion === 5 ? 'max-height: 1000px; opacity: 1;' : 'max-height: 0; opacity: 0;'"
-                >
-                  <div class="pb-4 text-gray-700 text-sm md:text-base leading-relaxed">
-                    <p>{{ t('faq.questions.q5.answer') }}</p>
-                  </div>
-                </div>
-              </div>
-
-              <!-- FAQ Item 6 -->
-              <div class="border-b border-gray-200">
-                <button
-                  @click="toggleAccordion(6)"
-                  class="w-full flex items-start justify-between py-4 text-left hover:text-[#5997ac] transition-colors group"
-                  :class="locale === 'ar' ? 'flex-row-reverse' : ''"
-                >
-                  <span class="text-[#5997ac] font-semibold text-base md:text-lg pr-4" :class="locale === 'ar' ? 'pr-0 pl-4' : ''">
-                    {{ t('faq.questions.q6.question') }}
-                  </span>
-                  <svg 
-                    class="w-5 h-5 text-[#af5166] transform transition-transform duration-300 flex-shrink-0"
-                    :class="openAccordion === 6 ? 'rotate-180' : ''"
-                    fill="none" 
-                    stroke="currentColor" 
-                    viewBox="0 0 24 24"
-                  >
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                  </svg>
-                </button>
-                <div 
-                  class="overflow-hidden transition-all duration-300"
-                  :style="openAccordion === 6 ? 'max-height: 1000px; opacity: 1;' : 'max-height: 0; opacity: 0;'"
-                >
-                  <div class="pb-4 text-gray-700 text-sm md:text-base leading-relaxed space-y-3">
-                    <p class="font-semibold">{{ t('faq.questions.q6.answer.intro') }}</p>
-                    <ol class="list-decimal list-inside space-y-2 ml-4">
-                      <li>{{ t('faq.questions.q6.answer.step1') }}</li>
-                      <li>{{ t('faq.questions.q6.answer.step2') }}</li>
-                      <li>{{ t('faq.questions.q6.answer.step3') }}</li>
-                      <li>{{ t('faq.questions.q6.answer.step4') }}</li>
-                    </ol>
-                  </div>
-                </div>
-              </div>
-
-              <!-- FAQ Item 7 -->
-              <div class="border-b border-gray-200">
-                <button
-                  @click="toggleAccordion(7)"
-                  class="w-full flex items-start justify-between py-4 text-left hover:text-[#5997ac] transition-colors group"
-                  :class="locale === 'ar' ? 'flex-row-reverse' : ''"
-                >
-                  <span class="text-[#5997ac] font-semibold text-base md:text-lg pr-4" :class="locale === 'ar' ? 'pr-0 pl-4' : ''">
-                    {{ t('faq.questions.q7.question') }}
-                  </span>
-                  <svg 
-                    class="w-5 h-5 text-[#af5166] transform transition-transform duration-300 flex-shrink-0"
-                    :class="openAccordion === 7 ? 'rotate-180' : ''"
-                    fill="none" 
-                    stroke="currentColor" 
-                    viewBox="0 0 24 24"
-                  >
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                  </svg>
-                </button>
-                <div 
-                  class="overflow-hidden transition-all duration-300"
-                  :style="openAccordion === 7 ? 'max-height: 1000px; opacity: 1;' : 'max-height: 0; opacity: 0;'"
-                >
-                  <div class="pb-4 text-gray-700 text-sm md:text-base leading-relaxed">
-                    <p>{{ t('faq.questions.q7.answer') }}</p>
-                  </div>
-                </div>
-              </div>
-
             </div>
 
           </div>
@@ -335,12 +134,6 @@ const faqCount = 7;
           {{ t('faq.sidebar.support.items.faq') }}
         </a>
       </li>
-      <li>
-        <Link href="/how-it-works" class="flex items-center gap-2 text-gray-700 hover:text-[#af5166] transition-colors py-2">
-        <span class="text-[#af5166]">›</span>
-        {{ t('faq.sidebar.support.items.howItWorks') }}
-      </Link>
-      </li>
     </ul>
   </div>
 
@@ -352,19 +145,3 @@ const faqCount = 7;
 
   <Footer />
 </template>
-
-<style scoped>
-/* RTL Support */
-[dir="rtl"] {
-  text-align: right;
-}
-
-[dir="rtl"] .flex-row-reverse {
-  flex-direction: row-reverse;
-}
-
-/* Smooth transitions */
-.overflow-hidden {
-  transition: max-height 0.3s ease-in-out, opacity 0.3s ease-in-out;
-}
-</style>

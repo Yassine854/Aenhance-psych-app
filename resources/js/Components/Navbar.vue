@@ -1190,8 +1190,7 @@ const aboutItems = computed(() => [
 
 // Support dropdown items reactive to language
 const supportItems = computed(() => [
-  { label: t("nav.supportItems.0"), href: route('faq') },
-  { label: t("nav.supportItems.1"), href: route('how-it-works') }
+  { label: t("nav.supportItems.0"), href: route('faq') }
 ]);
 
 async function handlePatientLogout(e) {

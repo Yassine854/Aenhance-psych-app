@@ -18,6 +18,7 @@ class PsychologistProfile extends Model
         'languages',
         'phone',
         'country_code',
+        'phone_country',
         // diplomas moved to separate table
         'cv',
         'gender',
@@ -51,6 +52,30 @@ class PsychologistProfile extends Model
     public function diplomas()
     {
         return $this->hasMany(PsychologistDiploma::class, 'psychologist_profile_id');
+    }
+
+    public function catalogProposals()
+    {
+        return $this->hasMany(PsychologistCatalogProposal::class);
+    }
+
+    public function approvedCatalogProposals()
+    {
+        return $this->catalogProposals()->where('status', 'accepted');
+    }
+
+    public function publicCatalog(string $kind): array
+    {
+        return collect($this->{$kind.'s'})
+            ->reject(fn ($item) => $item->catalog_key === 'other')
+            ->map(fn ($item) => $item->only(['id', 'name', 'translations']))
+            ->concat($this->approvedCatalogProposals->where('kind', $kind)->map(fn ($proposal) => [
+                'id' => 'proposal-'.$proposal->id,
+                'name' => $proposal->name,
+            ]))
+            ->sortBy('name')
+            ->values()
+            ->all();
     }
 
     public function specialisations()

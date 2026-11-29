@@ -19,7 +19,7 @@ class SpecialisationController extends Controller
 
     public function index(Request $request)
     {
-        $query = Specialisation::query()->orderBy('name');
+        $query = Specialisation::query()->where(fn ($query) => $query->whereNull('catalog_key')->orWhere('catalog_key', '<>', 'other'))->orderBy('name');
 
         $searchField = strval($request->input('search_field', ''));
         $searchQuery = trim(strval($request->input('search_query', '')));
@@ -66,6 +66,8 @@ class SpecialisationController extends Controller
 
     public function update(Request $request, Specialisation $specialisation)
     {
+        abort_if($specialisation->catalog_key === 'other', 404);
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255', 'unique:specialisations,name,' . $specialisation->id],
         ]);
@@ -83,6 +85,8 @@ class SpecialisationController extends Controller
 
     public function destroy(Request $request, Specialisation $specialisation)
     {
+        abort_if($specialisation->catalog_key === 'other', 404);
+
         $specialisation->delete();
 
         if ($request->expectsJson()) {

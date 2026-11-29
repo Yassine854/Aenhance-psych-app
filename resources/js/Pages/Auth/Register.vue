@@ -1,4 +1,8 @@
 <script setup>
+import PhoneCountrySelect from '@/Components/PhoneCountrySelect.vue'
+import { callingCode, usePhoneCountry } from '@/composables/usePhoneCountry'
+import PsychologistCatalogFields from '@/Components/PsychologistCatalogFields.vue'
+import { catalogOtherSelected } from '@/utils/psychologistCatalog'
 import AuthLanguageSelector from '@/Components/AuthLanguageSelector.vue';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
@@ -13,6 +17,7 @@ import { useProfileCities } from '@/composables/useProfileCities'
 import Multiselect from '@vueform/multiselect'
 
 const props = defineProps({
+    expertiseLimit: { type: Number, required: true },
     specialisations: {
         type: Array,
         default: () => [],
@@ -24,14 +29,6 @@ const props = defineProps({
 })
 
 const { t } = useI18n()
-
-const specialisationOptions = computed(() =>
-    (props.specialisations || []).map((s) => ({ value: s.id, label: s.name }))
-)
-
-const expertiseOptions = computed(() =>
-    (props.expertises || []).map((s) => ({ value: s.id, label: s.name }))
-)
 
 const psychologistLanguageOptions = computed(() => [
     { value: 'english', label: t('auth.register.languageEnglish') },
@@ -56,6 +53,7 @@ const form = useForm({
     patient_city: '',
     patient_phone: '',
     patient_country_code: '',
+    patient_phone_country: '',
 
     // Psychologist profile
     first_name: '',
@@ -63,12 +61,15 @@ const form = useForm({
     languages: [],
     specialisation_ids: [],
     expertise_ids: [],
+    other_specialisation: '',
+    other_expertise: '',
     date_of_birth: '',
     gender: '',
     country: '',
     city: '',
     phone: '',
     country_code: '',
+    phone_country: '',
     address: '',
     bio: '',
     price_per_session: '',
@@ -91,11 +92,12 @@ const registrationCities = {
 
 // Patient geo + phone
 const patientCountryCode = ref('TN')
-const patientDialCode = ref('')
+const patientPhoneCountry = usePhoneCountry(patientCountryCode)
 const patientNationalNumber = ref('')
 
 function syncPatientPhoneToForm() {
-    form.patient_country_code = patientDialCode.value || ''
+    form.patient_country_code = callingCode(patientPhoneCountry.value)
+    form.patient_phone_country = patientPhoneCountry.value || ''
     form.patient_phone = patientNationalNumber.value || ''
 }
 
@@ -103,11 +105,10 @@ watch(patientCountryCode, (code) => {
     const c = countriesList.find(x => x.isoCode === code)
     form.patient_country = c?.name || ''
     form.patient_city = ''
-    patientDialCode.value = c?.dialCode || ''
     syncPatientPhoneToForm()
 }, { immediate: true })
 
-watch([patientDialCode, patientNationalNumber], () => syncPatientPhoneToForm())
+watch([patientPhoneCountry, patientNationalNumber], () => syncPatientPhoneToForm())
 
 const { cities: patientCities, citiesLoading: patientCitiesLoading } = useProfileCities(
     form, 'patient_country', 'patient_city', registrationCities,
@@ -115,11 +116,12 @@ const { cities: patientCities, citiesLoading: patientCitiesLoading } = useProfil
 
 // Psychologist geo + phone
 const countryCode = ref('TN')
-const dialCode = ref('')
+const phoneCountry = usePhoneCountry(countryCode)
 const nationalNumber = ref('')
 
 function syncPhoneToForm() {
-    form.country_code = dialCode.value || ''
+    form.country_code = callingCode(phoneCountry.value)
+    form.phone_country = phoneCountry.value || ''
     form.phone = nationalNumber.value || ''
 }
 
@@ -127,11 +129,10 @@ watch(countryCode, (code) => {
     const c = countriesList.find(x => x.isoCode === code)
     form.country = c?.name || ''
     form.city = ''
-    dialCode.value = c?.dialCode || ''
     syncPhoneToForm()
 }, { immediate: true })
 
-watch([dialCode, nationalNumber], () => syncPhoneToForm())
+watch([phoneCountry, nationalNumber], () => syncPhoneToForm())
 
 const { cities, citiesLoading } = useProfileCities(form, 'country', 'city', registrationCities)
 
@@ -368,6 +369,14 @@ function goNextFromProfile() {
     }
     if (!Array.isArray(form.specialisation_ids) || form.specialisation_ids.length < 1) {
         stepError.value = 'Please select at least one specialisation.'
+        return
+    }
+    if (catalogOtherSelected(form.specialisation_ids, props.specialisations) && !form.other_specialisation.trim()) {
+        stepError.value = t('catalog.otherSpecialisation')
+        return
+    }
+    if (catalogOtherSelected(form.expertise_ids, props.expertises) && !form.other_expertise.trim()) {
+        stepError.value = t('catalog.otherExpertise')
         return
     }
     if (!Array.isArray(form.languages) || form.languages.length < 1) {
@@ -775,18 +784,14 @@ const submit = async () => {
                                 </div>
 
                                 <div>
-                                    <InputLabel for="patient_country_code" :value="t('auth.register.phoneOptional')" />
+                                    <InputLabel for="patient_phone" :value="t('auth.register.phoneOptional')" />
                                     <div class="mt-1 flex">
+                                        <PhoneCountrySelect v-model="patientPhoneCountry" />
                                         <input
-                                            v-model="patientDialCode"
-                                            readonly
-                                            class="w-24 rounded-l-md border border-gray-300 bg-gray-50 px-3 py-2 text-sm text-gray-700"
-                                            placeholder="+___"
-                                        />
-                                        <input
+                                            id="patient_phone"
                                             v-model="patientNationalNumber"
                                             inputmode="tel"
-                                            class="block w-full rounded-r-md border border-l-0 border-gray-300 px-3 py-2 text-sm focus:border-[#5997ac] focus:ring-[#5997ac]"
+                                            class="block min-w-0 flex-1 rounded-e-md border border-s-0 border-gray-300 px-3 py-2 text-sm focus:border-[#5997ac] focus:ring-[#5997ac]"
                                             placeholder="Enter phone number"
                                         />
                                     </div>
@@ -821,37 +826,13 @@ const submit = async () => {
                                     <InputError class="mt-2" :message="form.errors.last_name" />
                                 </div>
 
-                                <div class="md:col-span-2">
-                                    <InputLabel for="specialisation_ids" :value="t('auth.register.specialisations')" required />
-                                    <div class="mt-1">
-                                        <Multiselect
-                                            id="specialisation_ids"
-                                            v-model="form.specialisation_ids"
-                                            :options="specialisationOptions"
-                                            mode="tags"
-                                            :close-on-select="false"
-                                            :searchable="true"
-                                            :placeholder="t('auth.register.searchAndSelect')"
-                                        />
-                                    </div>
-                                    <InputError class="mt-2" :message="form.errors.specialisation_ids" />
-                                </div>
-
-                                    <div class="md:col-span-2">
-                                        <InputLabel for="expertise_ids" :value="t('auth.register.expertisesOptional')" />
-                                        <div class="mt-1">
-                                            <Multiselect
-                                                id="expertise_ids"
-                                                v-model="form.expertise_ids"
-                                                :options="expertiseOptions"
-                                                mode="tags"
-                                                :close-on-select="false"
-                                                :searchable="true"
-                                                :placeholder="t('auth.register.searchAndSelectOptional')"
-                                            />
-                                        </div>
-                                        <InputError class="mt-2" :message="form.errors.expertise_ids" />
-                                    </div>
+                                <PsychologistCatalogFields
+                                    class="md:col-span-2"
+                                    :form="form"
+                                    :specialisations="specialisations"
+                                    :expertises="expertises"
+                                    :expertise-limit="expertiseLimit"
+                                />
 
                                 <div class="md:col-span-2">
                                     <InputLabel for="languages" :value="t('auth.register.languages')" required />
@@ -921,18 +902,14 @@ const submit = async () => {
                                 </div>
 
                                 <div>
-                                    <InputLabel for="country_code" :value="t('auth.register.phone')" required />
+                                    <InputLabel for="phone" :value="t('auth.register.phone')" required />
                                     <div class="mt-1 flex">
+                                        <PhoneCountrySelect v-model="phoneCountry" />
                                         <input
-                                            v-model="dialCode"
-                                            readonly
-                                            class="w-24 rounded-l-md border border-gray-300 bg-gray-50 px-3 py-2 text-sm text-gray-700"
-                                            placeholder="+___"
-                                        />
-                                        <input
+                                            id="phone"
                                             v-model="nationalNumber"
                                             inputmode="tel"
-                                            class="block w-full rounded-r-md border border-l-0 border-gray-300 px-3 py-2 text-sm focus:border-[#5997ac] focus:ring-[#5997ac]"
+                                            class="block min-w-0 flex-1 rounded-e-md border border-s-0 border-gray-300 px-3 py-2 text-sm focus:border-[#5997ac] focus:ring-[#5997ac]"
                                             placeholder="Enter phone number"
                                             required
                                         />

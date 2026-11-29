@@ -131,7 +131,7 @@ const ctaLabel = computed(() => {
 							</div>
 
 							<div class="flex justify-center xl:justify-end">
-								<img src="/storage/home/aenhance-psychologues-85.png" alt="Join Our Team" class="w-full max-w-[280px] object-contain" />
+								<img src="/storage/home/aenhance-psychologues-85.jpg" alt="Join Our Team" class="w-full max-w-[280px] object-contain" />
 							</div>
 						</div>
 					</section>

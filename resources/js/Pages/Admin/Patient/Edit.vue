@@ -98,18 +98,14 @@
                 <p v-if="form.errors.city" class="mt-1 text-sm text-red-600">{{ form.errors.city }}</p>
               </div>
               <div>
-                <label class="text-sm font-medium text-gray-700">Phone</label>
+                <label for="admin-patient-profile-phone" class="text-sm font-medium text-gray-700">Phone</label>
                 <div class="mt-1 flex">
+                  <PhoneCountrySelect v-model="phoneCountry" :selected-code="dialCode" />
                   <input
-                    v-model="dialCode"
-                    readonly
-                    class="w-24 rounded-l-md border border-gray-300 bg-gray-50 px-3 py-2 text-sm text-gray-700"
-                    placeholder="+___"
-                  />
-                  <input
+                    id="admin-patient-profile-phone"
                     v-model="nationalNumber"
                     inputmode="tel"
-                    class="block w-full rounded-r-md border border-l-0 border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-[rgb(89,151,172)]"
+                    class="block min-w-0 flex-1 rounded-e-md border border-s-0 border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-[rgb(89,151,172)]"
                     placeholder="Enter phone number"
                   />
                 </div>
@@ -193,10 +189,12 @@
 </template>
 
 <script setup>
+import PhoneCountrySelect from '@/Components/PhoneCountrySelect.vue'
+import { useProfilePhone } from '@/composables/usePhoneCountry'
 import { ref, computed, watch } from 'vue'
 import { useForm } from '@inertiajs/vue3'
 import { getCountries, getCitiesByCountryName } from '@/utils/geoData'
-import { resolveStorageUrl} from '@/utils/storage'
+import { resolveStorageUrl } from '@/utils/storage'
 
 const props = defineProps({
   show: Boolean,
@@ -209,8 +207,7 @@ const section = ref('profile')
 
 const countriesList = ref(getCountries())
 const countryCode = ref('')
-const dialCode = ref('')
-const nationalNumber = ref('')
+const { phoneCountry, dialCode, nationalNumber, loadPhone } = useProfilePhone(countryCode)
 const saving = ref(false)
 const generalError = ref(null)
 
@@ -229,6 +226,7 @@ const form = useForm({
   city: '',
   phone: '',
   country_code: '',
+  phone_country: '',
   profile_image: null,
 })
 
@@ -243,7 +241,7 @@ const imagePreview = computed(() => {
 })
 
 const headerImage = computed(() => {
-  return imagePreview.value || resolveAvatarUrl(props.patient?.profile_image_url) || ''
+  return imagePreview.value || resolveStorageUrl(props.patient?.profile_image_url) || ''
 })
 
 const maxAdultDob = computed(() => {
@@ -284,6 +282,7 @@ function formatForDateInput(value) {
 
 function syncPhoneToForm() {
   form.country_code = dialCode.value || ''
+  form.phone_country = phoneCountry.value || ''
   form.phone = nationalNumber.value || ''
 }
 
@@ -299,11 +298,10 @@ watch(countryCode, (code) => {
   } catch {
     // ignore errors from geoData lookup and preserve existing city when in doubt
   }
-  dialCode.value = c?.dialCode || ''
   syncPhoneToForm()
 })
 
-watch([dialCode, nationalNumber], () => syncPhoneToForm())
+watch([phoneCountry, dialCode, nationalNumber], () => syncPhoneToForm())
 
 watch(
   () => props.patient,
@@ -320,8 +318,6 @@ watch(
     form.phone = p.phone || ''
     form.country_code = p.country_code || ''
 
-    dialCode.value = form.country_code || ''
-    nationalNumber.value = form.phone || ''
     // Try to robustly match the patient's country to one from the list.
     const incomingCountry = String(p.country || '').trim()
     let matchedCountry = null
@@ -340,6 +336,9 @@ watch(
       const c = countriesList.value.find(x => x.name === form.country)
       countryCode.value = c?.isoCode || ''
     }
+
+    loadPhone(p.phone, p.country_code, p.phone_country)
+    syncPhoneToForm()
 
     // Ensure the city value matches one of the available cities for this country.
     try {
@@ -451,6 +450,7 @@ async function submitUpdate() {
     fd.append('country', form.country ?? '')
     fd.append('city', form.city ?? '')
     fd.append('country_code', form.country_code ?? '')
+    fd.append('phone_country', form.phone_country ?? '')
     fd.append('phone', cleanPhone)
 
     if (form.profile_image) fd.append('profile_image', form.profile_image)

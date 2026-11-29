@@ -172,18 +172,14 @@
                 <p v-if="form.errors.city" class="mt-1 text-sm text-red-600">{{ form.errors.city }}</p>
               </div>
               <div>
-                <label class="text-sm font-medium text-gray-700">Phone <span class="text-red-500">*</span></label>
+                <label for="psychologist-phone" class="text-sm font-medium text-gray-700">Phone <span class="text-red-500">*</span></label>
                 <div class="mt-1 flex">
+                  <PhoneCountrySelect v-model="phoneCountry" />
                   <input
-                    v-model="dialCode"
-                    readonly
-                    class="w-24 rounded-l-md border border-gray-300 bg-gray-50 px-3 py-2 text-sm text-gray-700"
-                    placeholder="+___"
-                  />
-                  <input
+                    id="psychologist-phone"
                     v-model="nationalNumber"
                     inputmode="tel"
-                    class="block w-full rounded-r-md border border-l-0 border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-[rgb(89,151,172)]"
+                    class="block min-w-0 flex-1 rounded-e-md border border-s-0 border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-[rgb(89,151,172)]"
                     placeholder="Enter phone number"
                   />
                 </div>
@@ -342,6 +338,10 @@
 </template>
 
 <script setup>
+import PhoneCountrySelect from '@/Components/PhoneCountrySelect.vue'
+import { callingCode, usePhoneCountry } from '@/composables/usePhoneCountry'
+import { catalogLabel } from '@/utils/psychologistCatalog'
+import { useI18n } from 'vue-i18n'
 import { ref, computed, watch } from 'vue'
 import { useForm } from '@inertiajs/vue3'
 import { getCountries, getCitiesByCountryName } from '@/utils/geoData'
@@ -361,12 +361,14 @@ const props = defineProps({
 
 const emit = defineEmits(['close', 'created'])
 
+const { locale } = useI18n()
+
 const specialisationOptions = computed(() =>
-  (props.specialisations || []).map((s) => ({ value: s.id, label: s.name }))
+  (props.specialisations || []).map((s) => ({ value: s.id, label: catalogLabel(s, locale.value) }))
 )
 
 const expertiseOptions = computed(() =>
-  (props.expertises || []).map((e) => ({ value: e.id, label: e.name }))
+  (props.expertises || []).map((e) => ({ value: e.id, label: catalogLabel(e, locale.value) }))
 )
 
 const languageOptions = [
@@ -377,7 +379,7 @@ const languageOptions = [
 
 const countriesList = ref(getCountries())
 const countryCode = ref('')
-const dialCode = ref('')
+const phoneCountry = usePhoneCountry(countryCode)
 const nationalNumber = ref('')
 const creating = ref(false)
 const generalError = ref(null)
@@ -396,6 +398,7 @@ const form = useForm({
   price_per_session: 0,
   phone: '',
   country_code: '',
+  phone_country: '',
   is_approved: true,
   bio: '',
   gender: '',
@@ -562,7 +565,8 @@ const diplomaLabel = computed(() => {
 const cvLabel = computed(() => form.cv_file?.name || 'Drag & drop or click')
 
 function syncPhoneToForm() {
-  form.country_code = dialCode.value || ''
+  form.country_code = callingCode(phoneCountry.value)
+  form.phone_country = phoneCountry.value || ''
   form.phone = nationalNumber.value || ''
 }
 
@@ -570,11 +574,10 @@ watch(countryCode, (code) => {
   const c = countriesList.value.find(x => x.isoCode === code)
   form.country = c?.name || ''
   form.city = ''
-  dialCode.value = c?.dialCode || ''
   syncPhoneToForm()
 })
 
-watch([dialCode, nationalNumber], () => syncPhoneToForm())
+watch([phoneCountry, nationalNumber], () => syncPhoneToForm())
 
 watch(() => props.show, (isShowing) => {
   if (isShowing) {
@@ -584,7 +587,7 @@ watch(() => props.show, (isShowing) => {
     newUser.value = { name: '', email: '', password: '' }
     newUserErrors.value = { name: '', email: '', password: '' }
     countryCode.value = ''
-    dialCode.value = ''
+    phoneCountry.value = ''
     nationalNumber.value = ''
     generalError.value = null
     availabilityByDay.value = emptyWeeklyAvailability()
@@ -790,6 +793,7 @@ async function submitCreate() {
     fd.append('price_per_session', String(form.price_per_session ?? 0))
     fd.append('phone', cleanPhone)
     fd.append('country_code', form.country_code ?? '')
+    fd.append('phone_country', form.phone_country ?? '')
     fd.append('is_approved', form.is_approved ? '1' : '0')
     fd.append('bio', form.bio ?? '')
     fd.append('gender', form.gender ?? '')

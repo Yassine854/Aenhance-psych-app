@@ -134,14 +134,6 @@ Route::get('/faq', function () {
     ]);
 })->name('faq');
 
-Route::get('/how-it-works', function () {
-    return Inertia::render('guest/support/HowItWorks', [
-        'canLogin' => Route::has('login'),
-        'canRegister' => Route::has('register'),
-        'authUser' => Auth::user(),
-    ]);
-})->name('how-it-works');
-
 // Services (public)
 Route::get('/services', [ServicesController::class, 'index'])->name('services.index');
 Route::get('/services/consultation', [ServicesController::class, 'consultation'])->name('services.consultation');
@@ -292,6 +284,7 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureRegistrationEmailIsVerifie
         Route::post('/psychologist-profiles', [PsychologistProfileController::class, 'store'])->name('psychologist-profiles.store');
         Route::get('/psychologist-profiles/{psychologist_profile}', [PsychologistProfileController::class, 'show'])->name('psychologist-profiles.show');
         Route::get('/psychologist-profiles/{psychologist_profile}/edit', [PsychologistProfileController::class, 'edit'])->name('psychologist-profiles.edit');
+        Route::patch('/psychologist-profiles/{psychologist_profile}/catalog-proposals/{proposal}', [PsychologistProfileController::class, 'reviewCatalogProposal'])->whereNumber('proposal')->name('psychologist-profiles.catalog-proposals.review');
         Route::patch('/psychologist-profiles/{psychologist_profile}/approve', [PsychologistProfileController::class, 'approve'])->name('psychologist-profiles.approve');
         Route::patch('/psychologist-profiles/{psychologist_profile}/disapprove', [PsychologistProfileController::class, 'disapprove'])->name('psychologist-profiles.disapprove');
         Route::match(['put', 'patch'], '/psychologist-profiles/{psychologist_profile}', [PsychologistProfileController::class, 'update'])->name('psychologist-profiles.update');

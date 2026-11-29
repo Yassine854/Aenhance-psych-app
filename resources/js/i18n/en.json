@@ -1,4 +1,30 @@
 {
+  "catalog": {
+    "specialisations": "Specializations",
+    "specialisationHelp": "Select the program or programs that match your degree qualifications.",
+    "expertises": "Areas of expertise",
+    "expertiseHelp": "Select only the areas that match your practice and professional competencies.",
+    "expertiseLimit": "{count} of {max} areas selected",
+    "otherSpecialisation": "Specify your specialization",
+    "otherExpertise": "Specify your area of expertise",
+    "reviewHelp": "An administrator will review this proposal.",
+    "pending": "Pending review",
+    "accepted": "Accepted",
+    "rejected": "Rejected",
+    "reviewTitle": "Specialization and expertise proposals",
+    "accept": "Accept",
+    "reject": "Reject",
+    "reviewError": "The decision could not be saved. Refresh the page and try again.",
+    "families": {
+      "assessment": "Assessment and neuropsychology",
+      "therapy": "Psychotherapy and support",
+      "development": "Development, parenting, and disability",
+      "mentalHealth": "Mental health and life challenges",
+      "schoolWork": "Education, career guidance, and work",
+      "legacy": "Other catalog areas",
+      "other": "Other area"
+    }
+  },
   "login": "Login",
   "register": "Create an Account",
   "dashboard": "Dashboard",
@@ -80,6 +106,7 @@
       "selectCountry": "Select country",
       "cityOptional": "City",
       "selectCity": "Select city",
+      "phoneCode": "Dial code",
       "phoneOptional": "Phone",
       "profileImage": "Profile image",
       "profileImageRequired": "Please add a profile image.",
@@ -148,8 +175,7 @@
       "Privacy Protection"
     ],
     "supportItems": [
-      "FAQ",
-      "How It Works"
+      "FAQ"
     ]
   },
   "services": {
@@ -223,6 +249,7 @@
     "button": "Discover More"
   }
 },
+  "homeConsultationButton": "Find a psychologist",
 "sections": {
     "mentalTelehealth": {
       "title": "Mental Telehealth",
@@ -293,7 +320,7 @@
     "copyright": "© 2025 AENHANCE",
     "developedBy": "Developed & Designed by",
     "companyName": "AENHANCE",
-    "companyDesc": "At AEnhance, we are devoted to providing high-quality telemental health services to help individuals improve their mental well-being and live happier, more fulfilling lives.",
+    "companyDesc": "AEnhance offers online mental health care to support your well-being.",
     "aboutMenu": {
       "telementalHealth": "Telemental Health",
       "whoWeAre": "Who We Are",
@@ -303,8 +330,7 @@
       "privacyProtection": "Privacy Protection"
     },
     "supportMenu": {
-      "faq": "FAQ",
-      "howItWorks": "How It Works"
+      "faq": "FAQ"
     },
     "contact": {
       "phone": "+216 26 223 193",
@@ -395,8 +421,7 @@
       "support": {
         "title": "SUPPORT",
         "items": {
-          "faq": "FAQ",
-          "howItWorks": "How It Works?"
+          "faq": "FAQ"
         }
       },
       "navigation": {
@@ -412,130 +437,52 @@
     },
     "questions": {
       "q1": {
-        "question": "What's the difference between psychologists and psychiatrists, and how do I choose the right mental health professional for my needs?",
-        "answer": {
-          "p1": "Psychologists and psychiatrists are both mental health professionals (experts), but they have different approaches and qualifications.",
-          "p2": "Psychologists offer therapy and counseling with a master's or PhD. Psychiatrists are doctors who can prescribe medication along with therapy.",
-          "p3": "To choose the right professional, consider your specific needs. If you're looking for therapy without medication, a psychologist may be suitable. If medication is a potential part of your treatment, consider a psychiatrist or a combined approach with both. Don't hesitate to ask if they think the other professional could help you too."
-        }
+        "question": "What is the difference between a psychologist and a psychiatrist?",
+        "answer": "A psychologist is trained to assess psychological functioning and help with emotional, behavioral, and relationship difficulties. Depending on their qualifications, they may provide psychotherapy. A psychiatrist is a medical doctor specializing in mental health who can prescribe medication and provide psychotherapeutic treatments. These professionals may work together. The right choice depends on your needs and circumstances."
       },
       "q2": {
-        "question": "How can I determine if online therapy is the right option for me?",
-        "answer": "Online therapy can be an excellent choice for many people. It offers flexibility, easy access, and a wide range of qualified therapists. To see if it suits you, consider your comfort with technology, your schedule, and discussing personal matters online. Many individuals find online therapy helpful, but it's essential to assess your own preferences and needs."
+        "question": "How can I tell whether online therapy is right for me?",
+        "answer": "Online consultations may be suitable for various concerns, including stress, anxiety, and emotional or relationship difficulties. They offer flexibility and eliminate travel. However, online care is not appropriate for every situation: some concerns require in-person assessment or specialized care. Your psychologist can help you assess which option is most suitable."
       },
       "q3": {
-        "question": "What are the typical durations and frequencies of therapy sessions on AEnhance, and how long should I expect to continue therapy?",
-        "answer": "At AEnhance, therapy sessions' length and frequency vary based on what suits you best. Typically, sessions last around 45-60 minutes and occur weekly or biweekly. How long you continue therapy depends on your unique needs and goals. Some people prefer shorter-term (a few weeks to months), while others go for longer to address more complex issues. Your therapist will help figure out the best plan for you."
+        "question": "How long is a session, and how often should I attend?",
+        "answer": "A consultation generally lasts between 45 and 60 minutes, depending on the professional and type of session. You and your psychologist will agree on the frequency and overall duration of care based on your needs and goals. The exact length of each service should be displayed before booking."
       },
       "q4": {
-        "question": "How do I schedule my first therapy session on AEnhance?",
-        "answer": {
-          "intro": "Scheduling your first therapy session on AEnhance is simple. Here's how:",
-          "step1": "Create an account on our platform.",
-          "step2": "Look through our list of experienced therapists and check their profiles.",
-          "step3": "Once you find a therapist you like, you can book your first session right from their profile.",
-          "step4": "Pick a date and time that suits you, and you're ready to start your therapy journey."
-        }
+        "question": "How do I book my first appointment on AEnhance?",
+        "answer": "Create an account, browse psychologists’ profiles and areas of practice, then select an available professional and time slot. Follow the steps provided to confirm your booking. At the scheduled time, sign in to your account to join the consultation."
       },
       "q5": {
-        "question": "What can I expect during my first therapy session?",
-        "answer": "Your first therapy session, known as the intake session, often called an intake session, is an opportunity to know your therapist and talk about your goals and concerns. You'll discuss why you're in therapy and what you hope to achieve. Your therapist may ask about your past history, current challenges, and any relevant background details. This meeting sets the foundation for your therapeutic journey and helps build a connection between you and your therapist."
+        "question": "What happens during the first consultation?",
+        "answer": "The first consultation is a chance to meet and talk. You can explain the difficulties you are facing, your expectations, and why you are seeking support. Your psychologist may ask about your circumstances and personal history, at a pace that feels comfortable for you. Together, you can discuss goals and whether ongoing sessions would be helpful."
       },
       "q6": {
-        "question": "How do I prepare for my therapy sessions on AEnhance?",
-        "answer": {
-          "intro": "Getting ready for your therapy sessions can make them more productive. Here's how you can be prepared:",
-          "step1": "Think about what you want to talk about during your session. Consider your thoughts, feelings, and specific concerns you want to address.",
-          "step2": "Find a quiet and private space for your session. This way, you can focus without any disturbances or interruptions.",
-          "step3": "Ensure that your camera and microphone are working well, and choose a place with good lighting.",
-          "step4": "Try to be open and honest during your sessions. Effective therapy requires clear and open communication between you and your therapist."
-        }
+        "question": "How should I prepare for an online consultation?",
+        "answer": "Find a quiet, private space; check your internet connection, camera, and microphone; and allow a few minutes before the session. You may want to think about what you would like to discuss, but you do not need to prepare a speech. Feel free to express yourself at your own pace."
       },
       "q7": {
-        "question": "What should I do if I experience technical difficulties during my online therapy session?",
-        "answer": "If you encounter technical issues during your online therapy session, don't worry. First, try refreshing your browser or restarting your device. Make sure you have a stable internet connection. If the problem persists, contact AEnhance support for assistance. Your therapist may also be able to switch to a phone call if video isn't working. We're here to help ensure your therapy experience is as smooth as possible."
-      }
-    }
-  },
-  "howItWorks": {
-    "banner": {
-      "title": "How It Works?",
-      "home": "Home",
-      "About":"About",
-      "support": "Support",
-      "current": "How It Works?"
-    },
-    "gettingStarted": {
-      "title": "Getting started with telemental health at AEnhance is simple:",
-      "step1": {
-        "title": "Create an Account:",
-        "description": "Sign up for an account on our secure platform."
+        "question": "What should I do if I have technical difficulties during my consultation?",
+        "answer": "Check your internet connection and try rejoining the video call. If the problem continues, contact AEnhance support or your psychologist using the contact options shown on the platform. The next steps will depend on the solutions actually available."
       },
-      "step2": {
-        "title": "Explore Therapists:",
-        "description": "Explore our network of licensed therapists, read their profiles, and choose the one who resonates with you."
+      "q8": {
+        "question": "Are my consultations and personal information confidential?",
+        "answer": "Your conversations with your psychologist are subject to professional confidentiality requirements, within the limits of applicable law. AEnhance implements measures to protect personal information. To learn how your data is handled, what rights you have, and the limits of confidentiality, please read the platform’s privacy policy."
       },
-      "step3": {
-        "title": "Schedule Your Session:",
-        "description": "Book a convenient appointment time with your chosen therapist."
+      "q9": {
+        "question": "How can I check the fees and pay for my consultation?",
+        "answer": "The consultation fee should be shown before you confirm your appointment. Available payment methods and any applicable charges are explained during booking."
       },
-      "step4": {
-        "title": "Connect Virtually:",
-        "description": "Attend your session through video conferencing or other secure communication methods."
+      "q10": {
+        "question": "Can I cancel or reschedule an appointment?",
+        "answer": "Rescheduling, cancellation, and refund options are set out in AEnhance’s booking terms. Please review them before confirming your appointment, and use the options in your account or contact support."
       },
-      "step5": {
-        "title": "Start Your Journey:",
-        "description": "Begin your journey toward improved mental well-being with the support and guidance of your therapist."
+      "q11": {
+        "question": "What should I do in a mental health emergency?",
+        "answer": "AEnhance is not an emergency service. If you need immediate help or your safety is at risk, contact the emergency services in your country or go to the nearest emergency department. Do not wait for an online consultation to begin."
       },
-      "conclusion": "Join the many individuals who have experienced the benefits of telemental health. Start your journey toward better mental health with AEnhance today. We're here to support you every step of the way."
-    },
-    "visualSteps": {
-      "title": "How does it work?",
-      "steps": {
-        "createAccount": {
-          "title": "CREATE YOUR ACCOUNT",
-          "description": "Sign up now on our secure platform, \"AEnhance,\" to embark on your journey of mental well-being.",
-          "button": "Start Now"
-        },
-        "exploreTherapists": {
-          "title": "EXPLORE THERAPISTS",
-          "description": "Browse our network of licensed therapists, read their profiles, and choose the one that best suits your needs."
-        },
-        "scheduleSession": {
-          "title": "SCHEDULE YOUR SESSION",
-          "description": "Book a convenient time with the therapist of your choice."
-        },
-        "connectVirtually": {
-          "title": "CONNECT VIRTUALLY",
-          "description": "Attend your session through video conferencing or other secure communication methods, from the comfort of your home."
-        },
-        "startJourney": {
-          "title": "START YOUR JOURNEY",
-          "description": "Begin your journey towards better mental well-being with the support and guidance of your therapist."
-        }
-      }
-    },
-    "sidebar": {
-      "support": {
-        "title": "SUPPORT",
-        "items": {
-          "faq": "FAQ",
-          "howItWorks": "How It Works?"
-        }
-      },
-      "navigation": {
-        "title": "MAIN NAVIGATION",
-        "items": {
-          "about": "ABOUT",
-          "ourServices": "Our Services",
-          "support": "Support",
-          "resources": "Resources",
-          "blog": "Blog"
-        }
-      },
-      "launch": {
-        "title": "LAUNCH OF THE NEW WEB SITE \"AENHANCE.TN\"",
-        "description": "The AEnhance Team is thrilled to announce the launch of its new website version \"aenhance.tn\". Discover innovative features and immerse yourself in an enhanced navigation for an exceptional user experience."
+      "q12": {
+        "question": "Can I choose my psychologist or switch to another one?",
+        "answer": "You can review psychologists’ profiles and select a professional based on your needs and the availability shown. If you wish to change psychologists, you can look for another professional listed on the platform."
       }
     }
   },
@@ -714,7 +661,7 @@
           "warning": {
             "title": "CRITICAL NOTICE",
             "text": "AEnhance is NOT designed for emergency situations. If you are experiencing a mental health emergency, suicidal thoughts, or thoughts of harming yourself or others:",
-            "numbers": "Call 911 (US), 112 (EU), or your local emergency number immediately"
+            "numbers": "Contact your local emergency services immediately."
           },
           "paragraph": "Do not rely on communications through our platform for emergency services. Always contact emergency services directly in crisis situations."
         },

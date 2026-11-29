@@ -18,6 +18,7 @@ class PatientProfile extends Model
         'city',
         'phone',
         'country_code',
+        'phone_country',
         'profile_image_url',
     ];
 

@@ -1,11 +1,14 @@
 <script setup>
+import PhoneCountrySelect from '@/Components/PhoneCountrySelect.vue'
+import { useProfilePhone } from '@/composables/usePhoneCountry'
 import Navbar from '@/Components/Navbar.vue'
 import InputLabel from '@/Components/InputLabel.vue'
 import TextInput from '@/Components/TextInput.vue'
 import Textarea from '@/Components/Textarea.vue'
 import InputError from '@/Components/InputError.vue'
 import PrimaryButton from '@/Components/PrimaryButton.vue'
-import Multiselect from '@vueform/multiselect'
+import PsychologistCatalogFields from '@/Components/PsychologistCatalogFields.vue'
+import { catalogSelection } from '@/utils/psychologistCatalog'
 import { Head, useForm, usePage, Link } from '@inertiajs/vue3'
 import { computed, ref, watch, nextTick, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -17,6 +20,7 @@ import Swal from 'sweetalert2'
 const { t, locale } = useI18n()
 
 const props = defineProps({
+  expertiseLimit: { type: Number, required: true },
   canLogin: Boolean,
   canRegister: Boolean,
   authUser: Object,
@@ -57,6 +61,9 @@ function formatDateForInput(dateValue) {
   return date.toISOString().split('T')[0]
 }
 
+const specialisationProposal = props.profile?.catalog_proposals?.find(item => item.kind === 'specialisation')
+const expertiseProposal = props.profile?.catalog_proposals?.find(item => item.kind === 'expertise')
+
 const form = useForm({
   first_name: props.profile?.first_name || '',
   last_name: props.profile?.last_name || '',
@@ -67,11 +74,14 @@ const form = useForm({
   address: props.profile?.address || '',
   phone: props.profile?.phone || '',
   country_code: props.profile?.country_code || '',
+  phone_country: props.profile?.phone_country || '',
   bio: props.profile?.bio || '',
   price_per_session: props.profile?.price_per_session || '',
   languages: props.profile?.languages || [],
-  specialisation_ids: props.profile?.specialisations?.map(s => s.id) || [],
-  expertise_ids: props.profile?.expertises?.map(e => e.id) || [],
+  specialisation_ids: catalogSelection(props.profile?.specialisations, props.specialisations, specialisationProposal),
+  expertise_ids: catalogSelection(props.profile?.expertises, props.expertises, expertiseProposal),
+  other_specialisation: specialisationProposal?.name || '',
+  other_expertise: expertiseProposal?.name || '',
   profile_image: null,
   remove_profile_image: false,
   cv: null,
@@ -79,15 +89,12 @@ const form = useForm({
 
 const countriesList = ref(getCountries())
 const countryCode = ref('')
-const dialCode = ref('')
-const nationalNumber = ref('')
+const { phoneCountry, dialCode, nationalNumber, loadPhone } = useProfilePhone(countryCode)
 const availableLanguages = [
   'English', 'French', 'Arabic'
 ]
 const selectedLanguage = ref('')
 const cvInput = ref(null)
-
-const dialCodes = computed(() => countriesList.value.map(c => c.dialCode).filter(Boolean))
 
 const { cities, citiesLoading } = useProfileCities(form)
 
@@ -101,16 +108,9 @@ const headerImage = computed(() => {
   return imagePreview.value || resolveStorageUrl(props.profile?.profile_image_url) || resolveStorageUrl(page.props?.auth?.user?.psychologistProfile?.profile_image_url) || ''
 })
 
-const specialisationOptions = computed(() =>
-  (props.specialisations || []).map((s) => ({ value: s.id, label: s.name }))
-)
-
-const expertiseOptions = computed(() =>
-  (props.expertises || []).map((e) => ({ value: e.id, label: e.name }))
-)
-
 function syncPhoneToForm() {
   form.country_code = dialCode.value || ''
+  form.phone_country = phoneCountry.value || ''
   const cleanNational = (nationalNumber.value || '').toString().replace(/\D/g, '')
   form.phone = cleanNational
 }
@@ -119,20 +119,17 @@ function syncPhoneToForm() {
 const found = countriesList.value.find(c => c.name === (props.profile?.country || ''))
 countryCode.value = found?.isoCode || ''
 
-// Init phone parts from stored phone
-nationalNumber.value = props.profile?.phone || ''
-dialCode.value = props.profile?.country_code || (found?.dialCode || '')
+loadPhone(props.profile?.phone, props.profile?.country_code, props.profile?.phone_country)
 syncPhoneToForm()
 
 watch(countryCode, (code) => {
   const c = countriesList.value.find(x => x.isoCode === code)
   form.country = c?.name || ''
   form.city = ''
-  dialCode.value = c?.dialCode || ''
   syncPhoneToForm()
 })
 
-watch([dialCode, nationalNumber], () => syncPhoneToForm())
+watch([phoneCountry, dialCode, nationalNumber], () => syncPhoneToForm())
 
 function onFileChange(e) {
   const file = e?.target?.files?.[0] || null
@@ -737,28 +734,19 @@ watch(() => Object.keys(form.errors).length, (errorCount, oldErrorCount) => {
               </div>
 
               <div class="mt-6 space-y-2">
-                <InputLabel class="text-sm font-medium text-gray-700">
+                <InputLabel for="psychologist-profile-phone" class="text-sm font-medium text-gray-700">
                   {{ t('profile.phoneNumber') }} <span class="text-red-500">*</span>
                 </InputLabel>
                 <div class="relative">
                   <div class="mt-1 flex">
+                    <PhoneCountrySelect v-model="phoneCountry" :selected-code="dialCode" />
                     <input
-                      v-model="dialCode"
-                      readonly
-                      class="w-24 rounded-l-md border border-gray-300 bg-gray-50 px-3 py-2 text-sm text-gray-700 pl-10"
-                      placeholder="+___"
-                    />
-                    <input
+                      id="psychologist-profile-phone"
                       v-model="nationalNumber"
                       inputmode="tel"
-                      class="block w-full rounded-r-md border border-l-0 border-gray-300 px-3 py-2 text-sm focus:border-[#5997ac] focus:ring-[#5997ac] shadow-sm"
+                      class="block min-w-0 flex-1 rounded-e-md border border-s-0 border-gray-300 px-3 py-2 text-sm focus:border-[#5997ac] focus:ring-[#5997ac] shadow-sm"
                       :placeholder="t('profile.phonePlaceholder')"
                     />
-                  </div>
-                  <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
-                    </svg>
                   </div>
                 </div>
                 <InputError class="mt-2" :message="form.errors.phone" />
@@ -854,60 +842,13 @@ watch(() => Object.keys(form.errors).length, (errorCount, oldErrorCount) => {
               </div>
             </div>
             <div class="p-6 sm:p-8">
-              <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                <div class="space-y-4">
-                  <div class="flex items-center gap-3 mb-4">
-                    <div class="w-10 h-10 bg-[#5997ac]/10 rounded-lg flex items-center justify-center">
-                      <svg class="w-5 h-5 text-[#5997ac]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
-                      </svg>
-                    </div>
-                    <div>
-                      <h3 class="text-sm font-semibold text-gray-900">{{ t('profile.specializations') }} <span class="text-red-500">*</span></h3>
-                      <p class="text-xs text-gray-600">{{ t('profile.specializationsDesc') }}</p>
-                    </div>
-                  </div>
-                  <div class="space-y-3">
-                    <Multiselect
-                      v-model="form.specialisation_ids"
-                      :options="specialisationOptions"
-                      mode="tags"
-                      :close-on-select="false"
-                      :searchable="true"
-                      :placeholder="t('profile.specializationsPlaceholder')"
-                      class="multiselect-custom"
-                    />
-                    <InputError class="mt-2" :message="form.errors.specialisation_ids" />
-                  </div>
-                </div>
-
-                <div class="space-y-4">
-                  <div class="flex items-center gap-3 mb-4">
-                    <div class="w-10 h-10 bg-[#5997ac]/10 rounded-lg flex items-center justify-center">
-                      <svg class="w-5 h-5 text-[#5997ac]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
-                      </svg>
-                    </div>
-                    <div>
-                      <h3 class="text-sm font-semibold text-gray-900">{{ t('profile.expertises') }} <span class="text-red-500">*</span></h3>
-                      <p class="text-xs text-gray-600">{{ t('profile.expertisesDesc') }}</p>
-                    </div>
-                  </div>
-                  <div class="space-y-3">
-                    <Multiselect
-                      v-model="form.expertise_ids"
-                      :options="expertiseOptions"
-                      mode="tags"
-                      :close-on-select="false"
-                      :searchable="true"
-                      :placeholder="t('profile.expertisesPlaceholder')"
-                      class="multiselect-custom"
-                    />
-                    <InputError class="mt-2" :message="form.errors.expertise_ids" />
-                  </div>
-                  <InputError class="mt-2" :message="form.errors.expertise_ids" />
-                </div>
-              </div>
+              <PsychologistCatalogFields
+                :form="form"
+                :specialisations="specialisations"
+                :expertises="expertises"
+                :proposals="profile?.catalog_proposals"
+                :expertise-limit="expertiseLimit"
+              />
             </div>
           </div>
 

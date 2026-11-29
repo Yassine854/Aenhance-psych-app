@@ -108,18 +108,14 @@
                 <p v-if="form.errors.city" class="mt-1 text-sm text-red-600">{{ form.errors.city }}</p>
               </div>
               <div>
-                <label class="text-sm font-medium text-gray-700">Phone</label>
+                <label for="patient-phone" class="text-sm font-medium text-gray-700">Phone</label>
                 <div class="mt-1 flex">
+                  <PhoneCountrySelect v-model="phoneCountry" />
                   <input
-                    v-model="dialCode"
-                    readonly
-                    class="w-24 rounded-l-md border border-gray-300 bg-gray-50 px-3 py-2 text-sm text-gray-700"
-                    placeholder="+___"
-                  />
-                  <input
+                    id="patient-phone"
                     v-model="nationalNumber"
                     inputmode="tel"
-                    class="block w-full rounded-r-md border border-l-0 border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-[rgb(89,151,172)]"
+                    class="block min-w-0 flex-1 rounded-e-md border border-s-0 border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-[rgb(89,151,172)]"
                     placeholder="Enter phone number"
                   />
                 </div>
@@ -156,6 +152,8 @@
 </template>
 
 <script setup>
+import PhoneCountrySelect from '@/Components/PhoneCountrySelect.vue'
+import { callingCode, usePhoneCountry } from '@/composables/usePhoneCountry'
 import { ref, computed, watch } from 'vue'
 import { useForm } from '@inertiajs/vue3'
 import { getCountries, getCitiesByCountryName } from '@/utils/geoData'
@@ -165,7 +163,7 @@ const emit = defineEmits(['close', 'created'])
 
 const countriesList = ref(getCountries())
 const countryCode = ref('')
-const dialCode = ref('')
+const phoneCountry = usePhoneCountry(countryCode)
 const nationalNumber = ref('')
 const creating = ref(false)
 const generalError = ref(null)
@@ -182,6 +180,7 @@ const form = useForm({
   city: '',
   phone: '',
   country_code: '',
+  phone_country: '',
   profile_image: null,
 })
 
@@ -220,7 +219,8 @@ function isAdultDob(value) {
 }
 
 function syncPhoneToForm() {
-  form.country_code = dialCode.value || ''
+  form.country_code = callingCode(phoneCountry.value)
+  form.phone_country = phoneCountry.value || ''
   form.phone = nationalNumber.value || ''
 }
 
@@ -228,11 +228,10 @@ watch(countryCode, (code) => {
   const c = countriesList.value.find(x => x.isoCode === code)
   form.country = c?.name || ''
   form.city = ''
-  dialCode.value = c?.dialCode || ''
   syncPhoneToForm()
 })
 
-watch([dialCode, nationalNumber], () => syncPhoneToForm())
+watch([phoneCountry, nationalNumber], () => syncPhoneToForm())
 
 watch(() => props.show, (isShowing) => {
   if (!isShowing) return
@@ -240,7 +239,7 @@ watch(() => props.show, (isShowing) => {
   newUser.value = { name: '', email: '', password: '' }
   newUserErrors.value = { name: '', email: '', password: '' }
   countryCode.value = ''
-  dialCode.value = ''
+  phoneCountry.value = ''
   nationalNumber.value = ''
   generalError.value = null
 })
@@ -334,6 +333,7 @@ async function submitCreate() {
     fd.append('country', form.country ?? '')
     fd.append('city', form.city ?? '')
     fd.append('country_code', form.country_code ?? '')
+    fd.append('phone_country', form.phone_country ?? '')
     fd.append('phone', cleanPhone)
 
     if (form.profile_image) fd.append('profile_image', form.profile_image)

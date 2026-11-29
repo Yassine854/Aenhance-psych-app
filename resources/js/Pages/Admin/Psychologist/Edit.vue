@@ -61,6 +61,12 @@
             </div>
           </div>
           
+          <PsychologistCatalogReview
+            :profile-id="psychologist.id"
+            :proposals="catalogProposals"
+            @reviewed="applyCatalogReview"
+          />
+
           <!-- Row 1: First, Last -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
@@ -169,10 +175,10 @@
               <p v-if="form.errors.city" class="mt-1 text-sm text-red-600">{{ form.errors.city }}</p>
             </div>
             <div>
-              <label class="text-sm font-medium text-gray-700">Phone <span class="text-red-500">*</span></label>
+              <label for="admin-psychologist-profile-phone" class="text-sm font-medium text-gray-700">Phone <span class="text-red-500">*</span></label>
               <div class="mt-1 flex">
-                <input v-model="dialCode" readonly class="w-24 rounded-l-md border border-gray-300 bg-gray-50 px-3 py-2 text-sm text-gray-700" placeholder="+___" />
-                <input v-model="nationalNumber" inputmode="tel" class="block w-full rounded-r-md border border-l-0 border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-[rgb(89,151,172)]" placeholder="Enter phone number" />
+                <PhoneCountrySelect v-model="phoneCountry" :selected-code="dialCode" />
+                <input id="admin-psychologist-profile-phone" v-model="nationalNumber" inputmode="tel" class="block min-w-0 flex-1 rounded-e-md border border-s-0 border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-[rgb(89,151,172)]" placeholder="Enter phone number" />
               </div>
               <p v-if="form.errors.phone" class="mt-1 text-sm text-red-600">{{ form.errors.phone }}</p>
             </div>
@@ -595,9 +601,14 @@
 </template>
 
 <script setup>
+import PhoneCountrySelect from '@/Components/PhoneCountrySelect.vue'
+import { useProfilePhone } from '@/composables/usePhoneCountry'
+import PsychologistCatalogReview from '@/Components/PsychologistCatalogReview.vue'
+import { catalogLabel } from '@/utils/psychologistCatalog'
+import { useI18n } from 'vue-i18n'
 import { ref, computed, watch, nextTick } from 'vue'
 import { useForm } from '@inertiajs/vue3'
-import { getCountries, getCitiesByCountryName, splitInternationalPhoneNumber } from '@/utils/geoData'
+import { getCountries, getCitiesByCountryName } from '@/utils/geoData'
 import Multiselect from '@vueform/multiselect'
 import { resolveStorageUrl } from '@/utils/storage'
 import Swal from 'sweetalert2'
@@ -615,14 +626,22 @@ const props = defineProps({
   },
 })
 
-const emit = defineEmits(['close', 'saved'])
+const emit = defineEmits(['close', 'saved', 'catalog-reviewed'])
+const { locale } = useI18n()
+const reviewedProposals = ref({})
+const catalogProposals = computed(() => (props.psychologist?.catalog_proposals || []).map(item => reviewedProposals.value[item.id] || item))
+
+function applyCatalogReview(proposal) {
+  reviewedProposals.value[proposal.id] = proposal
+  emit('catalog-reviewed', proposal)
+}
 
 const specialisationOptions = computed(() =>
-  (props.specialisations || []).map((s) => ({ value: s.id, label: s.name }))
+  (props.specialisations || []).map((s) => ({ value: s.id, label: catalogLabel(s, locale.value) }))
 )
 
 const expertiseOptions = computed(() =>
-  (props.expertises || []).map((e) => ({ value: e.id, label: e.name }))
+  (props.expertises || []).map((e) => ({ value: e.id, label: catalogLabel(e, locale.value) }))
 )
 
 const languageOptions = [
@@ -634,8 +653,7 @@ const languageOptions = [
 const section = ref('profile')
 const countriesList = ref(getCountries())
 const countryCode = ref('')
-const dialCode = ref('')
-const nationalNumber = ref('')
+const { phoneCountry, dialCode, nationalNumber, loadPhone } = useProfilePhone(countryCode)
 const saving = ref(false)
 const generalError = ref(null)
 const accountSaving = ref(false)
@@ -680,6 +698,7 @@ const form = useForm({
   price_per_session: 0,
   phone: '',
   country_code: '',
+  phone_country: '',
   is_approved: false,
   bio: '',
   gender: '',
@@ -699,8 +718,6 @@ const cities = computed(() => {
   if (!form.country) return []
   return getCitiesByCountryName(form.country).map(c => c.name)
 })
-
-const dialCodes = computed(() => countriesList.value.map(c => c.dialCode).filter(Boolean))
 
 const imagePreview = computed(() => {
   if (form.profile_image) return URL.createObjectURL(form.profile_image)
@@ -883,6 +900,7 @@ function parsedAvailabilitiesByDay(availabilities) {
 
 function syncPhoneToForm() {
   form.country_code = dialCode.value || ''
+  form.phone_country = phoneCountry.value || ''
   form.phone = nationalNumber.value || ''
 }
 
@@ -890,11 +908,10 @@ watch(countryCode, (code) => {
   const c = countriesList.value.find(x => x.isoCode === code)
   form.country = c?.name || ''
   form.city = ''
-  dialCode.value = c?.dialCode || ''
   syncPhoneToForm()
 })
 
-watch([dialCode, nationalNumber], () => syncPhoneToForm())
+watch([phoneCountry, dialCode, nationalNumber], () => syncPhoneToForm())
 
 watch(() => section.value, (sec) => {
   if (sec === 'account') {
@@ -1029,9 +1046,7 @@ watch(() => props.psychologist, async (p) => {
   availabilityByDay.value = parsedAvailabilitiesByDay(p.availabilities)
   clearAvailabilityErrors()
 
-  const parsed = splitInternationalPhoneNumber(p.phone || '', dialCodes.value)
-  dialCode.value = parsed.dialCode || (found?.dialCode || '')
-  nationalNumber.value = parsed.nationalNumber || ''
+  loadPhone(p.phone, p.country_code, p.phone_country)
   syncPhoneToForm()
   
   await nextTick()
@@ -1132,7 +1147,7 @@ async function submitProfile() {
   
   saving.value = true
   try {
-    if (!Array.isArray(form.specialisation_ids) || form.specialisation_ids.length < 1) {
+    if (!form.specialisation_ids.length && !catalogProposals.value.some(item => item.kind === 'specialisation')) {
       form.setError('specialisation_ids', 'Please select at least one specialisation')
       generalError.value = 'Please select at least one specialisation.'
       return
@@ -1164,6 +1179,7 @@ async function submitProfile() {
     fd.append('_method', 'PUT')
     fd.append('first_name', form.first_name ?? '')
     fd.append('last_name', form.last_name ?? '')
+    if (!form.specialisation_ids.length) fd.append('specialisation_ids', '[]')
     ;(form.specialisation_ids || []).forEach((id) => {
       if (id !== null && id !== undefined && String(id) !== '') {
         fd.append('specialisation_ids[]', String(id))
@@ -1193,6 +1209,7 @@ async function submitProfile() {
     fd.append('price_per_session', String(form.price_per_session ?? 0))
     fd.append('phone', cleanPhone)
     fd.append('country_code', form.country_code ?? '')
+    fd.append('phone_country', form.phone_country ?? '')
     fd.append('is_approved', form.is_approved ? '1' : '0')
     fd.append('bio', form.bio ?? '')
     fd.append('gender', form.gender ?? '')

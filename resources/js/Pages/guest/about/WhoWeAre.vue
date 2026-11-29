@@ -161,7 +161,7 @@ onMounted(() => {
                                     "
                                 >
                                     <img
-                                        src="/storage/home/Positive thinking-bro.png"
+                                        src="/storage/home/Positive thinking-bro.jpg"
                                         alt="Mission"
                                         class="w-full max-w-sm h-auto"
                                     />
@@ -243,7 +243,7 @@ onMounted(() => {
                                     "
                                 >
                                     <img
-                                        src="/storage/home/Personal goals-pana.png"
+                                        src="/images/personal-goals-v2.png"
                                         alt="Vision"
                                         class="w-full max-w-sm h-auto"
                                     />
