@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use Illuminate\Http\Client\RequestException;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -54,10 +55,30 @@ class ClicToPayClient
         }
 
         // ClickToPay supports GET and POST; we use POST form-encoded.
-        $response = Http::asForm()
-            ->withOptions($this->requestOptions())
-            ->timeout(20)
-            ->post($this->baseUrl.'/register.do', $payload);
+        $diagnostic = [
+            'order_number' => $payload['orderNumber'],
+            'gateway_host' => parse_url($this->baseUrl, PHP_URL_HOST),
+        ];
+
+        try {
+            $response = Http::asForm()
+                ->withOptions($this->requestOptions())
+                ->timeout(20)
+                ->post($this->baseUrl.'/register.do', $payload);
+        } catch (ConnectionException $e) {
+            preg_match('/\bcURL error (\d+)\b/i', $e->getMessage(), $curlError);
+            Log::warning('ClickToPay register connection failed', $diagnostic + [
+                'exception' => $e::class,
+                'curl_error_code' => $curlError[1] ?? null,
+            ]);
+            throw $e;
+        }
+
+        $gatewayCode = $response->json('errorCode');
+        Log::info('ClickToPay register HTTP result', $diagnostic + [
+            'http_status' => $response->status(),
+            'gateway_error_code' => is_numeric($gatewayCode) ? $gatewayCode : null,
+        ]);
 
         return $this->decodeJson($response->throw());
     }
