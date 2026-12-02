@@ -13,6 +13,7 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule): void
     {
         $schedule->command('sessions:finalize')->everyMinute();
+        $schedule->command('mobile-payments:sync')->everyMinute()->withoutOverlapping();
     }
 
     /**

@@ -5,33 +5,30 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\MobilePayment;
 use App\Services\ClicToPayClient;
+use App\Services\MobilePaymentSync;
 use App\Services\SupabaseMobileBridge;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
 class MobilePaymentController extends Controller
 {
-    private function bridgeAuthorized(Request $request): bool
-    {
-        $expected = (string) config('services.mobile_bridge.secret');
-        $provided = (string) $request->header('X-AEnhance-Bridge-Secret', '');
-
-        return $expected !== ''
-            && $provided !== ''
-            && hash_equals($expected, $provided);
+    public function __construct(
+        private SupabaseMobileBridge $supabase,
+        private MobilePaymentSync $paymentSync
+    ) {
     }
 
     public function start(
         Request $request,
-        SupabaseMobileBridge $supabase,
         ClicToPayClient $client
     ): JsonResponse {
-        if (! $this->bridgeAuthorized($request)) {
-            return response()->json([
-                'error' => 'unauthorized',
-            ], 401);
+        $secret = (string) config('services.mobile_bridge.secret');
+        if ($secret === '' || ! hash_equals($secret, (string) $request->header('X-AEnhance-Bridge-Secret', ''))) {
+            return response()->json(['error' => 'unauthorized'], 401);
         }
 
         $validated = $request->validate([
@@ -41,423 +38,313 @@ class MobilePaymentController extends Controller
         ]);
 
         $appointmentId = (int) $validated['appointment_id'];
-        $patientId = strtolower((string) $validated['patient_id']);
-        $language = (string) ($validated['language'] ?? 'en');
+        $patientId = strtolower($validated['patient_id']);
+        $language = $validated['language'] ?? 'en';
 
-        try {
-            $appointment = $supabase->getPayableAppointment(
-                $appointmentId,
-                $patientId
-            );
-
-            $price = $supabase->getPsychologistPrice(
-                (string) $appointment['psychologist_id']
-            );
-        } catch (Throwable $e) {
-            return response()->json([
-                'error' => $e->getMessage(),
-            ], 422);
-        }
-
-        /*
-         * Idempotency:
-         * if a valid pending ClicToPay transaction already exists,
-         * return the existing payment URL instead of creating
-         * another gateway order.
-         */
         $existing = MobilePayment::query()
             ->where('supabase_appointment_id', $appointmentId)
-            ->where('supabase_patient_id', $patientId)
-            ->latest('id')
-            ->first();
+            ->limit(2)
+            ->get();
 
-        if ($existing) {
-            if ($existing->status === 'paid') {
-                return response()->json([
-                    'status' => 'paid',
-                    'appointment_id' => $appointmentId,
-                ]);
-            }
+        if ($existing->count() > 1) {
+            return response()->json(['error' => 'payment_registration_requires_reconciliation'], 409);
+        }
+        if ($existing->isNotEmpty()) {
+            return $this->existingPaymentResponse($existing->first(), $patientId);
+        }
 
-            if (
-                $existing->status === 'pending'
-                && $existing->gateway_order_id
-                && $existing->payment_url
-            ) {
-                return response()->json([
-                    'status' => 'pending',
-                    'appointment_id' => $appointmentId,
-                    'payment_id' => $existing->id,
-                    'payment_url' => $existing->payment_url,
-                ]);
-            }
-
-            /*
-             * A previous gateway registration may have reached
-             * ClicToPay while our server lost the response.
-             * Do not create a second charge automatically.
-             */
-            if ($existing->status === 'registration_unknown') {
-                return response()->json([
-                    'error' => 'payment_registration_requires_reconciliation',
-                ], 409);
-            }
+        try {
+            $appointment = $this->supabase->getPayableAppointment($appointmentId, $patientId);
+            $price = $this->supabase->getPsychologistPrice((string) $appointment['psychologist_id']);
+        } catch (Throwable $e) {
+            return response()->json(['error' => $e->getMessage()], 422);
         }
 
         if (! $client->isConfigured()) {
-            return response()->json([
-                'error' => 'clictopay_not_configured',
-            ], 503);
+            return response()->json(['error' => 'clictopay_not_configured'], 503);
         }
 
-        $currency = 'TND';
+        try {
+            // Claim the appointment before making a request that can create a gateway order.
+            $payment = MobilePayment::create([
+                'supabase_appointment_id' => $appointmentId,
+                'registration_appointment_id' => $appointmentId,
+                'supabase_patient_id' => $patientId,
+                'amount' => $price,
+                'currency' => 'TND',
+                'status' => 'registering',
+                'provider' => 'clictopay',
+                'merchant_order_number' => 'MOB-'.bin2hex(random_bytes(12)),
+                'callback_token' => bin2hex(random_bytes(32)),
+            ]);
+        } catch (UniqueConstraintViolationException $e) {
+            $winner = MobilePayment::query()->where('registration_appointment_id', $appointmentId)->first();
+            if (! $winner) {
+                throw $e;
+            }
 
-        $payment = MobilePayment::create([
-            'supabase_appointment_id' => $appointmentId,
-            'supabase_patient_id' => $patientId,
-            'amount' => $price,
-            'currency' => $currency,
-            'status' => 'pending',
-            'provider' => 'clictopay',
-            'callback_token' => bin2hex(random_bytes(32)),
-        ]);
+            return $this->existingPaymentResponse($winner, $patientId);
+        }
 
-        $returnUrl = route(
-            'mobile.clictopay.return',
-            ['token' => $payment->callback_token],
-            true
-        );
-
-        $failUrl = route(
-            'mobile.clictopay.fail',
-            ['token' => $payment->callback_token],
-            true
-        );
-
-        $orderNumber = 'MOB-'
-            . $payment->id
-            . '-'
-            . $appointmentId
-            . '-'
-            . now()->format('YmdHis');
-
+        $callback = ['token' => $payment->callback_token];
         try {
             $result = $client->register([
-                'orderNumber' => $orderNumber,
-                'amount' => $client->amountToMinorUnits(
-                    $price,
-                    $currency
-                ),
-                'currency' => $client->currencyToIso4217Numeric(
-                    $currency
-                ),
-                'returnUrl' => $returnUrl,
-                'failUrl' => $failUrl,
+                'orderNumber' => $payment->merchant_order_number,
+                'amount' => $client->amountToMinorUnits($payment->amount, $payment->currency),
+                'currency' => $client->currencyToIso4217Numeric($payment->currency),
+                'returnUrl' => route('mobile.clictopay.return', $callback),
+                'failUrl' => route('mobile.clictopay.fail', $callback),
                 'language' => $language,
-                'description' => 'Mobile appointment ' . $appointmentId,
+                'description' => 'Mobile appointment '.$appointmentId,
                 'pageView' => 'DESKTOP',
             ]);
         } catch (Throwable $e) {
-            /*
-             * Network ambiguity:
-             * ClicToPay may have received the request even if
-             * our application did not receive its response.
-             * Never automatically retry a potentially created charge.
-             */
-            $payment->update([
-                'status' => 'registration_unknown',
-                'failure_reason' => 'Gateway registration response unavailable.',
-            ]);
-
-            Log::error('Mobile ClickToPay registration exception', [
+            Log::error('Mobile ClicToPay registration exception', [
                 'mobile_payment_id' => $payment->id,
-                'appointment_id' => $appointmentId,
-                'error' => $e->getMessage(),
+                'exception' => $e::class,
             ]);
 
-            return response()->json([
-                'error' => 'payment_registration_unknown',
-            ], 502);
+            return $this->markRegistrationUnknown($payment);
         }
 
-        $errorCode = $result['errorCode'] ?? null;
+        $errorCode = $result['errorCode'] ?? $result['ErrorCode'] ?? null;
+        $orderId = $result['orderId'] ?? null;
         $formUrl = $result['formUrl'] ?? null;
-        $gatewayOrderId = $result['orderId'] ?? null;
+        // A duplicate reference or gateway system error can leave an order registered.
+        $gatewayRejected = in_array($errorCode, [3, '3', 4, '4', 5, '5'], true);
+        $gatewayAccepted = in_array($errorCode, [null, 0, '0'], true);
 
-        if (
-            ! $formUrl
-            || (
-                $errorCode !== null
-                && (string) $errorCode !== '0'
-            )
-        ) {
-            $reason = (string) (
-                $result['errorMessage']
-                ?? 'Payment registration failed.'
-            );
-
-            $payment->update([
-                'status' => 'failed',
-                'failure_reason' => $reason,
-            ]);
-
-            try {
-                $supabase->failAppointment($appointmentId);
-            } catch (Throwable $e) {
-                Log::error('Could not release Supabase appointment', [
-                    'appointment_id' => $appointmentId,
-                    'error' => $e->getMessage(),
-                ]);
+        if ($gatewayRejected && empty($orderId) && empty($formUrl)) {
+            if (! $this->finishRegistration($payment, [
+                'status' => 'failed_sync_pending',
+                'failure_reason' => 'Gateway rejected payment registration.',
+            ])) {
+                return $this->existingPaymentResponse($payment->refresh(), $patientId);
             }
 
-            return response()->json([
-                'error' => 'payment_registration_failed',
-            ], 502);
+            $this->paymentSync->sync($payment);
+
+            return response()->json(['error' => 'payment_registration_failed'], 502);
         }
 
-        /*
-         * Keep the same compatibility workaround already used
-         * by the web platform for ClicToPay mobile template URLs.
-         */
-        $normalizedFormUrl = (string) $formUrl;
-
-        if (
-            preg_match(
-                '/mobile_payment(?:_([a-z]{2}))?\.html/i',
-                $normalizedFormUrl,
-                $matches
-            )
-            && empty($matches[1])
-        ) {
-            $parts = explode('?', $normalizedFormUrl, 2);
-
-            $path = preg_replace(
-                '/\.html$/i',
-                '_' . $language . '.html',
-                $parts[0]
-            );
-
-            $normalizedFormUrl = $path
-                . (isset($parts[1]) ? '?' . $parts[1] : '');
+        if (! $gatewayAccepted || ! is_string($orderId) || trim($orderId) === ''
+            || ! is_string($formUrl) || trim($formUrl) === '') {
+            return $this->markRegistrationUnknown($payment);
         }
 
-        $payment->update([
-            'gateway_order_id' => $gatewayOrderId ?: null,
-            'payment_url' => $normalizedFormUrl,
-        ]);
+        // Keep compatibility with gateway mobile templates that omit the language.
+        [$path, $query] = array_pad(explode('?', $formUrl, 2), 2, null);
+        $path = preg_replace('/mobile_payment\.html$/i', 'mobile_payment_'.$language.'.html', $path);
+        $formUrl = $path.($query === null ? '' : '?'.$query);
 
-        return response()->json([
+        if (! $this->finishRegistration($payment, [
             'status' => 'pending',
-            'appointment_id' => $appointmentId,
-            'payment_id' => $payment->id,
-            'payment_url' => $normalizedFormUrl,
+            'gateway_order_id' => $orderId,
+            'payment_url' => $formUrl,
+        ])) {
+            return $this->existingPaymentResponse($payment->refresh(), $patientId);
+        }
+
+        $payment->refresh();
+        if ($payment->status !== 'pending') {
+            return $this->existingPaymentResponse($payment, $patientId);
+        }
+
+        return $this->pendingPaymentResponse($payment, [
             'hold_expires_at' => $appointment['payment_hold_expires_at'] ?? null,
         ]);
+    }
+
+    private function finishRegistration(MobilePayment $payment, array $attributes): bool
+    {
+        return MobilePayment::query()->whereKey($payment->id)
+            ->where('status', 'registering')
+            ->update($attributes) === 1;
+    }
+
+    private function markRegistrationUnknown(MobilePayment $payment): JsonResponse
+    {
+        if ($this->finishRegistration($payment, [
+            'status' => 'registration_unknown',
+            'failure_reason' => 'Gateway registration response unavailable or incomplete.',
+        ])) {
+            return response()->json(['error' => 'payment_registration_unknown'], 502);
+        }
+
+        return $this->existingPaymentResponse($payment->refresh(), $payment->supabase_patient_id);
+    }
+
+    private function existingPaymentResponse(
+        MobilePayment $payment,
+        string $patientId
+    ): JsonResponse {
+        if (strtolower($payment->supabase_patient_id) !== $patientId) {
+            return response()->json(['error' => 'appointment_not_owned_by_patient'], 422);
+        }
+
+        $payment = $this->paymentSync->sync($payment);
+
+        if ($payment->status === 'pending' && $payment->gateway_order_id && $payment->payment_url) {
+            try {
+                $appointment = $this->supabase->getPayableAppointment((int) $payment->supabase_appointment_id, $patientId);
+            } catch (Throwable $e) {
+                return response()->json(['error' => $e->getMessage()], 422);
+            }
+
+            return $this->pendingPaymentResponse($payment, [
+                'hold_expires_at' => $appointment['payment_hold_expires_at'] ?? null,
+            ]);
+        }
+
+        return match ($payment->status) {
+            'paid', 'paid_sync_pending' => response()->json([
+                'status' => $payment->status,
+                'appointment_id' => $payment->supabase_appointment_id,
+            ], $payment->status === 'paid' ? 200 : 202),
+            'registering' => response()->json(['error' => 'payment_registration_in_progress'], 409),
+            'failed', 'failed_sync_pending' => response()->json(['error' => 'payment_failed'], 409),
+            default => response()->json(['error' => 'payment_registration_requires_reconciliation'], 409),
+        };
+    }
+
+    private function pendingPaymentResponse(MobilePayment $payment, array $extra = []): JsonResponse
+    {
+        return response()->json([
+            'status' => 'pending',
+            'appointment_id' => $payment->supabase_appointment_id,
+            'payment_id' => $payment->id,
+            'payment_url' => $payment->payment_url,
+        ] + $extra);
     }
 
     public function successfulReturn(
         Request $request,
         string $token,
-        SupabaseMobileBridge $supabase,
         ClicToPayClient $client
     ) {
-        return $this->verifyGatewayAndFinalize(
-            $request,
-            $token,
-            $supabase,
-            $client
-        );
+        return $this->verifyGatewayAndFinalize($request, $token, $client);
     }
 
     public function failedReturn(
         Request $request,
         string $token,
-        SupabaseMobileBridge $supabase,
         ClicToPayClient $client
     ) {
-        /*
-         * Do not trust the fact that the browser reached failUrl.
-         * Verify the gateway state first.
-         */
-        return $this->verifyGatewayAndFinalize(
-            $request,
-            $token,
-            $supabase,
-            $client
-        );
+        return $this->verifyGatewayAndFinalize($request, $token, $client);
     }
 
     private function verifyGatewayAndFinalize(
         Request $request,
         string $token,
-        SupabaseMobileBridge $supabase,
         ClicToPayClient $client
     ) {
-        $payment = MobilePayment::query()
-            ->where('callback_token', $token)
-            ->first();
-
+        $payment = MobilePayment::query()->where('callback_token', $token)->first();
         if (! $payment) {
-            return $this->htmlResult(
-                'Payment reference not found.',
-                false,
-                404
-            );
+            return $this->htmlResult('Payment reference not found.', false, 404);
         }
 
-        if ($payment->status === 'paid') {
-            return $this->htmlResult(
-                'Payment successful. Your appointment is confirmed.',
-                true
-            );
+        $incomingOrderId = $request->query('mdOrder') ?? $request->query('orderId');
+        if ($incomingOrderId !== null && (! is_string($incomingOrderId) || trim($incomingOrderId) === '')) {
+            return $this->htmlResult('Payment reference mismatch.', false, 400);
         }
 
-        $incomingOrderId = (string) (
-            $request->query('mdOrder')
-            ?: $request->query('orderId')
-            ?: ''
-        );
-
-        $orderId = $incomingOrderId !== ''
-            ? $incomingOrderId
-            : (string) ($payment->gateway_order_id ?? '');
-
-        if ($orderId === '') {
-            return $this->htmlResult(
-                'Payment could not be verified.',
-                false,
-                400
-            );
+        $orderId = $incomingOrderId ?? $payment->gateway_order_id;
+        if (! $this->matchesGatewayOrderId($payment, $orderId)) {
+            return $this->htmlResult('Payment reference mismatch.', false, 400);
         }
 
-        if (
-            $payment->gateway_order_id
-            && ! hash_equals(
-                (string) $payment->gateway_order_id,
-                $orderId
-            )
-        ) {
-            Log::warning('Mobile ClickToPay order mismatch', [
-                'mobile_payment_id' => $payment->id,
-            ]);
+        if (in_array($payment->status, ['paid', 'paid_sync_pending', 'failed', 'failed_sync_pending'], true)) {
+            return $this->paymentResult($this->paymentSync->sync($payment));
+        }
 
-            return $this->htmlResult(
-                'Payment reference mismatch.',
-                false,
-                400
-            );
+        if (! $orderId) {
+            return $this->htmlResult('Payment could not be verified.', false, 400);
         }
 
         try {
             $status = $client->getOrderStatusExtended($orderId);
         } catch (Throwable $e) {
-            Log::error('Mobile ClickToPay verification error', [
+            Log::error('Mobile ClicToPay verification error', [
                 'mobile_payment_id' => $payment->id,
-                'error' => $e->getMessage(),
+                'exception' => $e::class,
             ]);
 
-            return $this->htmlResult(
-                'Payment verification is temporarily unavailable. '
-                . 'Your payment has not been discarded.',
-                false,
-                503
-            );
+            return $this->htmlResult('Payment verification is temporarily unavailable.', false, 503);
         }
 
-        $orderStatus = $status['orderStatus']
-            ?? $status['OrderStatus']
-            ?? null;
+        $errorCode = $status['errorCode'] ?? $status['ErrorCode'] ?? null;
+        if ($errorCode !== null && $errorCode !== 0 && $errorCode !== '0') {
+            return $this->htmlResult('Payment verification is temporarily unavailable.', false, 503);
+        }
 
-        $actionCode = $status['actionCode']
-            ?? $status['ActionCode']
-            ?? null;
+        $orderNumber = $status['orderNumber'] ?? $status['OrderNumber'] ?? null;
+        $amount = $status['amount'] ?? $status['Amount'] ?? null;
+        $currency = $status['currency'] ?? $status['Currency'] ?? null;
+        if (($payment->merchant_order_number !== null && $orderNumber !== $payment->merchant_order_number)
+            || ! $this->isUnsignedInteger($amount)
+            || (string) $amount !== (string) $client->amountToMinorUnits($payment->amount, $payment->currency)
+            || ! $this->isUnsignedInteger($currency)
+            || (string) $currency !== $client->currencyToIso4217Numeric($payment->currency)) {
+            return $this->htmlResult('Payment details do not match.', false, 400);
+        }
 
-        $errorCode = $status['errorCode']
-            ?? $status['ErrorCode']
-            ?? null;
+        $orderStatus = $status['orderStatus'] ?? $status['OrderStatus'] ?? null;
+        $actionCode = $status['actionCode'] ?? $status['ActionCode'] ?? null;
+        $paid = in_array($orderStatus, [2, '2'], true) && in_array($actionCode, [0, '0'], true);
+        $failed = in_array($orderStatus, [3, '3', 4, '4', 6, '6'], true);
 
-        $paid =
-            (string) $orderStatus === '2'
-            && (string) $actionCode === '0'
-            && (
-                $errorCode === null
-                || (string) $errorCode === '0'
-            );
+        if (! $paid && ! $failed) {
+            return $this->paymentResult($payment->refresh());
+        }
 
-        if (! $paid) {
-            $reason = (string) (
-                $status['errorMessage']
-                ?? $status['ErrorMessage']
-                ?? $status['actionCodeDescription']
-                ?? $status['ActionCodeDescription']
-                ?? 'Payment was not approved.'
-            );
+        $payment = DB::transaction(function () use ($payment, $orderId, $paid) {
+            $current = MobilePayment::query()->lockForUpdate()->findOrFail($payment->id);
+            if (! $this->matchesGatewayOrderId($current, $orderId)) {
+                return null;
+            }
 
-            $payment->update([
-                'status' => 'failed',
-                'failure_reason' => $reason,
-            ]);
-
-            try {
-                $supabase->failAppointment(
-                    (int) $payment->supabase_appointment_id
-                );
-            } catch (Throwable $e) {
-                Log::error('Supabase release after payment failure failed', [
-                    'mobile_payment_id' => $payment->id,
-                    'error' => $e->getMessage(),
+            if (in_array($current->status, ['registering', 'registration_unknown', 'pending'], true)) {
+                $current->update([
+                    'status' => $paid ? 'paid_sync_pending' : 'failed_sync_pending',
+                    'gateway_order_id' => $orderId,
+                    'paid_at' => $paid ? now() : null,
+                    'failure_reason' => $paid ? null : 'Gateway reported a terminal payment failure.',
                 ]);
             }
 
-            return $this->htmlResult(
-                'Payment was not completed.',
-                false
-            );
+            return $current;
+        });
+
+        if (! $payment) {
+            return $this->htmlResult('Payment reference mismatch.', false, 400);
         }
 
-        /*
-         * ClicToPay is authoritative for the financial result.
-         * Supabase must now be synchronized.
-         */
-        try {
-            $supabase->confirmAppointment(
-                (int) $payment->supabase_appointment_id
-            );
-        } catch (Throwable $e) {
-            $payment->update([
-                'status' => 'paid_sync_pending',
-                'gateway_order_id' => $orderId,
-                'paid_at' => now(),
-                'failure_reason' => 'Payment paid; Supabase confirmation pending.',
-            ]);
+        return $this->paymentResult($this->paymentSync->sync($payment));
+    }
 
-            Log::critical(
-                'ClickToPay paid but Supabase appointment sync failed',
-                [
-                    'mobile_payment_id' => $payment->id,
-                    'appointment_id' => $payment->supabase_appointment_id,
-                    'error' => $e->getMessage(),
-                ]
-            );
+    private function isUnsignedInteger(mixed $value): bool
+    {
+        return (is_int($value) || is_string($value)) && ctype_digit((string) $value);
+    }
 
-            return $this->htmlResult(
-                'Payment received. Appointment confirmation is being synchronized.',
-                true,
-                202
-            );
+    private function matchesGatewayOrderId(MobilePayment $payment, ?string $orderId): bool
+    {
+        if ($payment->gateway_order_id) {
+            return $orderId === $payment->gateway_order_id;
         }
 
-        $payment->update([
-            'status' => 'paid',
-            'gateway_order_id' => $orderId,
-            'paid_at' => now(),
-            'failure_reason' => null,
-        ]);
+        // Older rows can only be verified if registration already stored the gateway ID.
+        return $orderId === null || $payment->merchant_order_number !== null;
+    }
 
-        return $this->htmlResult(
-            'Payment successful. Your appointment is confirmed.',
-            true
-        );
+    private function paymentResult(MobilePayment $payment)
+    {
+        return match ($payment->status) {
+            'paid' => $this->htmlResult('Payment successful. Your appointment is confirmed.', true),
+            'paid_sync_pending' => $this->htmlResult('Payment received. Appointment confirmation is being synchronized.', true, 202),
+            'failed', 'failed_sync_pending' => $this->htmlResult('Payment was not completed.', false),
+            default => $this->htmlResult('Payment is awaiting verification.', false, 202),
+        };
     }
 
     private function htmlResult(
@@ -502,7 +389,11 @@ HTML;
         return response(
             $html,
             $status,
-            ['Content-Type' => 'text/html; charset=UTF-8']
+            [
+                'Content-Type' => 'text/html; charset=UTF-8',
+                'Cache-Control' => 'no-store',
+                'Referrer-Policy' => 'no-referrer',
+            ]
         );
     }
 }

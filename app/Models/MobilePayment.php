@@ -8,12 +8,14 @@ class MobilePayment extends Model
 {
     protected $fillable = [
         'supabase_appointment_id',
+        'registration_appointment_id',
         'supabase_patient_id',
         'amount',
         'currency',
         'status',
         'provider',
         'gateway_order_id',
+        'merchant_order_number',
         'payment_url',
         'callback_token',
         'failure_reason',

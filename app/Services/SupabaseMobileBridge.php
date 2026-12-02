@@ -15,14 +15,14 @@ class SupabaseMobileBridge
     {
         $this->url = rtrim((string) config('services.supabase.url'), '/');
         $this->key = trim((string) config('services.supabase.secret_key'));
-
-        if ($this->url === '' || $this->key === '') {
-            throw new RuntimeException('Supabase server configuration is missing.');
-        }
     }
 
     private function client(): PendingRequest
     {
+        if ($this->url === '' || $this->key === '') {
+            throw new RuntimeException('Supabase server configuration is missing.');
+        }
+
         $request = Http::acceptJson()
             ->asJson()
             ->timeout(15)
