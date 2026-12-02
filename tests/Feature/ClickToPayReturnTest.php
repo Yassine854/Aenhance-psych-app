@@ -100,7 +100,7 @@ class ClickToPayReturnTest extends TestCase
             ]));
 
         $response->assertRedirect(route('patient.appointments'));
-        $response->assertSessionHas('status', 'Payment successful. Appointment confirmed.');
+        $response->assertSessionHas('status', __('appointments.payment_success_confirmed'));
 
         $appointment->refresh();
         $payment = Payment::query()->where('appointment_id', $appointment->id)->firstOrFail();
