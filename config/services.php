@@ -42,4 +42,13 @@ return [
         'disable_redirect' => env('CLICTOPAY_DISABLE_REDIRECT', false),
     ],
 
+
+    'supabase' => [
+        'url' => env('SUPABASE_URL'),
+        'secret_key' => env('SUPABASE_SECRET_KEY'),
+    ],
+
+    'mobile_bridge' => [
+        'secret' => env('AENHANCE_MOBILE_BRIDGE_SECRET'),
+    ],
 ];

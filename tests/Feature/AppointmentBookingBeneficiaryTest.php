@@ -30,6 +30,11 @@ class AppointmentBookingBeneficiaryTest extends TestCase
             'date_of_birth' => '1988-04-02',
             'bio' => 'Test psychologist biography.',
             'price_per_session' => 120,
+            'cv' => 'psychologists/test-cv.pdf',
+            'country' => 'Tunisia',
+            'city' => 'Tunis',
+            'phone' => '+21612345678',
+            'languages' => ['fr'],
             'is_approved' => true,
         ]);
 
@@ -69,6 +74,11 @@ class AppointmentBookingBeneficiaryTest extends TestCase
             'date_of_birth' => '1988-04-02',
             'bio' => 'Test psychologist biography.',
             'price_per_session' => 120,
+            'cv' => 'psychologists/test-cv.pdf',
+            'country' => 'Tunisia',
+            'city' => 'Tunis',
+            'phone' => '+21612345678',
+            'languages' => ['fr'],
             'is_approved' => true,
         ]);
 
@@ -115,6 +125,11 @@ class AppointmentBookingBeneficiaryTest extends TestCase
             'date_of_birth' => '1988-04-02',
             'bio' => 'Test psychologist biography.',
             'price_per_session' => 120,
+            'cv' => 'psychologists/test-cv.pdf',
+            'country' => 'Tunisia',
+            'city' => 'Tunis',
+            'phone' => '+21612345678',
+            'languages' => ['fr'],
             'is_approved' => true,
         ]);
 
@@ -153,6 +168,11 @@ class AppointmentBookingBeneficiaryTest extends TestCase
             'date_of_birth' => '1988-04-02',
             'bio' => 'Test psychologist biography.',
             'price_per_session' => 120,
+            'cv' => 'psychologists/test-cv.pdf',
+            'country' => 'Tunisia',
+            'city' => 'Tunis',
+            'phone' => '+21612345678',
+            'languages' => ['fr'],
             'is_approved' => true,
         ]);
 
@@ -197,6 +217,11 @@ class AppointmentBookingBeneficiaryTest extends TestCase
             'date_of_birth' => '1988-04-02',
             'bio' => 'Test psychologist biography.',
             'price_per_session' => 120,
+            'cv' => 'psychologists/test-cv.pdf',
+            'country' => 'Tunisia',
+            'city' => 'Tunis',
+            'phone' => '+21612345678',
+            'languages' => ['fr'],
             'is_approved' => true,
         ]);
 
@@ -239,6 +264,8 @@ class AppointmentBookingBeneficiaryTest extends TestCase
             'gender' => 'female',
             'relationship_to_patient' => 'Daughter',
         ]);
+
+        $this->travel(1)->seconds();
 
         $differentAppointment = Appointment::create([
             'patient_id' => $patient->id,

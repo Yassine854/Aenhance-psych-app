@@ -48,7 +48,7 @@ class ClicToPayClient
         // Log the outgoing payload for diagnostics (exclude credentials)
         try {
             $logPayload = $payload;
-            unset($logPayload['userName'], $logPayload['password']);
+            unset($logPayload['userName'], $logPayload['password'], $logPayload['returnUrl'], $logPayload['failUrl']);
             Log::debug('ClickToPay register payload', $logPayload);
         } catch (\Throwable $e) {
             // ignore logging errors
