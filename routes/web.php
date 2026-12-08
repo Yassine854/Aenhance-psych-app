@@ -8,6 +8,7 @@ use App\Http\Controllers\Psychologist\PsychologistAppointmentController;
 use App\Http\Controllers\Admin\AdminAppointmentController;
 use App\Http\Controllers\PsychologistProfileController;
 use App\Http\Controllers\PatientProfileController;
+use App\Http\Controllers\PatientConsentController;
 use App\Http\Controllers\Patient\PatientSelfProfileController;
 use App\Http\Controllers\Psychologist\PsychologistSelfProfileController;
 use App\Http\Controllers\Admin\LogsController;
@@ -35,6 +36,8 @@ use App\Http\Controllers\Admin\PaymentsController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\NotificationController;
 use App\Http\Controllers\SitemapController;
+
+Route::post('/language', fn () => response()->noContent())->name('language.update');
 
 /*
 |--------------------------------------------------------------------------
@@ -407,6 +410,10 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureRegistrationEmailIsVerifie
 
     // Patient routes
     Route::middleware('role:PATIENT')->group(function () {
+        Route::get('/patient/account/consent', [PatientConsentController::class, 'show'])->name('patient.consent');
+        Route::post('/patient/account/consent', [PatientConsentController::class, 'accept'])->name('patient.consent.accept');
+        Route::post('/patient/account/consent/withdraw', [PatientConsentController::class, 'withdraw'])->name('patient.consent.withdraw');
+
         // ClickToPay payment start/return/fail
         Route::post('/appointments/{appointment}/pay', [AppointmentController::class, 'startClickToPay'])
             ->name('appointments.pay');
@@ -429,20 +436,7 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureRegistrationEmailIsVerifie
             ->name('appointments.book');
 
         // Patient account settings
-        Route::get('/patient/account', function (Request $request) {
-            $user = $request->user();
-            if (! $user || ! method_exists($user, 'isPatient') || ! $user->isPatient()) {
-                return redirect()->route('dashboard');
-            }
-
-            return Inertia::render('Patient/Account', [
-                'canLogin' => Route::has('login'),
-                'canRegister' => Route::has('register'),
-                'authUser' => $user,
-                'mustVerifyEmail' => $user instanceof MustVerifyEmail,
-                'status' => session('status'),
-            ]);
-        })->name('patient.account');
+        Route::get('/patient/account', [PatientConsentController::class, 'account'])->name('patient.account');
 
         // Patient account update (update user name/email)
         Route::post('/patient/account', function (Request $request) {

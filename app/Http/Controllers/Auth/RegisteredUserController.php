@@ -6,11 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Models\PatientProfile;
 use App\Models\PsychologistProfile;
 use App\Models\User;
-use CloudinaryLabs\CloudinaryLaravel\Facades\Cloudinary;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use App\Support\PsychologistCatalog;
+use App\Support\PatientConsent;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -40,6 +41,8 @@ class RegisteredUserController extends Controller
             'specialisations' => PsychologistCatalog::options('specialisation'),
             'expertises' => PsychologistCatalog::options('expertise'),
             'expertiseLimit' => PsychologistCatalog::EXPERTISE_LIMIT,
+            'consentVersion' => PatientConsent::CONSENT_VERSION,
+            'privacyVersion' => PatientConsent::PRIVACY_VERSION,
         ]);
     }
 
@@ -66,6 +69,10 @@ class RegisteredUserController extends Controller
         $validated = $request->validate([
             ...($role === 'PSYCHOLOGIST' ? PsychologistCatalog::rules($request) : []),
             'role' => ['required', 'in:PATIENT,PSYCHOLOGIST'],
+            'consent_accepted' => ['required', 'accepted'],
+            'consent_language' => ['required', 'in:fr,en,ar'],
+            'consent_version' => ['required', new Rules\In([PatientConsent::CONSENT_VERSION])],
+            'privacy_version' => ['required', new Rules\In([PatientConsent::PRIVACY_VERSION])],
 
             // Account fields
             'name' => ['required', 'string', 'max:255'],
@@ -101,7 +108,7 @@ class RegisteredUserController extends Controller
             'country_code' => ['nullable', 'string', 'max:10'],
             'phone_country' => ['nullable', 'string', 'regex:/^[A-Z]{2}$/D', 'not_in:IL'],
             'address' => ['nullable', 'string', 'max:255'],
-            'bio' => [$role === 'PSYCHOLOGIST' ? 'required' : 'nullable', 'string'],
+            'bio' => [$role === 'PSYCHOLOGIST' ? 'required' : 'nullable', 'string', 'max:'.PsychologistProfile::BIO_MAX_LENGTH],
             'price_per_session' => [$role === 'PSYCHOLOGIST' ? 'required' : 'nullable', 'numeric', 'min:0'],
             'profile_image' => [$role === 'PSYCHOLOGIST' ? 'required' : 'nullable', 'file', 'image', 'max:1024'],
             // CIN removed
@@ -212,22 +219,22 @@ class RegisteredUserController extends Controller
             }, $availabilities);
         }
 
-        $user = DB::transaction(fn () => $this->createAccount($request, $validated, $availabilities));
+        $user = DB::transaction(fn () => $this->createAccount($validated, $availabilities));
 
         Auth::login($user);
 
-        try {
-            event(new Registered($user));
-        } catch (TransportExceptionInterface $exception) {
-            report($exception);
+        app()->terminating(function () use ($user): void {
+            try {
+                event(new Registered($user));
+            } catch (TransportExceptionInterface $exception) {
+                report($exception);
+            }
+        });
 
-            return redirect()->route('verification.notice')->with('status', 'verification-link-failed');
-        }
-
-        return redirect()->route('verification.notice')->with('status', 'verification-link-sent');
+        return redirect()->route('verification.notice');
     }
 
-    private function createAccount(Request $request, array $validated, array $availabilities): User
+    private function createAccount(array $validated, array $availabilities): User
     {
         $role = $validated['role'];
         $user = User::create([
@@ -236,27 +243,21 @@ class RegisteredUserController extends Controller
             'password' => Hash::make($validated['password']),
             'role' => $validated['role'],
             'email_verification_required' => true,
+            'locale' => app()->getLocale(),
+        ]);
+
+        DB::table('registration_consents')->insert([
+            'user_id' => $user->id,
+            'consent_version' => PatientConsent::CONSENT_VERSION,
+            'privacy_version' => PatientConsent::PRIVACY_VERSION,
+            'language' => $validated['consent_language'],
+            'source' => 'web',
+            'accepted_at' => now(),
         ]);
 
         ActivityLogger::log($user->id, $user->role ?? null, 'registered', 'User', $user->id, 'New user registered');
 
         if ($role === 'PATIENT') {
-            $profileImageUrl = null;
-            if ($request->hasFile('patient_profile_image')) {
-                try {
-                    $uploaded = Cloudinary::upload($request->file('patient_profile_image')->getRealPath(), [
-                        'folder' => 'patient_profiles',
-                        'transformation' => ['width' => 800, 'height' => 800, 'crop' => 'limit'],
-                    ]);
-                    $profileImageUrl = method_exists($uploaded, 'getSecurePath')
-                        ? $uploaded->getSecurePath()
-                        : (method_exists($uploaded, 'getPath') ? $uploaded->getPath() : null);
-                } catch (\Throwable $e) {
-                    $path = $request->file('patient_profile_image')->store('patient_profiles', 'public');
-                    $profileImageUrl = Storage::url($path);
-                }
-            }
-
             PatientProfile::create([
                 'user_id' => $user->id,
                 'first_name' => $validated['patient_first_name'],
@@ -268,62 +269,18 @@ class RegisteredUserController extends Controller
                 'phone' => $validated['patient_phone'] ?? null,
                 'country_code' => $validated['patient_country_code'] ?? null,
                 'phone_country' => $validated['patient_phone_country'] ?? null,
-                'profile_image_url' => $profileImageUrl,
+                'profile_image_url' => $this->storeRegistrationFile($validated['patient_profile_image'] ?? null, 'patient_profiles'),
             ]);
             ActivityLogger::log($user->id, $user->role ?? null, 'created_profile', 'PatientProfile', $user->id, 'Patient profile created on registration');
         }
 
         if ($role === 'PSYCHOLOGIST') {
-            $profileImageUrl = null;
-            if ($request->hasFile('profile_image')) {
-                try {
-                    $uploaded = Cloudinary::upload($request->file('profile_image')->getRealPath(), [
-                        'folder' => 'psychologist_profiles',
-                        'transformation' => ['width' => 800, 'height' => 800, 'crop' => 'limit'],
-                    ]);
-                    $profileImageUrl = method_exists($uploaded, 'getSecurePath')
-                        ? $uploaded->getSecurePath()
-                        : (method_exists($uploaded, 'getPath') ? $uploaded->getPath() : null);
-                } catch (\Throwable) {
-                    // Fall back to local storage when the cloud upload fails.
-                }
-
-                if (! $profileImageUrl) {
-                    $path = $request->file('profile_image')->store('psychologist_profiles', 'public');
-                    if (! $path) {
-                        throw new \RuntimeException('Unable to store the psychologist profile image.');
-                    }
-                    $profileImageUrl = Storage::url($path);
-                }
-            }
-
-            $cvUrl = '';
-            if ($request->hasFile('cv_file')) {
-                try {
-                    $uploaded = Cloudinary::uploadFile($request->file('cv_file')->getRealPath(), [
-                        'folder' => 'psychologist_profiles/cvs',
-                        'resource_type' => 'image',
-                    ]);
-                    $cvUrl = method_exists($uploaded, 'getSecurePath') ? $uploaded->getSecurePath() : (method_exists($uploaded, 'getPath') ? $uploaded->getPath() : null);
-                } catch (\Throwable) {
-                    // Fall back to local storage when the cloud upload fails.
-                }
-
-                if (! $cvUrl) {
-                    $path = $request->file('cv_file')->store('psychologist_profiles/cvs', 'public');
-                    if (! $path) {
-                        throw new \RuntimeException('Unable to store the psychologist CV.');
-                    }
-                    $cvUrl = Storage::url($path);
-                }
-            }
-
             $profile = PsychologistProfile::create([
                 'user_id' => $user->id,
                 'first_name' => $validated['first_name'],
                 'last_name' => $validated['last_name'],
                 'languages' => $validated['languages'],
-                'cv' => $cvUrl,
+                'cv' => $this->storeRegistrationFile($validated['cv_file'], 'psychologist_profiles/cvs'),
                 'gender' => $validated['gender'] ?? null,
                 'country' => $validated['country'],
                 'city' => $validated['city'],
@@ -335,7 +292,7 @@ class RegisteredUserController extends Controller
                 'bio' => $validated['bio'],
                 'price_per_session' => $validated['price_per_session'],
                 'is_approved' => false,
-                'profile_image_url' => $profileImageUrl,
+                'profile_image_url' => $this->storeRegistrationFile($validated['profile_image'], 'psychologist_profiles'),
             ]);
 
             PsychologistCatalog::sync($profile, $validated);
@@ -349,5 +306,20 @@ class RegisteredUserController extends Controller
         NotificationService::notifyNewRegistration($user);
 
         return $user;
+    }
+
+    private function storeRegistrationFile(?UploadedFile $file, string $directory): ?string
+    {
+        if ($file === null) {
+            return null;
+        }
+
+        $path = $file->store($directory, 'public');
+
+        if ($path === false) {
+            throw new \RuntimeException('Unable to store the registration file.');
+        }
+
+        return Storage::disk('public')->url($path);
     }
 }

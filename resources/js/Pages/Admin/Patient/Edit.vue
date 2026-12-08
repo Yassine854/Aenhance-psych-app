@@ -64,11 +64,11 @@
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
-                <label class="text-sm font-medium text-gray-700">Gender</label>
-                <select v-model="form.gender" class="mt-1 block w-full rounded-md border-gray-300 focus:ring-2 focus:ring-[rgb(89,151,172)]">
-                  <option value="">Select gender</option>
-                  <option value="MALE">Male</option>
-                  <option value="FEMALE">Female</option>
+                <label for="patient-edit-gender" class="text-sm font-medium text-gray-700">{{ $t('profile.gender') }}</label>
+                <select id="patient-edit-gender" v-model="form.gender" class="mt-1 block w-full rounded-md border-gray-300 focus:ring-2 focus:ring-[rgb(89,151,172)]">
+                  <option value="">{{ $t('profile.selectGender') }}</option>
+                  <option value="MALE">{{ $t('profile.genderOptions.male') }}</option>
+                  <option value="FEMALE">{{ $t('profile.genderOptions.female') }}</option>
                   <option value="OTHER">{{ $t('profile.genderOptions.nonSpecific') }}</option>
                 </select>
                 <p v-if="form.errors.gender" class="mt-1 text-sm text-red-600">{{ form.errors.gender }}</p>
@@ -83,16 +83,16 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div>
                 <label class="text-sm font-medium text-gray-700">Country</label>
-                <select v-model="countryCode" class="mt-1 block w-full rounded-md border-gray-300 focus:ring-2 focus:ring-[rgb(89,151,172)]">
+                <select v-model="countryCode" @change="changeCountry($event.target.value)" class="mt-1 block w-full rounded-md border-gray-300 focus:ring-2 focus:ring-[rgb(89,151,172)]">
                   <option value="">Select country</option>
                   <option v-for="c in countriesList" :key="c.isoCode" :value="c.isoCode">{{ c.name }}</option>
                 </select>
                 <p v-if="form.errors.country" class="mt-1 text-sm text-red-600">{{ form.errors.country }}</p>
               </div>
               <div>
-                <label class="text-sm font-medium text-gray-700">City</label>
-                <select v-model="form.city" class="mt-1 block w-full rounded-md border-gray-300 focus:ring-2 focus:ring-[rgb(89,151,172)]">
-                  <option value="">Select city</option>
+                <label for="admin-patient-edit-city" class="text-sm font-medium text-gray-700">{{ $t('auth.register.city') }}</label>
+                <select id="admin-patient-edit-city" v-model="form.city" :disabled="!form.country || citiesLoading" :aria-busy="citiesLoading" class="mt-1 block w-full rounded-md border-gray-300 focus:ring-2 focus:ring-[rgb(89,151,172)]">
+                  <option value="">{{ $t('auth.register.selectCity') }}</option>
                   <option v-for="ct in cities" :key="ct" :value="ct">{{ ct }}</option>
                 </select>
                 <p v-if="form.errors.city" class="mt-1 text-sm text-red-600">{{ form.errors.city }}</p>
@@ -189,11 +189,13 @@
 </template>
 
 <script setup>
+import { genderOptionValue } from '@/utils/gender'
 import PhoneCountrySelect from '@/Components/PhoneCountrySelect.vue'
 import { useProfilePhone } from '@/composables/usePhoneCountry'
 import { ref, computed, watch } from 'vue'
 import { useForm } from '@inertiajs/vue3'
-import { getCountries, getCitiesByCountryName } from '@/utils/geoData'
+import { getCountries } from '@/utils/countries'
+import { registrationCities, useProfileCities } from '@/composables/useProfileCities'
 import { resolveStorageUrl } from '@/utils/storage'
 
 const props = defineProps({
@@ -230,10 +232,7 @@ const form = useForm({
   profile_image: null,
 })
 
-const cities = computed(() => {
-  if (!form.country) return []
-  return getCitiesByCountryName(form.country).map(c => c.name)
-})
+const { cities, citiesLoading } = useProfileCities(form, 'country', 'city', registrationCities)
 
 const imagePreview = computed(() => {
   if (form.profile_image) return URL.createObjectURL(form.profile_image)
@@ -286,20 +285,12 @@ function syncPhoneToForm() {
   form.phone = nationalNumber.value || ''
 }
 
-watch(countryCode, (code) => {
+function changeCountry(code) {
   const c = countriesList.value.find(x => x.isoCode === code)
   form.country = c?.name || ''
-  // Only clear the city if it's not available for the newly selected country.
-  try {
-    const available = getCitiesByCountryName(form.country || '').map(x => x.name)
-    if (!available.includes(form.city)) {
-      form.city = ''
-    }
-  } catch {
-    // ignore errors from geoData lookup and preserve existing city when in doubt
-  }
+  form.city = ''
   syncPhoneToForm()
-})
+}
 
 watch([phoneCountry, dialCode, nationalNumber], () => syncPhoneToForm())
 
@@ -312,7 +303,7 @@ watch(
     form.first_name = p.first_name || ''
     form.last_name = p.last_name || ''
     form.date_of_birth = formatForDateInput(p.date_of_birth) || ''
-    form.gender = p.gender || ''
+    form.gender = genderOptionValue(p.gender)
     form.country = p.country || ''
     form.city = p.city || ''
     form.phone = p.phone || ''
@@ -340,22 +331,6 @@ watch(
     loadPhone(p.phone, p.country_code, p.phone_country)
     syncPhoneToForm()
 
-    // Ensure the city value matches one of the available cities for this country.
-    try {
-      const countryForCities = matchedCountry?.name || form.country || ''
-      const available = getCitiesByCountryName(countryForCities).map(x => x.name)
-      if (form.city) {
-        const target = String(form.city || '').trim()
-        const exact = available.find((ct) => ct === target)
-        const ci = available.find((ct) => ct.toLowerCase() === target.toLowerCase())
-        const contains = available.find((ct) => ct.toLowerCase().includes(target.toLowerCase()))
-        if (exact) form.city = exact
-        else if (ci) form.city = ci
-        else if (contains) form.city = contains
-      }
-    } catch {
-      // ignore
-    }
   },
   { immediate: true }
 )

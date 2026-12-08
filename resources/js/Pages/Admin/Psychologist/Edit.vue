@@ -132,11 +132,11 @@
           <!-- Row 2: Gender, Date of Birth, Price -->
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div>
-              <label class="text-sm font-medium text-gray-700">Gender</label>
-              <select v-model="form.gender" class="mt-1 block w-full rounded-md border-gray-300 focus:ring-2 focus:ring-[rgb(89,151,172)]">
-                <option value="">Select gender</option>
-                  <option value="MALE">Male</option>
-                  <option value="FEMALE">Female</option>
+              <label for="psychologist-edit-gender" class="text-sm font-medium text-gray-700">{{ $t('profile.gender') }}</label>
+              <select id="psychologist-edit-gender" v-model="form.gender" class="mt-1 block w-full rounded-md border-gray-300 focus:ring-2 focus:ring-[rgb(89,151,172)]">
+                <option value="">{{ $t('profile.selectGender') }}</option>
+                  <option value="MALE">{{ $t('profile.genderOptions.male') }}</option>
+                  <option value="FEMALE">{{ $t('profile.genderOptions.female') }}</option>
                   <option value="OTHER">{{ $t('profile.genderOptions.nonSpecific') }}</option>
               </select>
               <p v-if="form.errors.gender" class="mt-1 text-sm text-red-600">{{ form.errors.gender }}</p>
@@ -160,16 +160,16 @@
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div>
               <label class="text-sm font-medium text-gray-700">Country <span class="text-red-500">*</span></label>
-              <select v-model="countryCode" class="mt-1 block w-full rounded-md border-gray-300 focus:ring-2 focus:ring-[rgb(89,151,172)]">
+              <select v-model="countryCode" @change="changeCountry($event.target.value)" class="mt-1 block w-full rounded-md border-gray-300 focus:ring-2 focus:ring-[rgb(89,151,172)]">
                 <option value="">Select country</option>
                 <option v-for="c in countriesList" :key="c.isoCode" :value="c.isoCode">{{ c.name }}</option>
               </select>
               <p v-if="form.errors.country" class="mt-1 text-sm text-red-600">{{ form.errors.country }}</p>
             </div>
             <div>
-              <label class="text-sm font-medium text-gray-700">City <span class="text-red-500">*</span></label>
-              <select v-model="form.city" class="mt-1 block w-full rounded-md border-gray-300 focus:ring-2 focus:ring-[rgb(89,151,172)]">
-                <option value="">Select city</option>
+              <label for="admin-psychologist-edit-city" class="text-sm font-medium text-gray-700">{{ $t('auth.register.city') }} <span class="text-red-500">*</span></label>
+              <select id="admin-psychologist-edit-city" v-model="form.city" :disabled="!form.country || citiesLoading" :aria-busy="citiesLoading" class="mt-1 block w-full rounded-md border-gray-300 focus:ring-2 focus:ring-[rgb(89,151,172)]">
+                <option value="">{{ $t('auth.register.selectCity') }}</option>
                 <option v-for="ct in cities" :key="ct" :value="ct">{{ ct }}</option>
               </select>
               <p v-if="form.errors.city" class="mt-1 text-sm text-red-600">{{ form.errors.city }}</p>
@@ -244,7 +244,8 @@
 
           <div>
             <label for="bio" class="text-sm font-medium text-gray-700">Bio <span class="text-red-500">*</span></label>
-            <textarea id="bio" v-model="form.bio" required class="mt-1 block w-full rounded-md border-gray-300 h-28 focus:ring-2 focus:ring-[rgb(89,151,172)]"></textarea>
+            <textarea id="bio" v-model="form.bio" :maxlength="PSYCHOLOGIST_BIO_MAX_LENGTH" aria-describedby="bio-limit" required class="mt-1 block w-full rounded-md border-gray-300 h-28 focus:ring-2 focus:ring-[rgb(89,151,172)]"></textarea>
+            <PsychologistBioCounter id="bio-limit" :bio="form.bio" />
             <p v-if="form.errors.bio" class="mt-1 text-sm text-red-600">{{ form.errors.bio }}</p>
           </div>
 
@@ -601,14 +602,18 @@
 </template>
 
 <script setup>
+import { genderOptionValue } from '@/utils/gender'
 import PhoneCountrySelect from '@/Components/PhoneCountrySelect.vue'
 import { useProfilePhone } from '@/composables/usePhoneCountry'
 import PsychologistCatalogReview from '@/Components/PsychologistCatalogReview.vue'
 import { catalogLabel } from '@/utils/psychologistCatalog'
+import { PSYCHOLOGIST_BIO_MAX_LENGTH } from '@/utils/psychologistProfile'
+import PsychologistBioCounter from '@/Components/PsychologistBioCounter.vue'
 import { useI18n } from 'vue-i18n'
-import { ref, computed, watch, nextTick } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useForm } from '@inertiajs/vue3'
-import { getCountries, getCitiesByCountryName } from '@/utils/geoData'
+import { getCountries } from '@/utils/countries'
+import { registrationCities, useProfileCities } from '@/composables/useProfileCities'
 import Multiselect from '@vueform/multiselect'
 import { resolveStorageUrl } from '@/utils/storage'
 import Swal from 'sweetalert2'
@@ -627,7 +632,7 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['close', 'saved', 'catalog-reviewed'])
-const { locale } = useI18n()
+const { t, locale } = useI18n()
 const reviewedProposals = ref({})
 const catalogProposals = computed(() => (props.psychologist?.catalog_proposals || []).map(item => reviewedProposals.value[item.id] || item))
 
@@ -714,10 +719,7 @@ const form = useForm({
   cv_file: null,
 })
 
-const cities = computed(() => {
-  if (!form.country) return []
-  return getCitiesByCountryName(form.country).map(c => c.name)
-})
+const { cities, citiesLoading } = useProfileCities(form, 'country', 'city', registrationCities)
 
 const imagePreview = computed(() => {
   if (form.profile_image) return URL.createObjectURL(form.profile_image)
@@ -904,12 +906,12 @@ function syncPhoneToForm() {
   form.phone = nationalNumber.value || ''
 }
 
-watch(countryCode, (code) => {
+function changeCountry(code) {
   const c = countriesList.value.find(x => x.isoCode === code)
   form.country = c?.name || ''
   form.city = ''
   syncPhoneToForm()
-})
+}
 
 watch([phoneCountry, dialCode, nationalNumber], () => syncPhoneToForm())
 
@@ -1017,13 +1019,15 @@ async function handleStatusChange() {
   }
 }
 
-watch(() => props.psychologist, async (p) => {
+watch(() => props.psychologist, (p) => {
   if (!p) return
   
   section.value = 'profile'
-  form.country = p.country || ''
-  const found = countriesList.value.find(c => c.name === (p.country || ''))
+  const country = String(p.country || '').trim().toLowerCase()
+  const found = countriesList.value.find(c => c.name.toLowerCase() === country || c.isoCode.toLowerCase() === country)
   countryCode.value = found?.isoCode || ''
+  form.country = found?.name || p.country || ''
+  form.city = p.city || ''
   
   form.first_name = p.first_name || ''
   form.last_name = p.last_name || ''
@@ -1035,7 +1039,7 @@ watch(() => props.psychologist, async (p) => {
   form.country_code = p.country_code || ''
   form.is_approved = !!p.is_approved
   form.bio = p.bio || ''
-  form.gender = p.gender || ''
+  form.gender = genderOptionValue(p.gender)
   form.address = p.address || ''
   form.date_of_birth = formatDateForInput(p.date_of_birth)
   form.profile_image_url = p.profile_image_url || ''
@@ -1048,9 +1052,6 @@ watch(() => props.psychologist, async (p) => {
 
   loadPhone(p.phone, p.country_code, p.phone_country)
   syncPhoneToForm()
-  
-  await nextTick()
-  form.city = p.city || ''
 }, { immediate: true })
 
 function formatDateForInput(dateValue) {
@@ -1140,6 +1141,10 @@ async function submitProfile() {
   clearAvailabilityErrors()
   if (!form.bio.trim()) {
     form.setError('bio', 'Bio is required')
+    return
+  }
+  if (form.bio.length > PSYCHOLOGIST_BIO_MAX_LENGTH) {
+    form.setError('bio', t('auth.register.bioMaxLength', { max: PSYCHOLOGIST_BIO_MAX_LENGTH }))
     return
   }
   

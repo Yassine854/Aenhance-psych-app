@@ -48,8 +48,8 @@
                     <dd class="text-sm font-medium text-gray-900 text-right">{{ patient.last_name || '—' }}</dd>
                   </div>
                   <div class="flex items-start justify-between gap-4">
-                    <dt class="text-xs font-medium text-gray-500">Gender</dt>
-                    <dd class="text-sm font-medium text-gray-900 text-right">{{ patient.gender?.toUpperCase() === 'OTHER' ? $t('profile.genderOptions.nonSpecific') : patient.gender || '—' }}</dd>
+                    <dt class="text-xs font-medium text-gray-500">{{ $t('profile.gender') }}</dt>
+                    <dd class="text-sm font-medium text-gray-900 text-right">{{ genderLabel(patient.gender, $t) }}</dd>
                   </div>
                   <div class="flex items-start justify-between gap-4">
                     <dt class="text-xs font-medium text-gray-500">Date of birth</dt>
@@ -88,6 +88,7 @@
 </template>
 
 <script setup>
+import { genderLabel } from '@/utils/gender'
 import { resolveStorageUrl} from '@/utils/storage'
 
 const props = defineProps({

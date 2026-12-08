@@ -1,5 +1,14 @@
 import { computed, onMounted, ref, shallowRef } from 'vue'
 
+export const registrationCities = {
+  Tunisia: [
+    'Ariana', 'Béja', 'Ben Arous', 'Bizerte', 'Gabès', 'Gafsa', 'Jendouba', 'Kairouan',
+    'Kasserine', 'Kébili', 'Le Kef', 'Mahdia', 'Manouba', 'Médenine', 'Monastir',
+    'Nabeul', 'Sfax', 'Sidi Bouzid', 'Siliana', 'Sousse', 'Tataouine', 'Tozeur',
+    'Tunis', 'Zaghouan',
+  ],
+}
+
 // Keep the large geography dataset out of the form's initial render path.
 export function useProfileCities(form, countryField = 'country', cityField = 'city', cityOverrides = {}) {
   const geography = shallowRef(null)

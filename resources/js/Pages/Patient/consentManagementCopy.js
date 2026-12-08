@@ -1,0 +1,32 @@
+export default {
+    fr: {
+        title: 'Gestion du consentement', privacy: 'Confidentialité', active: 'Consentement actif',
+        withdrawn: 'Consentement retiré', missing: 'Aucun consentement enregistré', accepted: 'Consentement accepté',
+        consentVersion: 'Version du consentement', privacyVersion: 'Version de la politique',
+        language: 'Langue', source: 'Source', latest: 'Dernière acceptation', history: 'Historique',
+        withdraw: 'Retirer mon consentement', review: 'Lire et accepter le consentement',
+        notice: 'Le retrait suspend les nouvelles réservations jusqu’à une nouvelle acceptation. Vos rendez-vous existants restent accessibles.',
+        bookingBlocked: 'Vous devez renouveler votre consentement pour réserver un nouveau rendez-vous.',
+        confirm: 'Retirer le consentement ?', cancel: 'Annuler', close: 'Fermer la gestion du consentement',
+    },
+    en: {
+        title: 'Consent management', privacy: 'Privacy', active: 'Active consent',
+        withdrawn: 'Consent withdrawn', missing: 'No consent recorded', accepted: 'Consent accepted',
+        consentVersion: 'Consent version', privacyVersion: 'Policy version',
+        language: 'Language', source: 'Source', latest: 'Last accepted', history: 'History',
+        withdraw: 'Withdraw my consent', review: 'Read and accept consent',
+        notice: 'Withdrawing consent pauses new bookings until you accept again. You can still access existing appointments.',
+        bookingBlocked: 'Accept consent again to book a new appointment.',
+        confirm: 'Withdraw consent?', cancel: 'Cancel', close: 'Close consent management',
+    },
+    ar: {
+        title: 'إدارة الموافقة', privacy: 'الخصوصية', active: 'الموافقة سارية',
+        withdrawn: 'تم سحب الموافقة', missing: 'لا توجد موافقة مسجّلة', accepted: 'تم قبول الموافقة',
+        consentVersion: 'إصدار الموافقة', privacyVersion: 'إصدار السياسة',
+        language: 'اللغة', source: 'المصدر', latest: 'آخر موافقة', history: 'السجل',
+        withdraw: 'سحب موافقتي', review: 'قراءة الموافقة وقبولها',
+        notice: 'يوقف سحب الموافقة الحجوزات الجديدة إلى حين قبولها مجدداً. يمكنكم مواصلة النفاذ إلى مواعيدكم الحالية.',
+        bookingBlocked: 'يرجى تجديد موافقتكم لحجز موعد جديد.',
+        confirm: 'هل تريدون سحب الموافقة؟', cancel: 'إلغاء', close: 'إغلاق إدارة الموافقة',
+    },
+}

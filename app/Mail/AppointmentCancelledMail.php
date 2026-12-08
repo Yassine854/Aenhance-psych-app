@@ -18,6 +18,7 @@ class AppointmentCancelledMail extends Mailable
         public User $recipient,
         public User $counterpart
     ) {
+        $this->locale($recipient->locale ?? 'fr');
     }
 
     public function build(): self
@@ -28,7 +29,7 @@ class AppointmentCancelledMail extends Mailable
         $bookingContext = $this->bookingContext();
 
         return $this
-            ->subject('Appointment cancelled #'.$this->appointment->id)
+            ->subject(__('mail.appointments.cancelled.subject', ['id' => $this->appointment->id]))
             ->view('emails.appointments.cancelled')
             ->with([
                 'appointment' => $this->appointment,
@@ -67,15 +68,15 @@ class AppointmentCancelledMail extends Mailable
         $dtStart = $start->format('Ymd\\THis\\Z');
         $dtEnd = $end->format('Ymd\\THis\\Z');
 
-        $summary = $this->escapeIcsText('Therapy appointment cancelled');
+        $summary = $this->escapeIcsText(__('mail.appointments.cancelled.title'));
         $description = $this->escapeIcsText(
-            'Appointment #'.$this->appointment->id.
-            ' with '.$this->counterpart->name.
-            ' for '.$this->attendeeName().
-            ($this->bookingContext() ? '. '.$this->bookingContext() : '').
-            ' was cancelled.'
+            __('mail.appointments.cancelled.calendar_description', [
+                'id' => $this->appointment->id,
+                'name' => $this->counterpart->name,
+                'attendee' => $this->attendeeName(),
+            ]).($this->bookingContext() ? ' '.$this->bookingContext() : '')
         );
-        $location = $this->escapeIcsText('Online / '.$appUrl);
+        $location = $this->escapeIcsText(__('mail.appointments.online', ['url' => $appUrl]));
         $recipientName = $this->escapeIcsText((string) $this->recipient->name);
         $recipientEmail = trim((string) ($this->recipient->email ?? ''));
 
@@ -124,7 +125,7 @@ class AppointmentCancelledMail extends Mailable
             }
         }
 
-        return (string) ($this->appointment->patient?->name ?: 'the patient');
+        return (string) ($this->appointment->patient?->name ?: __('mail.appointments.patient'));
     }
 
     private function bookingContext(): ?string
@@ -134,11 +135,11 @@ class AppointmentCancelledMail extends Mailable
             return null;
         }
 
-        $patientName = (string) ($this->appointment->patient?->name ?: 'the patient');
+        $patientName = (string) ($this->appointment->patient?->name ?: __('mail.appointments.patient'));
         $relationship = trim((string) ($beneficiary->relationship_to_patient ?? ''));
 
         return $relationship !== ''
-            ? 'Booked by '.$patientName.' for their '.$relationship.'.'
-            : 'Booked by '.$patientName.' for another person.';
+            ? __('mail.appointments.booked_for_relation', ['name' => $patientName, 'relationship' => $relationship])
+            : __('mail.appointments.booked_for_other', ['name' => $patientName]);
     }
 }

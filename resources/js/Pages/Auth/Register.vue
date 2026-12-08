@@ -3,7 +3,10 @@ import PhoneCountrySelect from '@/Components/PhoneCountrySelect.vue'
 import { callingCode, usePhoneCountry } from '@/composables/usePhoneCountry'
 import PsychologistCatalogFields from '@/Components/PsychologistCatalogFields.vue'
 import { catalogOtherSelected } from '@/utils/psychologistCatalog'
+import { PSYCHOLOGIST_BIO_MAX_LENGTH } from '@/utils/psychologistProfile'
+import PsychologistBioCounter from '@/Components/PsychologistBioCounter.vue'
 import AuthLanguageSelector from '@/Components/AuthLanguageSelector.vue';
+import RegistrationConsent from './RegistrationConsent.vue';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import PasswordInput from '@/Components/PasswordInput.vue';
@@ -13,10 +16,12 @@ import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { getCountries } from '@/utils/countries'
-import { useProfileCities } from '@/composables/useProfileCities'
+import { registrationCities, useProfileCities } from '@/composables/useProfileCities'
 import Multiselect from '@vueform/multiselect'
 
 const props = defineProps({
+    consentVersion: { type: String, required: true },
+    privacyVersion: { type: String, required: true },
     expertiseLimit: { type: Number, required: true },
     specialisations: {
         type: Array,
@@ -38,6 +43,10 @@ const psychologistLanguageOptions = computed(() => [
 
 const form = useForm({
     role: 'PATIENT',
+    consent_accepted: false,
+    consent_language: '',
+    consent_version: props.consentVersion,
+    privacy_version: props.privacyVersion,
 
     name: '',
     email: '',
@@ -81,14 +90,6 @@ const isPatient = computed(() => String(form.role || '').toUpperCase() === 'PATI
 const isPsychologist = computed(() => String(form.role || '').toUpperCase() === 'PSYCHOLOGIST')
 
 const countriesList = getCountries().filter(country => country.isoCode !== 'IL')
-const registrationCities = {
-    Tunisia: [
-        'Ariana', 'Béja', 'Ben Arous', 'Bizerte', 'Gabès', 'Gafsa', 'Jendouba', 'Kairouan',
-        'Kasserine', 'Kébili', 'Le Kef', 'Mahdia', 'Manouba', 'Médenine', 'Monastir',
-        'Nabeul', 'Sfax', 'Sidi Bouzid', 'Siliana', 'Sousse', 'Tataouine', 'Tozeur',
-        'Tunis', 'Zaghouan',
-    ],
-}
 
 // Patient geo + phone
 const patientCountryCode = ref('TN')
@@ -412,6 +413,10 @@ function goNextFromProfile() {
         stepError.value = t('auth.register.bioRequired')
         return
     }
+    if (form.bio.length > PSYCHOLOGIST_BIO_MAX_LENGTH) {
+        stepError.value = t('auth.register.bioMaxLength', { max: PSYCHOLOGIST_BIO_MAX_LENGTH })
+        return
+    }
     if (!form.profile_image) {
         stepError.value = t('auth.register.profileImageRequired')
         return
@@ -518,7 +523,20 @@ async function compressImageFile(file, maxKb = 1024) {
     }
 }
 
-const submit = async () => {
+const showingConsent = ref(false)
+let consentTrigger
+
+function declineConsent() {
+    showingConsent.value = false
+    nextTick(() => consentTrigger?.focus())
+}
+
+function acceptConsent(language) {
+    showingConsent.value = false
+    submit(language)
+}
+
+const submit = async (consentLanguage = null) => {
     if (isSubmitting.value) return
     if (step.value === 1) return goNext()
     if (step.value === 2 && isPsychologist.value) return goNextFromProfile()
@@ -561,6 +579,12 @@ const submit = async () => {
         }
     }
 
+    if (!consentLanguage) {
+        consentTrigger = document.activeElement
+        showingConsent.value = true
+        return
+    }
+
     if (isPsychologist.value) {
         preparingSubmission.value = true
         try {
@@ -577,16 +601,27 @@ const submit = async () => {
         }
     }
 
+    form.consent_accepted = true
+    form.consent_language = consentLanguage
     form.post(route('register'), {
         forceFormData: true,
         onError: () => nextTick(() => submissionSummary.value?.focus()),
         onSuccess: () => form.reset('password', 'password_confirmation'),
+        onFinish: () => form.reset('consent_accepted', 'consent_language'),
     });
 };
 </script>
 
 <template>
     <Head :title="t('register')" />
+
+    <RegistrationConsent
+        v-if="showingConsent"
+        :consent-version="consentVersion"
+        :privacy-version="privacyVersion"
+        @accept="acceptConsent"
+        @decline="declineConsent"
+    />
 
     <div class="min-h-screen bg-gradient-to-br from-[#af5166] via-[#af5166] to-[#5997ac] flex items-center justify-center px-4 py-10">
         <div class="w-full max-w-4xl">
@@ -607,7 +642,7 @@ const submit = async () => {
                     <h1 class="text-2xl font-semibold text-gray-900">{{ t('auth.register.title') }}</h1>
                     <p class="mt-1 text-sm text-gray-600">{{ t('auth.register.subtitle') }}</p>
 
-                    <form @submit.prevent="submit" class="mt-6 space-y-6">
+                    <form @submit.prevent="submit()" class="mt-6 space-y-6">
                         <!-- Step 1: Account -->
                         <div v-if="step === 1" class="space-y-6">
                             <!-- Role switch (Step 1 only) -->
@@ -748,8 +783,8 @@ const submit = async () => {
                                         class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[#5997ac] focus:ring-[#5997ac]"
                                     >
                                         <option value="">{{ t('auth.register.selectGender') }}</option>
-                                        <option value="MALE">Male</option>
-                                        <option value="FEMALE">Female</option>
+                                        <option value="MALE">{{ $t('profile.genderOptions.male') }}</option>
+                                        <option value="FEMALE">{{ $t('profile.genderOptions.female') }}</option>
                                         <option value="OTHER">{{ $t('profile.genderOptions.nonSpecific') }}</option>
                                     </select>
                                     <InputError class="mt-2" :message="form.errors.patient_gender" />
@@ -864,8 +899,8 @@ const submit = async () => {
                                         class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[#5997ac] focus:ring-[#5997ac]"
                                     >
                                         <option value="">{{ t('auth.register.selectGender') }}</option>
-                                        <option value="MALE">Male</option>
-                                        <option value="FEMALE">Female</option>
+                                        <option value="MALE">{{ $t('profile.genderOptions.male') }}</option>
+                                        <option value="FEMALE">{{ $t('profile.genderOptions.female') }}</option>
                                         <option value="OTHER">{{ $t('profile.genderOptions.nonSpecific') }}</option>
                                     </select>
                                     <InputError class="mt-2" :message="form.errors.gender" />
@@ -935,7 +970,8 @@ const submit = async () => {
 
                                 <div class="md:col-span-2">
                                     <InputLabel for="bio" :value="t('auth.register.bio')" required />
-                                    <textarea id="bio" v-model="form.bio" rows="3" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[#5997ac] focus:ring-[#5997ac]"></textarea>
+                                    <textarea id="bio" v-model="form.bio" :maxlength="PSYCHOLOGIST_BIO_MAX_LENGTH" aria-describedby="bio-limit" rows="3" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[#5997ac] focus:ring-[#5997ac]"></textarea>
+                                    <PsychologistBioCounter id="bio-limit" :bio="form.bio" />
                                     <InputError class="mt-2" :message="form.errors.bio" />
                                 </div>
 

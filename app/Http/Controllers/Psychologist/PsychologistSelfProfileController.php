@@ -157,7 +157,7 @@ class PsychologistSelfProfileController extends Controller
             'phone' => ['required', 'string', 'max:50'],
             'country_code' => ['nullable', 'string', 'max:10'],
             'phone_country' => ['nullable', 'string', 'regex:/^[A-Z]{2}$/D', 'not_in:IL'],
-            'bio' => ['required', 'string', 'max:2000'],
+            'bio' => ['required', 'string', 'max:'.PsychologistProfile::BIO_MAX_LENGTH],
             'price_per_session' => ['required', 'numeric', 'min:0'],
             'languages' => ['nullable', 'array'],
             'languages.*' => ['string', 'max:50'],

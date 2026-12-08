@@ -110,8 +110,8 @@
                     <dd class="text-sm font-medium text-gray-900 text-right">{{ formatLanguages(psychologist.languages) || '—' }}</dd>
                   </div>
                   <div class="flex items-start justify-between gap-4">
-                    <dt class="text-xs font-medium text-gray-500">Gender</dt>
-                    <dd class="text-sm font-medium text-gray-900 text-right">{{ psychologist.gender?.toUpperCase() === 'OTHER' ? $t('profile.genderOptions.nonSpecific') : psychologist.gender || '—' }}</dd>
+                    <dt class="text-xs font-medium text-gray-500">{{ $t('profile.gender') }}</dt>
+                    <dd class="text-sm font-medium text-gray-900 text-right">{{ genderLabel(psychologist.gender, $t) }}</dd>
                   </div>
                   <div class="flex items-start justify-between gap-4">
                     <dt class="text-xs font-medium text-gray-500">Date of birth</dt>
@@ -270,6 +270,7 @@
 </template>
 
 <script setup>
+import { genderLabel } from '@/utils/gender'
 
 import { computed } from 'vue'
 import { resolveStorageUrl } from '@/utils/storage'

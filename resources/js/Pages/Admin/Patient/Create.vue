@@ -74,11 +74,11 @@
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
-                <label class="text-sm font-medium text-gray-700">Gender</label>
-                <select v-model="form.gender" class="mt-1 block w-full rounded-md border-gray-300 focus:ring-2 focus:ring-[rgb(89,151,172)]">
-                  <option value="">Select gender</option>
-                  <option value="MALE">Male</option>
-                  <option value="FEMALE">Female</option>
+                <label for="patient-create-gender" class="text-sm font-medium text-gray-700">{{ $t('profile.gender') }}</label>
+                <select id="patient-create-gender" v-model="form.gender" class="mt-1 block w-full rounded-md border-gray-300 focus:ring-2 focus:ring-[rgb(89,151,172)]">
+                  <option value="">{{ $t('profile.selectGender') }}</option>
+                  <option value="MALE">{{ $t('profile.genderOptions.male') }}</option>
+                  <option value="FEMALE">{{ $t('profile.genderOptions.female') }}</option>
                   <option value="OTHER">{{ $t('profile.genderOptions.nonSpecific') }}</option>
                 </select>
                 <p v-if="form.errors.gender" class="mt-1 text-sm text-red-600">{{ form.errors.gender }}</p>
@@ -100,9 +100,9 @@
                 <p v-if="form.errors.country" class="mt-1 text-sm text-red-600">{{ form.errors.country }}</p>
               </div>
               <div>
-                <label class="text-sm font-medium text-gray-700">City</label>
-                <select v-model="form.city" class="mt-1 block w-full rounded-md border-gray-300 focus:ring-2 focus:ring-[rgb(89,151,172)]">
-                  <option value="">Select city</option>
+                <label for="admin-patient-create-city" class="text-sm font-medium text-gray-700">{{ $t('auth.register.city') }}</label>
+                <select id="admin-patient-create-city" v-model="form.city" :disabled="!form.country || citiesLoading" :aria-busy="citiesLoading" class="mt-1 block w-full rounded-md border-gray-300 focus:ring-2 focus:ring-[rgb(89,151,172)]">
+                  <option value="">{{ $t('auth.register.selectCity') }}</option>
                   <option v-for="ct in cities" :key="ct" :value="ct">{{ ct }}</option>
                 </select>
                 <p v-if="form.errors.city" class="mt-1 text-sm text-red-600">{{ form.errors.city }}</p>
@@ -156,7 +156,8 @@ import PhoneCountrySelect from '@/Components/PhoneCountrySelect.vue'
 import { callingCode, usePhoneCountry } from '@/composables/usePhoneCountry'
 import { ref, computed, watch } from 'vue'
 import { useForm } from '@inertiajs/vue3'
-import { getCountries, getCitiesByCountryName } from '@/utils/geoData'
+import { getCountries } from '@/utils/countries'
+import { registrationCities, useProfileCities } from '@/composables/useProfileCities'
 
 const props = defineProps({ show: Boolean })
 const emit = defineEmits(['close', 'created'])
@@ -187,10 +188,7 @@ const form = useForm({
 const newUser = ref({ name: '', email: '', password: '' })
 const newUserErrors = ref({ name: '', email: '', password: '' })
 
-const cities = computed(() => {
-  if (!form.country) return []
-  return getCitiesByCountryName(form.country).map(c => c.name)
-})
+const { cities, citiesLoading } = useProfileCities(form, 'country', 'city', registrationCities)
 
 const imagePreview = computed(() => {
   if (form.profile_image) return URL.createObjectURL(form.profile_image)

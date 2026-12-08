@@ -1,4 +1,5 @@
 import { createI18n } from 'vue-i18n';
+import { watch } from 'vue';
 
 // Load all locale JSON files using Vite's import.meta.glob with eager:true
 // This ensures the files are included in the production build.
@@ -46,6 +47,21 @@ export const i18n = createI18n({
   messageResolver: resolveMessagePath,
   messages,
 });
+
+if (typeof document !== 'undefined') {
+  watch(i18n.global.locale, (locale, previousLocale) => {
+    if (!['fr', 'en', 'ar'].includes(locale)) return;
+
+    const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+    document.cookie = `interface_locale=${locale}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
+
+    if (previousLocale) {
+      window.axios.post(route('language.update')).catch(() => {
+        // The language cookie also applies to the next request.
+      });
+    }
+  }, { immediate: true, flush: 'sync' });
+}
 
 // TEMP DEBUG: log loaded locales and counts (remove after debugging)
 if (typeof window !== 'undefined' && window.console) {

@@ -1,4 +1,5 @@
 <script setup>
+import { genderOptionValue } from '@/utils/gender'
 import PhoneCountrySelect from '@/Components/PhoneCountrySelect.vue'
 import { useProfilePhone } from '@/composables/usePhoneCountry'
 import Navbar from '@/Components/Navbar.vue'
@@ -9,6 +10,8 @@ import InputError from '@/Components/InputError.vue'
 import PrimaryButton from '@/Components/PrimaryButton.vue'
 import PsychologistCatalogFields from '@/Components/PsychologistCatalogFields.vue'
 import { catalogSelection } from '@/utils/psychologistCatalog'
+import { PSYCHOLOGIST_BIO_MAX_LENGTH } from '@/utils/psychologistProfile'
+import PsychologistBioCounter from '@/Components/PsychologistBioCounter.vue'
 import { Head, useForm, usePage, Link } from '@inertiajs/vue3'
 import { computed, ref, watch, nextTick, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -68,7 +71,7 @@ const form = useForm({
   first_name: props.profile?.first_name || '',
   last_name: props.profile?.last_name || '',
   date_of_birth: formatDateForInput(props.profile?.date_of_birth),
-  gender: props.profile?.gender || '',
+  gender: genderOptionValue(props.profile?.gender),
   country: props.profile?.country || '',
   city: props.profile?.city || '',
   address: props.profile?.address || '',
@@ -246,6 +249,11 @@ function removeLanguage(lang) {
 }
 
 async function submit() {
+  if (form.bio.length > PSYCHOLOGIST_BIO_MAX_LENGTH) {
+    form.setError('bio', t('auth.register.bioMaxLength', { max: PSYCHOLOGIST_BIO_MAX_LENGTH }))
+    return
+  }
+  form.clearErrors('bio')
   syncPhoneToForm()
 
   // Compress profile image client-side if larger than 1024 KB
@@ -517,6 +525,8 @@ watch(() => Object.keys(form.errors).length, (errorCount, oldErrorCount) => {
                   <Textarea
                     id="bio"
                     v-model="form.bio"
+                    :maxlength="PSYCHOLOGIST_BIO_MAX_LENGTH"
+                    aria-describedby="bio-limit"
                     rows="4"
                     required
                     class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#5997ac] focus:border-transparent transition-colors duration-200 resize-none"
@@ -528,6 +538,7 @@ watch(() => Object.keys(form.errors).length, (errorCount, oldErrorCount) => {
                     </svg>
                   </div>
                 </div>
+                <PsychologistBioCounter id="bio-limit" :bio="form.bio" />
                 <InputError class="mt-2" :message="form.errors.bio" />
               </div>
 
@@ -635,8 +646,8 @@ watch(() => Object.keys(form.errors).length, (errorCount, oldErrorCount) => {
                       class="mt-1 block w-full pl-10 rounded-md border-gray-300 focus:border-[#5997ac] focus:ring-[#5997ac] shadow-sm"
                     >
                       <option value="">{{ t('profile.selectGender') }}</option>
-                      <option value="MALE">{{ t('profile.male') }}</option>
-                      <option value="FEMALE">{{ t('profile.female') }}</option>
+                      <option value="MALE">{{ t('profile.genderOptions.male') }}</option>
+                      <option value="FEMALE">{{ t('profile.genderOptions.female') }}</option>
                       <option value="OTHER">{{ $t('profile.genderOptions.nonSpecific') }}</option>
                     </select>
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\PsychologistProfile;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
@@ -102,7 +103,7 @@ class PsychologistProfileRequest extends FormRequest
             'city' => ['required', 'string', 'max:100'],
             'address' => ['nullable', 'string', 'max:255'],
             'date_of_birth' => ['required', 'date'],
-            'bio' => ['required', 'string'],
+            'bio' => ['required', 'string', 'max:'.PsychologistProfile::BIO_MAX_LENGTH],
             'price_per_session' => ['required', 'numeric', 'min:0'],
             'is_approved' => ['nullable', 'boolean'],
             'profile_image_url' => ['nullable', 'string', 'max:1024'],

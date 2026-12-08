@@ -10,6 +10,8 @@ class PsychologistProfile extends Model
 {
     use HasFactory;
 
+    public const BIO_MAX_LENGTH = 200;
+
     protected $with = ['diplomas'];
     protected $fillable = [
         'user_id',

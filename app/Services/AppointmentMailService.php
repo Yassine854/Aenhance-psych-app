@@ -12,9 +12,9 @@ class AppointmentMailService
 {
     public static function sendConfirmed(Appointment $appointment): void
     {
-        $appointment->loadMissing([
-            'patient:id,name,email',
-            'psychologist:id,name,email',
+        $appointment->load([
+            'patient:id,name,email,locale',
+            'psychologist:id,name,email,locale',
             'beneficiary:appointment_id,first_name,last_name,date_of_birth,gender,relationship_to_patient',
         ]);
 
@@ -48,9 +48,9 @@ class AppointmentMailService
 
     public static function sendCancelled(Appointment $appointment): void
     {
-        $appointment->loadMissing([
-            'patient:id,name,email',
-            'psychologist:id,name,email',
+        $appointment->load([
+            'patient:id,name,email,locale',
+            'psychologist:id,name,email,locale',
             'beneficiary:appointment_id,first_name,last_name,date_of_birth,gender,relationship_to_patient',
         ]);
 

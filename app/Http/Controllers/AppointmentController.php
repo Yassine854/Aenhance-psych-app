@@ -8,6 +8,8 @@ use App\Models\AppointmentSession;
 use App\Models\Payment;
 use App\Models\PatientProfile;
 use App\Models\PsychologistProfile;
+use App\Models\User;
+use App\Support\PatientConsent;
 use App\Services\ClicToPayClient;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
@@ -116,6 +118,10 @@ class AppointmentController extends Controller
         $user = $request->user();
         if (! $user || ! method_exists($user, 'isPatient') || ! $user->isPatient()) {
             return redirect()->route('dashboard');
+        }
+
+        if (PatientConsent::withdrawn($user->id)) {
+            return to_route('patient.consent')->with('consent_required', true);
         }
 
         $profile = PsychologistProfile::query()
@@ -400,6 +406,10 @@ class AppointmentController extends Controller
             abort(403);
         }
 
+        if (PatientConsent::withdrawn($user->id)) {
+            return to_route('patient.consent')->with('consent_required', true);
+        }
+
         $validated = $request->validate([
             'psychologist_id' => ['required', 'exists:users,id'],
             'scheduled_start' => ['required', 'date'],
@@ -439,6 +449,11 @@ class AppointmentController extends Controller
         }
 
         $appointment = DB::transaction(function () use ($user, $validated, $start, $end, $price) {
+            User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
+            if (PatientConsent::withdrawn($user->id)) {
+                return null;
+            }
+
             $appointment = Appointment::create([
                 'patient_id' => $user->id,
                 'psychologist_id' => (int) $validated['psychologist_id'],
@@ -462,6 +477,10 @@ class AppointmentController extends Controller
 
             return $appointment;
         });
+
+        if ($appointment === null) {
+            return to_route('patient.consent')->with('consent_required', true);
+        }
 
         ActivityLogger::log($user->id, $user->role ?? null, 'created_appointment', 'Appointment', $appointment->id, 'Appointment requested');
 

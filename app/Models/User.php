@@ -24,6 +24,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'role',
         'is_active',
         'email_verification_required',
+        'locale',
     ];
 
     /**

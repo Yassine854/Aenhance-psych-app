@@ -98,7 +98,7 @@
                     <div>
                       <div class="text-sm font-medium text-gray-900">{{ p.first_name }} {{ p.last_name }}</div>
                       <button v-if="p.catalog_proposals?.some(item => item.status === 'pending')" type="button" class="text-xs font-medium text-amber-800 underline" @click="openEdit(p)">{{ $t('catalog.reviewTitle') }}</button>
-                      <div class="text-xs text-gray-500">{{ p.gender?.toUpperCase() === 'OTHER' ? $t('profile.genderOptions.nonSpecific') : p.gender || '-' }}</div>
+                      <div class="text-xs text-gray-500">{{ genderLabel(p.gender, $t, '-') }}</div>
                     </div>
                   </div>
                 </td>
@@ -203,6 +203,7 @@
 </template>
 
 <script setup>
+import { genderLabel } from '@/utils/gender'
 import { Link, router } from '@inertiajs/vue3'
 import { ref, computed, watch } from 'vue'
 import AdminLayout from '@/Layouts/AdminLayout.vue'

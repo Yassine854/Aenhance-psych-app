@@ -1,4 +1,5 @@
 <script setup>
+import { genderOptionValue } from '@/utils/gender'
 import PhoneCountrySelect from '@/Components/PhoneCountrySelect.vue'
 import { useProfilePhone } from '@/composables/usePhoneCountry'
 import Navbar from '@/Components/Navbar.vue'
@@ -64,7 +65,7 @@ const form = useForm({
   first_name: props.profile?.first_name || '',
   last_name: props.profile?.last_name || '',
   date_of_birth: formatDateForInput(props.profile?.date_of_birth),
-  gender: props.profile?.gender || '',
+  gender: genderOptionValue(props.profile?.gender),
   country: props.profile?.country || '',
   city: props.profile?.city || '',
   phone: props.profile?.phone || '',

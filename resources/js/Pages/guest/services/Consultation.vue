@@ -2,7 +2,7 @@
 import { catalogLabel } from '@/utils/psychologistCatalog'
 import { Head, Link } from "@inertiajs/vue3";
 import { useI18n } from "vue-i18n";
-import { computed, onMounted, ref, onBeforeUnmount, nextTick, reactive } from "vue";
+import { computed, onMounted, ref, onBeforeUnmount, nextTick, reactive, watch } from "vue";
 import Navbar from "@/Components/Navbar.vue";
 import Footer from "@/Components/Footer.vue";
 import ReportModal from '@/Components/ReportModal.vue'
@@ -16,6 +16,24 @@ const props = defineProps({
 });
 
 const { t, locale } = useI18n();
+
+const cardAccents = [
+  "from-[#5997ac]/20 via-white to-[#e8b4b8]/25",
+  "from-[#af5166]/15 via-white to-[#5997ac]/20",
+  "from-[#f4efe6] via-white to-[#5997ac]/15",
+];
+const selectingProfile = ref(null);
+const bioProfile = ref(null);
+const bioDialog = ref(null);
+
+function biography(profile) {
+  return profile?.bio?.trim() || "";
+}
+
+function openBiography(profile) {
+  bioProfile.value = profile;
+  bioDialog.value.showModal();
+}
 
 function setLang(lang) {
   locale.value = lang;
@@ -194,9 +212,6 @@ function selectHref(profile) {
 // Report modal state
 const showReportModal = ref(false)
 const reportProfile = ref(null)
-const pressed = ref(false)
-// Select button press state (tracks which card is pressed)
-const selectPressed = ref(null)
 
 // Filter state
 const filterOpen = ref(false)
@@ -327,14 +342,6 @@ const filteredProfiles = computed(() => {
   })
 })
 
-function onSelectDown(id) {
-  selectPressed.value = id
-}
-
-function onSelectUp() {
-  selectPressed.value = null
-}
-
 function openReport(profile) {
   reportProfile.value = profile
   showReportModal.value = true
@@ -389,10 +396,9 @@ function detectRtlScrollEdges() {
 
   // The opposite edge is the extreme farthest from the initial (right edge) value.
   const leftEdge = Math.abs(minVal - rightEdge) > Math.abs(maxVal - rightEdge) ? minVal : maxVal
-  const span = Math.abs(leftEdge - rightEdge) || max
   const factor = Math.sign(rightEdge - leftEdge) || 1
 
-  return { leftEdge, rightEdge, span, factor }
+  return { leftEdge: leftEdge / max, rightEdge: rightEdge / max, factor }
 }
 
 function getPhysicalEdgeDistances(el) {
@@ -407,13 +413,12 @@ function getPhysicalEdgeDistances(el) {
   const edges = rtlScroll.value
   if (!edges) return null
 
-  const span = Math.max(0, edges.span || max)
-  const distLeft = Math.min(Math.max(Math.abs(sl - edges.leftEdge), 0), span)
-  const distRight = Math.min(Math.max(Math.abs(sl - edges.rightEdge), 0), span)
-  return { max: span, distLeft, distRight }
+  const distLeft = Math.min(Math.abs(sl - edges.leftEdge * max), max)
+  const distRight = Math.min(Math.abs(sl - edges.rightEdge * max), max)
+  return { max, distLeft, distRight }
 }
 
-function scrollToLeftEdge() {
+function scrollToStart() {
   const el = carousel.value
   if (!el) return
 
@@ -423,13 +428,14 @@ function scrollToLeftEdge() {
   }
 
   if (rtlScroll.value) {
-    el.scrollLeft = rtlScroll.value.leftEdge
+    el.scrollLeft = rtlScroll.value.rightEdge * (el.scrollWidth - el.clientWidth)
   }
 }
 
 function onPointerDown(e) {
+  if (e.button !== 0 || e.target.closest('a, button')) return
   isDragging.value = true
-  dragStartX = e.type && String(e.type).startsWith('touch') ? (e.touches?.[0]?.pageX || 0) : (e.pageX || e.clientX || 0)
+  dragStartX = e.pageX
   dragStartScroll = carousel.value?.scrollLeft || 0
   if (carousel.value) carousel.value.classList.add('cursor-grabbing')
   // update arrow visibility when user begins dragging
@@ -438,8 +444,7 @@ function onPointerDown(e) {
 
 function onPointerMove(e) {
   if (!isDragging.value || !carousel.value) return
-  const x = e.type && String(e.type).startsWith('touch') ? (e.touches?.[0]?.pageX || 0) : (e.pageX || e.clientX || 0)
-  const walk = x - dragStartX
+  const walk = e.pageX - dragStartX
   carousel.value.scrollLeft = dragStartScroll - walk
 }
 
@@ -460,7 +465,8 @@ function scrollByAmount(amount) {
     left = amount * (rtlFactor.value || 1)
   }
 
-  el.scrollBy({ left, behavior: 'smooth' })
+  const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+  el.scrollBy({ left, behavior })
 }
 
 function scrollNext() {
@@ -493,27 +499,26 @@ function updateArrows() {
 }
 
 function onKeydown(e) {
+  if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return
+  e.preventDefault()
   if (e.key === 'ArrowRight') scrollNext()
   if (e.key === 'ArrowLeft') scrollPrev()
 }
 
+watch(filteredProfiles, updateArrows, { flush: 'post' })
+
 onMounted(async () => {
   rtlScroll.value = isRtlDocument() ? detectRtlScrollEdges() : null
   rtlFactor.value = rtlScroll.value?.factor || 1
-  window.addEventListener('keydown', onKeydown)
   await nextTick()
-  // Ensure we always start at the physical extreme left so the left arrow is hidden by default.
-  scrollToLeftEdge()
+  scrollToStart()
   updateArrows()
   requestAnimationFrame(updateArrows)
   setTimeout(updateArrows, 60)
-  if (carousel.value) carousel.value.addEventListener('scroll', updateArrows, { passive: true })
   window.addEventListener('resize', updateArrows)
 })
 
 onBeforeUnmount(() => {
-  window.removeEventListener('keydown', onKeydown)
-  if (carousel.value) carousel.value.removeEventListener('scroll', updateArrows)
   window.removeEventListener('resize', updateArrows)
 })
 </script>
@@ -607,110 +612,94 @@ onBeforeUnmount(() => {
         <div
           ref="carousel"
           tabindex="0"
-          class="overflow-x-auto overflow-y-hidden whitespace-nowrap scroll-smooth snap-x snap-mandatory flex gap-6 py-4 px-4"
+          class="flex snap-x snap-mandatory gap-5 overflow-x-auto overflow-y-hidden px-4 py-6"
           style="-ms-overflow-style: none; scrollbar-width: none;"
+          @scroll.passive="updateArrows"
+          @keydown.self="onKeydown"
           @mousedown="onPointerDown"
           @mousemove="onPointerMove"
           @mouseup="onPointerUp"
           @mouseleave="onPointerUp"
-          @touchstart.passive="onPointerDown"
-          @touchmove.passive="onPointerMove"
-          @touchend.passive="onPointerUp"
         >
-          <div
-            v-for="profile in filteredProfiles"
+          <article
+            v-for="(profile, index) in filteredProfiles"
             :key="profile.id"
-            class="snap-start shrink-0 w-[320px] group bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden flex flex-col h-[560px]"
+            class="consultation-card relative flex w-[min(21rem,100%)] shrink-0 snap-start flex-col overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-sm"
+            :class="{ 'is-selecting': selectingProfile === profile.id }"
           >
-            <div class="relative h-64 bg-gray-100 overflow-hidden">
-              <button
-                v-if="props.authUser && String(props.authUser.role || '').toUpperCase() === 'PATIENT'"
-                @click.prevent="openReport(profile)"
-                @mousedown.prevent="pressed = true"
-                @mouseup="pressed = false"
-                @mouseleave="pressed = false"
-                @touchstart.prevent="pressed = true"
-                @touchend="pressed = false"
-                :class="[
-                  'absolute top-1 right-1 w-6 h-6 flex items-center justify-center bg-white/95 rounded-full shadow text-red-600 z-20 transition-transform duration-150 ease-out focus:outline-none group',
-                  'hover:scale-110 hover:-translate-y-0.5 active:scale-95 hover:bg-red-600 hover:text-white',
-                  pressed ? 'scale-95 -rotate-6' : ''
-                ]"
-                title="Report psychologist"
-              >
-                <div class="relative flex items-center justify-center w-4 h-4">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 group" viewBox="0 0 24 24" aria-hidden="true">
-                    <path class="fill-current" d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
-                    <rect x="10.5" y="7" width="3" height="7" rx="0.6" class="fill-white stroke-red-600 group-hover:fill-red-600 group-hover:stroke-white" stroke-width="0.9" />
-                    <circle class="fill-white stroke-red-600 group-hover:fill-red-600 group-hover:stroke-white" cx="12" cy="16.5" r="1.4" stroke-width="0.9" />
-                  </svg>
-                </div>
-              </button>
-
-              <img
-                v-if="avatarUrl(profile)"
-                :src="avatarUrl(profile)"
-                alt="Profile"
-                class="h-full w-full object-cover bg-gray-100"
-              />
-              <div
-                v-else
-                class="h-full w-full flex items-center justify-center bg-gradient-to-br from-[#5997ac]/15 to-[#e8b4b8]/15"
-              >
-                <span class="text-3xl font-semibold text-gray-700">{{ initials(profile) }}</span>
-              </div>
-
-              <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/60 to-transparent"></div>
-
-                <div class="absolute top-3 left-3 flex flex-wrap items-center gap-2">
-                <span
-                  v-if="profile.is_approved"
-                  class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-white/95 text-[#5997ac] ring-1 ring-[#5997ac]/25 backdrop-blur"
-                >
-                  {{ t("services.consultation.verified") }}
-                </span>
-              </div>
-
-              <div class="absolute bottom-3 left-4 right-4">
-                <h3 class="text-lg font-semibold text-white leading-snug line-clamp-2">
-                  {{ fullName(profile) }}
-                </h3>
-                  <div v-if="ratingCount(profile) > 0" class="mt-1 flex items-center gap-2">
-                    <div class="inline-flex items-center gap-2 bg-black/30 text-white text-sm px-2 py-1 rounded-full">
-                      <div class="flex items-center gap-1">
-                        <svg v-for="i in 5" :key="i" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" role="img" aria-hidden="false">
-                          <defs v-if="starType(profile, i) === 'half'">
-                            <linearGradient :id="'grad-'+profile.id+'-'+i" x1="0" x2="1">
-                              <stop offset="0%" stop-color="#F59E0B" />
-                              <stop offset="50%" stop-color="#F59E0B" />
-                              <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.35" />
-                              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.35" />
-                            </linearGradient>
-                          </defs>
-
-                          <path v-if="starType(profile, i) === 'full'" fill="#F59E0B" d="M12 .587l3.668 7.431L23.4 9.753l-5.7 5.557L18.836 24 12 20.201 5.164 24l1.135-8.69L.6 9.753l7.732-1.735L12 .587z"/>
-
-                          <path v-else-if="starType(profile, i) === 'half'" :fill="'url(#grad-'+profile.id+'-'+i+' )'" d="M12 .587l3.668 7.431L23.4 9.753l-5.7 5.557L18.836 24 12 20.201 5.164 24l1.135-8.69L.6 9.753l7.732-1.735L12 .587z"/>
-
-                          <path v-else fill="none" stroke="currentColor" stroke-width="1.2" d="M12 .587l3.668 7.431L23.4 9.753l-5.7 5.557L18.836 24 12 20.201 5.164 24l1.135-8.69L.6 9.753l7.732-1.735L12 .587z"/>
-                        </svg>
-                      </div>
-                      <span class="font-semibold">{{ formatRating(profile) }}</span>
-                      <span class="text-xs text-white/80">({{ ratingCount(profile) }})</span>
-                    </div>
+            <header
+              class="relative bg-gradient-to-br p-5"
+              :class="cardAccents[index % cardAccents.length]"
+            >
+              <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,.85),transparent_55%)]"></div>
+              <div class="relative flex items-center gap-4">
+                <div class="h-20 w-20 shrink-0 overflow-hidden rounded-[24px] bg-white/80 shadow-md ring-1 ring-white/80">
+                  <img
+                    v-if="avatarUrl(profile)"
+                    :src="avatarUrl(profile)"
+                    :alt="fullName(profile)"
+                    loading="lazy"
+                    class="consultation-avatar h-full w-full object-cover"
+                  />
+                  <div v-else class="flex h-full w-full items-center justify-center bg-[#5997ac]/10 text-2xl font-bold text-slate-700">
+                    {{ initials(profile) }}
                   </div>
                 </div>
-
-              <!-- price badge: flip sides for RTL via locale -->
-              <div :class="locale === 'ar' ? 'absolute bottom-3 left-2 -translate-x-1' : 'absolute bottom-3 right-2 translate-x-1'">
-                <div class="inline-flex items-baseline gap-2 px-3 py-1 rounded-full bg-white/95 text-right shadow-lg">
-                  <span class="text-sm font-semibold text-[#5997ac]">{{ formatPrice(profile.price_per_session).replace(' TND','') }}</span>
-                  <span class="text-xs text-gray-500">TND</span>
+                <div class="min-w-0 flex-1">
+                  <h3 dir="auto" class="text-lg font-semibold leading-snug text-slate-900 [overflow-wrap:anywhere]">
+                    {{ fullName(profile) }}
+                  </h3>
+                  <span
+                    v-if="profile.is_approved"
+                    class="mt-2 inline-flex rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold text-[#386e81] ring-1 ring-[#5997ac]/15"
+                  >
+                    {{ t("services.consultation.verified") }}
+                  </span>
                 </div>
+                <button
+                  v-if="String(authUser?.role || '').toUpperCase() === 'PATIENT'"
+                  type="button"
+                  class="self-start rounded-full bg-white/80 p-2 text-red-600 shadow-sm hover:bg-red-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-500"
+                  :aria-label="t('services.consultation.reportPsychologist')"
+                  :title="t('services.consultation.reportPsychologist')"
+                  @click="openReport(profile)"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0ZM12 9v4m0 4h.01" />
+                  </svg>
+                </button>
               </div>
-            </div>
 
-            <div class="p-5 flex-1 flex flex-col">
+              <div class="relative mt-4 flex flex-wrap items-center justify-between gap-2">
+                <div v-if="ratingCount(profile) > 0" class="flex items-center gap-1.5 rounded-full bg-white/85 px-2.5 py-1 text-xs text-slate-700">
+                  <div class="flex items-center gap-1">
+                    <svg v-for="i in 5" :key="i" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
+                      <defs v-if="starType(profile, i) === 'half'">
+                        <linearGradient :id="'grad-'+profile.id+'-'+i" x1="0" x2="1">
+                          <stop offset="0%" stop-color="#F59E0B" />
+                          <stop offset="50%" stop-color="#F59E0B" />
+                          <stop offset="50%" stop-color="#CBD5E1" stop-opacity="0.35" />
+                          <stop offset="100%" stop-color="#CBD5E1" stop-opacity="0.35" />
+                        </linearGradient>
+                      </defs>
+
+                      <path v-if="starType(profile, i) === 'full'" fill="#F59E0B" d="M12 .587l3.668 7.431L23.4 9.753l-5.7 5.557L18.836 24 12 20.201 5.164 24l1.135-8.69L.6 9.753l7.732-1.735L12 .587z"/>
+
+                      <path v-else-if="starType(profile, i) === 'half'" :fill="'url(#grad-'+profile.id+'-'+i+')'" d="M12 .587l3.668 7.431L23.4 9.753l-5.7 5.557L18.836 24 12 20.201 5.164 24l1.135-8.69L.6 9.753l7.732-1.735L12 .587z"/>
+
+                      <path v-else fill="none" stroke="currentColor" stroke-width="1.2" d="M12 .587l3.668 7.431L23.4 9.753l-5.7 5.557L18.836 24 12 20.201 5.164 24l1.135-8.69L.6 9.753l7.732-1.735L12 .587z"/>
+                    </svg>
+                  </div>
+                  <span class="font-semibold">{{ formatRating(profile) }}</span>
+                  <span>({{ ratingCount(profile) }})</span>
+                </div>
+                <bdi class="ms-auto rounded-full bg-white/90 px-3 py-1 text-sm font-semibold text-[#386e81] shadow-sm">
+                  {{ formatPrice(profile.price_per_session) }}
+                </bdi>
+              </div>
+            </header>
+
+            <div class="flex min-w-0 flex-1 flex-col p-5">
               <div v-if="specialisationsFor(profile).length" class="flex flex-wrap gap-2">
                 <span
                   v-for="label in specialisationsFor(profile)"
@@ -743,9 +732,20 @@ onBeforeUnmount(() => {
                 </span>
               </div>
 
-              <p class="mt-3 text-sm text-gray-700 leading-relaxed line-clamp-3">
-                {{ profile.bio || t("services.consultation.noBio") }}
-              </p>
+              <div class="mt-4 rounded-2xl bg-slate-50 p-3 ring-1 ring-slate-200/70">
+                <p dir="auto" class="line-clamp-4 whitespace-pre-line text-start text-sm leading-6 text-slate-700 [overflow-wrap:anywhere]">
+                  {{ biography(profile) || t("services.consultation.noBio") }}
+                </p>
+                <button
+                  v-if="biography(profile)"
+                  type="button"
+                  class="mt-2 rounded text-sm font-semibold text-[#386e81] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
+                  aria-haspopup="dialog"
+                  @click="openBiography(profile)"
+                >
+                  {{ t("services.consultation.readBio") }}
+                </button>
+              </div>
 
               <!-- availability day chips in card body (above price/availability) -->
               <div v-if="availabilityDays(profile).length" class="mt-3 flex flex-wrap gap-2">
@@ -758,28 +758,50 @@ onBeforeUnmount(() => {
                 </span>
               </div>
 
-              <Link
-                :href="selectHref(profile)"
-                @mousedown.prevent="onSelectDown(profile.id)"
-                @mouseup="onSelectUp"
-                @mouseleave="onSelectUp"
-                @touchstart.passive="onSelectDown(profile.id)"
-                @touchend="onSelectUp"
-                :class="[
-                  'mt-auto inline-flex w-full items-center justify-center px-4 py-2 rounded-md bg-[#5997ac] text-white text-sm font-semibold transition-transform duration-150 ease-out',
-                  selectPressed === profile.id ? 'scale-95 translate-y-0.5 shadow-sm' : 'hover:scale-105 hover:-translate-y-0.5 hover:shadow-lg'
-                ]"
-              >
-                {{ t("services.consultation.select") }}
-              </Link>
+              <div class="mt-auto pt-5">
+                <Link
+                  :href="selectHref(profile)"
+                  :on-start="() => selectingProfile = profile.id"
+                  :on-finish="() => { if (selectingProfile === profile.id) selectingProfile = null }"
+                  :aria-busy="selectingProfile === profile.id"
+                  class="consultation-select inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#427d91] px-4 py-3 text-sm font-semibold text-white hover:bg-[#366d80] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#427d91]"
+                >
+                  {{ t("services.consultation.select") }}
+                  <svg class="consultation-select-arrow h-4 w-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                    <path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </Link>
+              </div>
             </div>
-          </div>
+          </article>
         </div>
       </div>
     </div>
   </div>
 
   <Footer />
+  <dialog
+    ref="bioDialog"
+    aria-labelledby="consultation-bio-title"
+    class="consultation-bio m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-[28px] bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-900/45"
+    @close="bioProfile = null"
+  >
+    <div class="p-6 sm:p-8">
+      <div class="flex items-start justify-between gap-4">
+        <h2 id="consultation-bio-title" dir="auto" class="min-w-0 text-xl font-semibold [overflow-wrap:anywhere]">
+          {{ bioProfile ? fullName(bioProfile) : "" }}
+        </h2>
+        <form method="dialog">
+          <button type="submit" autofocus class="rounded-full bg-slate-100 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#427d91]">
+            {{ t("services.consultation.closeBio") }}
+          </button>
+        </form>
+      </div>
+      <p dir="auto" class="mt-4 whitespace-pre-line text-start text-sm leading-7 text-slate-700 [overflow-wrap:anywhere]">
+        {{ biography(bioProfile) }}
+      </p>
+    </div>
+  </dialog>
   <ReportModal :show="showReportModal" :profile="reportProfile" :authUser="authUser" @close="showReportModal=false" @sent="onReportSent" />
 
   <!-- Filter slide-over -->
@@ -942,6 +964,90 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+.consultation-card.is-selecting {
+  border-color: #5997ac;
+  box-shadow: 0 0 0 3px rgb(89 151 172 / 22%);
+}
+
+.consultation-card::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+  background: linear-gradient(120deg, transparent 30%, rgb(255 255 255 / 45%) 48%, transparent 65%);
+  transform: translateX(-110%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .consultation-card {
+    transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+  }
+
+  .consultation-avatar,
+  .consultation-select,
+  .consultation-select-arrow {
+    transition: transform 220ms ease, translate 220ms ease, background-color 220ms ease;
+  }
+
+  .consultation-card:focus-within,
+  .consultation-card.is-selecting {
+    transform: translateY(-4px);
+  }
+
+  .consultation-card.is-selecting::after {
+    animation: consultation-shine 620ms ease-out;
+  }
+
+  .consultation-select:active {
+    transform: scale(.97);
+  }
+
+  .consultation-select:focus-visible .consultation-select-arrow {
+    translate: 3px 0;
+  }
+
+  .consultation-select:dir(rtl):focus-visible .consultation-select-arrow {
+    translate: -3px 0;
+  }
+
+  .consultation-bio[open] {
+    animation: consultation-bio-in 200ms ease-out;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .consultation-card:hover {
+    box-shadow: 0 14px 22px -14px rgb(15 23 42 / 32%);
+    transform: translateY(-5px);
+  }
+
+  .consultation-card:hover .consultation-avatar {
+    transform: scale(1.08);
+  }
+
+  .consultation-card:hover::after {
+    animation: consultation-shine 720ms ease-out;
+  }
+
+  .consultation-select:hover .consultation-select-arrow {
+    translate: 3px 0;
+  }
+
+  .consultation-select:dir(rtl):hover .consultation-select-arrow {
+    translate: -3px 0;
+  }
+}
+
+@keyframes consultation-shine {
+  to { transform: translateX(110%); }
+}
+
+@keyframes consultation-bio-in {
+  from { opacity: 0; transform: translateY(8px) scale(.98); }
+  to { opacity: 1; transform: none; }
+}
+
 /* Custom scrollbar for the filter drawer */
 .aenhance-scrollbar {
   scrollbar-width: thin;

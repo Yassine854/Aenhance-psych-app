@@ -127,7 +127,7 @@
     <div class="bg-[#913c53] text-white py-3">
       <div class="max-w-7xl mx-auto px-8">
         <div class="flex flex-col md:flex-row justify-between items-center gap-2 text-base">
-          <p>© 2025 AENHANCE</p>
+          <p>© 2026 AENHANCE</p>
           <p>{{ $t('footer.developedBy') }}: {{ $t('footer.companyName') }}</p>
         </div>
       </div>
@@ -143,7 +143,7 @@ export default {
   components: { Link },
   data() {
     return {
-      whatsAppNumbers: ['21626223193', '97451437854'],
+      whatsAppNumbers: ['21626223193'],
       contactEmail: 'contact@aenhance.tn'
     };
   },

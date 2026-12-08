@@ -1,0 +1,1 @@
+export const PSYCHOLOGIST_BIO_MAX_LENGTH = 200

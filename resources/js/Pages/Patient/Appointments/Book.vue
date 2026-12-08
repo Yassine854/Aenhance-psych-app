@@ -1,4 +1,5 @@
 <script setup>
+import { genderOptionValue } from '@/utils/gender'
 import { catalogLabel } from '@/utils/psychologistCatalog'
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3'
 import { computed, ref, watch } from 'vue'
@@ -353,7 +354,7 @@ function applyPreviousBeneficiary(beneficiary) {
   form.beneficiary_first_name = String(beneficiary.first_name || '')
   form.beneficiary_last_name = String(beneficiary.last_name || '')
   form.beneficiary_date_of_birth = String(beneficiary.date_of_birth || '')
-  form.beneficiary_gender = String(beneficiary.gender || '')
+  form.beneficiary_gender = genderOptionValue(beneficiary.gender, true)
   form.beneficiary_relationship = String(beneficiary.relationship_to_patient || '')
 }
 
@@ -705,8 +706,8 @@ function submit() {
                       <label class="block text-sm font-medium text-gray-700">{{ t('appointment.gender') }}</label>
                       <select v-model="form.beneficiary_gender" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-[#5997ac] focus:ring-[#5997ac]">
                         <option value="">{{ t('appointment.preferNotSay') }}</option>
-                        <option value="female">{{ t('appointment.female') }}</option>
-                        <option value="male">{{ t('appointment.male') }}</option>
+                        <option value="female">{{ t('profile.genderOptions.female') }}</option>
+                        <option value="male">{{ t('profile.genderOptions.male') }}</option>
                         <option value="other">{{ $t('profile.genderOptions.nonSpecific') }}</option>
                       </select>
                       <div v-if="form.errors.beneficiary_gender" class="mt-1 text-sm text-red-600">{{ form.errors.beneficiary_gender }}</div>

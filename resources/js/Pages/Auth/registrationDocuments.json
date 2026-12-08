@@ -1,0 +1,425 @@
+{
+    "fr": {
+        "consent": {
+            "title": "Consentement au traitement des données personnelles et de santé psychologique",
+            "body": [
+                "AEnhance for Psychological Wellbeing SARL collecte et traite vos données personnelles et les informations relatives à votre santé psychologique dans le cadre des services que vous utilisez.",
+                "Ces données servent à gérer votre compte, vos rendez-vous, vos consultations, votre accompagnement psychologique et les fonctionnalités numériques que vous choisissez d’utiliser.",
+                "Le respect de votre vie privée et de la confidentialité de vos informations est au cœur des engagements d’AEnhance. Vos données sont traitées avec soin et font l’objet de mesures de protection adaptées. Seules les personnes habilitées peuvent y accéder, dans le cadre des services qui vous sont proposés. Les modalités de traitement et d’hébergement de vos données sont précisées dans notre politique de confidentialité.",
+                "Vous pouvez exercer vos droits d’accès, de rectification, de retrait du consentement et de suppression, dans les conditions prévues par la législation applicable, en contactant contact@aenhance.tn."
+            ],
+            "privacyLink": "Consulter la politique de confidentialité",
+            "acknowledgement": "J’ai lu et compris les informations ci-dessus, j’ai pris connaissance de la politique de confidentialité et je consens expressément au traitement de mes données personnelles et de santé psychologique pour les finalités indiquées.",
+            "accept": "Accepter et continuer",
+            "decline": "Refuser"
+        },
+        "policy": {
+            "title": "Politique de confidentialité",
+            "subtitle": "Version 1.0 • Site web et application mobile",
+            "sections": [
+                {
+                    "title": "Notre engagement envers votre vie privée",
+                    "paragraphs": [
+                        "Chez AEnhance, nous considérons que le respect de la vie privée, de la dignité et de la confidentialité constitue un élément essentiel de tout accompagnement psychologique.",
+                        "Nous accordons une attention particulière à la protection de vos informations personnelles et de celles relatives à votre santé psychologique, afin de vous offrir un environnement fondé sur la confiance et le respect.",
+                        "La présente politique vous informe, en toute transparence, de la manière dont vos données sont collectées, utilisées, protégées et conservées lorsque vous utilisez notre site internet ou notre application mobile."
+                    ]
+                },
+                {
+                    "title": "Responsable du traitement",
+                    "paragraphs": [
+                        "AEnhance for Psychological Wellbeing SARL",
+                        "Registre national des entreprises : 1869314Y",
+                        "Siège social : Route du 5 Août, rue du 19 Juillet, immeuble Affes, 1er étage, Sfax, Tunisie.",
+                        "Site internet : www.aenhance.tn",
+                        "Adresse électronique : contact@aenhance.tn"
+                    ]
+                },
+                {
+                    "title": "Les informations que nous collectons",
+                    "paragraphs": [
+                        "Selon les services et les fonctionnalités que vous choisissez d’utiliser, nous pouvons être amenés à traiter les catégories d’informations suivantes :",
+                        "Informations personnelles : nom et prénom lorsque demandés, identifiant unique du compte, date de naissance et genre lorsque renseignés, adresse électronique, numéro de téléphone et informations relatives au profil.",
+                        "Accompagnement psychologique : informations communiquées lors des consultations, dossiers et notes cliniques établis par votre psychologue, résultats des évaluations et questionnaires, exercices thérapeutiques et progression, notes personnelles et suivi émotionnel que vous choisissez de renseigner.",
+                        "Utilisation des services : historique des rendez-vous et consultations, informations relatives aux transactions et paiements, préférences d’utilisation et de notification, informations techniques nécessaires au fonctionnement et à la sécurité, communications avec l’assistance.",
+                        "Compagnon numérique : certaines informations issues de vos échanges, de vos préférences et de votre suivi peuvent être traitées et conservées afin d’assurer la continuité et la personnalisation de votre expérience.",
+                        "Les données demandées peuvent varier selon les fonctionnalités utilisées."
+                    ]
+                },
+                {
+                    "title": "Pourquoi utilisons-nous vos informations ?",
+                    "paragraphs": [
+                        "Vos données sont traitées notamment pour créer et gérer votre compte ; faciliter la prise de rendez-vous et l’accès aux consultations ; assurer la continuité de votre accompagnement ; permettre l’utilisation des évaluations, exercices et outils de suivi ; personnaliser les fonctionnalités numériques choisies ; gérer les paiements et opérations administratives ; répondre aux demandes d’assistance ; assurer la sécurité et le fonctionnement des services ; respecter les obligations légales et réglementaires applicables.",
+                        "Le traitement repose sur votre consentement lorsqu’il est requis, ainsi que sur les autres fondements prévus par la législation applicable."
+                    ]
+                },
+                {
+                    "title": "Le compagnon numérique AEnhance",
+                    "paragraphs": [
+                        "Le compagnon numérique est conçu comme un outil complémentaire de soutien au bien-être psychologique. Son utilisation est facultative. Il ne remplace ni une consultation psychologique, ni une évaluation clinique, ni une prise en charge médicale.",
+                        "Les échanges et certaines informations mémorisées peuvent contribuer à personnaliser les interactions et à assurer leur continuité.",
+                        "Le partage d’informations issues de ces échanges avec votre psychologue doit faire l’objet d’un choix spécifique et éclairé de votre part. Le compagnon numérique ne constitue pas un service d’urgence."
+                    ]
+                },
+                {
+                    "title": "Confidentialité et accès à vos données",
+                    "paragraphs": [
+                        "Le respect de votre vie privée et de la confidentialité de vos informations est au cœur des engagements d’AEnhance. Vos données sont traitées avec soin et font l’objet de mesures de protection adaptées à leur nature.",
+                        "L’accès aux informations est limité aux personnes habilitées, selon leurs fonctions et les besoins liés aux services proposés. Les informations relevant de votre accompagnement psychologique sont soumises aux exigences de confidentialité et de secret professionnel applicables.",
+                        "Certaines informations strictement nécessaires peuvent également être traitées par des prestataires techniques intervenant dans le fonctionnement des services ou communiquées lorsque la législation applicable l’exige."
+                    ]
+                },
+                {
+                    "title": "Hébergement et prestataires de services",
+                    "paragraphs": [
+                        "AEnhance s’appuie notamment sur les infrastructures et prestataires suivants :",
+                        "• Contabo : hébergement de la plateforme web sur des serveurs situés en France.",
+                        "• Supabase : base de données et authentification de l’application mobile, avec un hébergement principal à Singapour.",
+                        "• ClicToPay – Société Monétique Tunisie : traitement des opérations de paiement électronique.",
+                        "• Firebase : services techniques liés notamment aux notifications de l’application mobile.",
+                        "D’autres prestataires peuvent intervenir, notamment pour les communications, la visioconférence et les fonctionnalités numériques. Les informations relatives à ces prestataires et aux pays destinataires doivent être précisées avant leur utilisation.",
+                        "Les traitements et transferts internationaux sont soumis aux conditions et autorisations prévues par la législation applicable."
+                    ]
+                },
+                {
+                    "title": "Paiements électroniques",
+                    "paragraphs": [
+                        "Les opérations de paiement sont réalisées par l’intermédiaire des services de paiement électronique intégrés à AEnhance. Les informations nécessaires à la gestion, à la confirmation et au suivi des transactions peuvent être traitées dans ce cadre.",
+                        "Les modalités de traitement des informations bancaires relèvent également des conditions de confidentialité et de sécurité du prestataire de paiement concerné."
+                    ]
+                },
+                {
+                    "title": "Sécurité de vos informations",
+                    "paragraphs": [
+                        "AEnhance met en œuvre des mesures techniques et organisationnelles destinées à protéger vos informations contre les accès non autorisés, les utilisations inappropriées, les modifications et les pertes accidentelles.",
+                        "Ces mesures comprennent notamment des mécanismes d’authentification, de contrôle des accès, de sécurisation des communications et de protection des informations sensibles. Nous accordons une attention continue à leur amélioration, tout en reconnaissant qu’aucun système informatique ne peut garantir une sécurité absolue."
+                    ]
+                },
+                {
+                    "title": "Conservation de vos données",
+                    "paragraphs": [
+                        "Les données personnelles sont conservées selon leur nature, les finalités du traitement et les obligations légales, réglementaires et professionnelles applicables.",
+                        "La suppression d’un compte et la conservation éventuelle de certaines informations cliniques ou administratives répondent à des règles distinctes. Les données ne doivent pas être conservées au-delà des durées légalement justifiées ou autorisées."
+                    ]
+                },
+                {
+                    "title": "Vos droits",
+                    "paragraphs": [
+                        "Dans les conditions prévues par la législation applicable, vous pouvez notamment accéder aux informations vous concernant, demander leur rectification ou mise à jour, demander leur suppression, vous opposer à certains traitements, retirer votre consentement et introduire une réclamation auprès de l’Instance nationale de protection des données personnelles (INPDP).",
+                        "Le retrait du consentement peut limiter l’accès aux fonctionnalités nécessitant le traitement concerné. Pour exercer vos droits ou obtenir des informations complémentaires : contact@aenhance.tn."
+                    ]
+                },
+                {
+                    "title": "Protection des mineurs",
+                    "paragraphs": [
+                        "Une attention particulière est accordée à la protection des informations concernant les enfants et les adolescents. Lorsque les services concernent une personne mineure, le traitement de ses données et le recueil du consentement sont soumis aux conditions légales applicables, notamment celles relatives à l’intervention du représentant légal et aux autorisations requises."
+                    ]
+                },
+                {
+                    "title": "Cookies et données techniques",
+                    "paragraphs": [
+                        "Notre site peut utiliser des cookies et des technologies similaires nécessaires à son fonctionnement, à la gestion des sessions, à la sécurité et à la mémorisation de certaines préférences. Les technologies facultatives, lorsqu’elles sont utilisées, sont soumises aux conditions d’information et de consentement applicables."
+                    ]
+                },
+                {
+                    "title": "Modification de la politique de confidentialité",
+                    "paragraphs": [
+                        "La présente politique peut évoluer afin de tenir compte du développement de nos services, de l’amélioration de nos dispositifs de protection ou des modifications législatives et réglementaires. En cas de modification substantielle, les utilisateurs seront informés et leur consentement sera renouvelé lorsque cela est nécessaire."
+                    ]
+                },
+                {
+                    "title": "Nous contacter",
+                    "paragraphs": [
+                        "Pour toute question relative à votre vie privée, à la confidentialité de vos informations ou à l’exercice de vos droits : contact@aenhance.tn."
+                    ]
+                }
+            ],
+            "footer": [
+                "AEnhance — For Psychological Wellbeing | www.aenhance.tn",
+                "Votre bien-être, votre dignité et le respect de votre vie privée sont au cœur de notre engagement."
+            ]
+        }
+    },
+    "en": {
+        "consent": {
+            "title": "Consent to the processing of personal and psychological health data",
+            "body": [
+                "AEnhance for Psychological Wellbeing SARL collects and processes your personal data and information relating to your psychological health in connection with the services you use.",
+                "These data are used to manage your account, appointments, consultations, psychological support and the digital features you choose to use.",
+                "Respect for your privacy and the confidentiality of your information is central to AEnhance’s commitments. Your data are handled with care and protected by appropriate safeguards. Access is limited to authorised persons for the purposes of the services provided to you. Details of how your data are processed and hosted are set out in our privacy policy.",
+                "You may exercise your rights of access, rectification, withdrawal of consent and deletion, subject to applicable law, by contacting contact@aenhance.tn."
+            ],
+            "privacyLink": "Read the privacy policy",
+            "acknowledgement": "I have read and understood the information above, reviewed the privacy policy and expressly consent to the processing of my personal and psychological health data for the stated purposes.",
+            "accept": "Accept and continue",
+            "decline": "Decline"
+        },
+        "policy": {
+            "title": "Privacy policy",
+            "subtitle": "Version 1.0 • Website and mobile application",
+            "sections": [
+                {
+                    "title": "Our commitment to your privacy",
+                    "paragraphs": [
+                        "At AEnhance, we believe that respect for privacy, dignity and confidentiality is essential to psychological support.",
+                        "We pay particular attention to protecting your personal information and information relating to your psychological health, to offer an environment based on trust and respect.",
+                        "This policy explains transparently how your data are collected, used, protected and retained when you use our website or mobile application."
+                    ]
+                },
+                {
+                    "title": "Data controller",
+                    "paragraphs": [
+                        "AEnhance for Psychological Wellbeing SARL",
+                        "National Business Register: 1869314Y",
+                        "Registered office: Route du 5 Août, rue du 19 Juillet, immeuble Affes, 1st floor, Sfax, Tunisia.",
+                        "Website: www.aenhance.tn",
+                        "Email: contact@aenhance.tn"
+                    ]
+                },
+                {
+                    "title": "Information we collect",
+                    "paragraphs": [
+                        "Depending on the services and features you choose to use, we may process the following categories of information:",
+                        "Personal information: first and last names where requested, unique account identifier, date of birth and gender where provided, email address, phone number and profile information.",
+                        "Psychological support: information shared during consultations, clinical records and notes prepared by your psychologist, assessment and questionnaire results, therapeutic exercises and progress, personal notes and emotional tracking information you choose to provide.",
+                        "Use of services: appointment and consultation history, transaction and payment information, usage and notification preferences, technical information needed for operation and security, communications with support.",
+                        "Digital companion: certain information from your conversations, preferences and tracking may be processed and retained to support continuity and personalisation of your experience.",
+                        "The data requested may vary depending on the features used."
+                    ]
+                },
+                {
+                    "title": "Why we use your information",
+                    "paragraphs": [
+                        "Your data are processed in particular to create and manage your account; facilitate appointments and access to consultations; support continuity of psychological care; enable assessments, exercises and tracking tools; personalise selected digital features; manage payments and administrative operations; respond to support requests; ensure service security and operation; and comply with applicable legal and regulatory obligations.",
+                        "Processing is based on your consent where required and on other grounds provided by applicable law."
+                    ]
+                },
+                {
+                    "title": "The AEnhance digital companion",
+                    "paragraphs": [
+                        "The digital companion is designed as a complementary tool for psychological wellbeing. Its use is optional. It does not replace psychological consultation, clinical assessment or medical care.",
+                        "Conversations and certain stored information may help personalise interactions and support continuity.",
+                        "Sharing information from these conversations with your psychologist must be subject to your specific and informed choice. The digital companion is not an emergency service."
+                    ]
+                },
+                {
+                    "title": "Confidentiality and access to your data",
+                    "paragraphs": [
+                        "Respect for your privacy and the confidentiality of your information is at the heart of AEnhance’s commitments. Your data are handled with care and protected through measures appropriate to their nature.",
+                        "Access is limited to authorised persons according to their duties and the needs of the services provided. Information relating to psychological support is subject to applicable confidentiality and professional secrecy requirements.",
+                        "Strictly necessary information may also be processed by technical service providers supporting our services or disclosed where required by applicable law."
+                    ]
+                },
+                {
+                    "title": "Hosting and service providers",
+                    "paragraphs": [
+                        "AEnhance relies in particular on the following infrastructure and providers:",
+                        "• Contabo: website hosting on servers located in France.",
+                        "• Supabase: mobile application database and authentication infrastructure, primarily hosted in Singapore.",
+                        "• ClicToPay – Société Monétique Tunisie: electronic payment processing.",
+                        "• Firebase: technical services including mobile application notifications.",
+                        "Other providers may be involved, particularly for communications, video consultations and digital features. Information about these providers and destination countries must be specified before their use.",
+                        "International data processing and transfers are subject to the conditions and authorisations required by applicable law."
+                    ]
+                },
+                {
+                    "title": "Electronic payments",
+                    "paragraphs": [
+                        "Payments are made through electronic payment services integrated into AEnhance. Information necessary to manage, confirm and track transactions may be processed for these purposes.",
+                        "The handling of banking information is also subject to the privacy and security terms of the relevant payment provider."
+                    ]
+                },
+                {
+                    "title": "Security of your information",
+                    "paragraphs": [
+                        "AEnhance implements technical and organisational measures intended to protect your information against unauthorised access, misuse, alteration and accidental loss.",
+                        "These include authentication, access controls, communication security and measures to protect sensitive information. We continually seek to improve these safeguards while recognising that no information system can guarantee absolute security."
+                    ]
+                },
+                {
+                    "title": "Data retention",
+                    "paragraphs": [
+                        "Personal data are retained according to their nature, processing purposes and applicable legal, regulatory and professional obligations.",
+                        "Account deletion and any retention of clinical or administrative information are subject to distinct rules. Data must not be retained beyond legally justified or authorised periods."
+                    ]
+                },
+                {
+                    "title": "Your rights",
+                    "paragraphs": [
+                        "Subject to applicable law, you may access information about you, request correction or updating, request deletion, object to certain processing, withdraw consent and lodge a complaint with Tunisia’s National Authority for Personal Data Protection (INPDP).",
+                        "Withdrawing consent may limit access to features requiring the relevant processing. To exercise your rights or obtain further information: contact@aenhance.tn."
+                    ]
+                },
+                {
+                    "title": "Protection of minors",
+                    "paragraphs": [
+                        "Particular attention is paid to protecting information concerning children and adolescents. Where services concern a minor, processing and consent are subject to applicable legal conditions, including those governing the involvement of the legal representative and required authorisations."
+                    ]
+                },
+                {
+                    "title": "Cookies and technical data",
+                    "paragraphs": [
+                        "Our website may use cookies and similar technologies necessary for operation, session management, security and remembering certain preferences. Optional technologies, when used, are subject to applicable information and consent requirements."
+                    ]
+                },
+                {
+                    "title": "Changes to this privacy policy",
+                    "paragraphs": [
+                        "This policy may evolve to reflect service development, improvements to safeguards or legislative and regulatory changes. In the event of material changes, users will be informed and consent will be renewed where necessary."
+                    ]
+                },
+                {
+                    "title": "Contact us",
+                    "paragraphs": [
+                        "For questions about privacy, confidentiality or exercising your rights: contact@aenhance.tn."
+                    ]
+                }
+            ],
+            "footer": [
+                "AEnhance — For Psychological Wellbeing | www.aenhance.tn",
+                "Your wellbeing, dignity and privacy are at the heart of our commitment."
+            ]
+        }
+    },
+    "ar": {
+        "consent": {
+            "title": "الموافقة على معالجة المعطيات الشخصية والمعطيات المتعلقة بالصحة النفسية",
+            "body": [
+                "تقوم شركة AEnhance for Psychological Wellbeing SARL بجمع ومعالجة معطياتكم الشخصية والمعلومات المتعلقة بصحتكم النفسية في إطار الخدمات التي تستخدمونها.",
+                "تُستخدم هذه المعطيات لإدارة حسابكم ومواعيدكم واستشاراتكم ومتابعتكم النفسية والخصائص الرقمية التي تختارون استخدامها.",
+                "إن احترام خصوصيتكم والحفاظ على سرية معلوماتكم في صميم التزامات AEnhance. نتعامل مع معطياتكم بعناية ونتخذ التدابير المناسبة لحمايتها. ويقتصر النفاذ إليها على الأشخاص المخوّل لهم ذلك، في إطار الخدمات المقدمة لكم. وتوضح سياسة الخصوصية الخاصة بنا كيفية معالجة معطياتكم واستضافتها.",
+                "يمكنكم ممارسة حقوق النفاذ إلى معطياتكم وتصحيحها وسحب الموافقة وحذفها وفقاً للتشريع الجاري به العمل، وذلك عبر البريد الإلكتروني contact@aenhance.tn."
+            ],
+            "privacyLink": "الاطلاع على سياسة الخصوصية",
+            "acknowledgement": "أقرّ بأنني قرأت وفهمت المعلومات أعلاه واطّلعت على سياسة الخصوصية، وأوافق صراحة على معالجة معطياتي الشخصية والمعطيات المتعلقة بصحتي النفسية للأغراض المذكورة.",
+            "accept": "الموافقة والمتابعة",
+            "decline": "رفض"
+        },
+        "policy": {
+            "title": "سياسة الخصوصية",
+            "subtitle": "الإصدار 1.0 — الموقع الإلكتروني وتطبيق الهاتف المحمول",
+            "sections": [
+                {
+                    "title": "التزامنا باحترام خصوصيتكم",
+                    "paragraphs": [
+                        "نعتبر في AEnhance أن احترام الخصوصية والكرامة والسرية عنصر أساسي في كل مرافقة نفسية.",
+                        "نولي عناية خاصة لحماية معطياتكم الشخصية والمعطيات المتعلقة بصحتكم النفسية، بهدف توفير بيئة قائمة على الثقة والاحترام.",
+                        "توضح هذه السياسة بكل شفافية كيفية جمع معطياتكم واستخدامها وحمايتها والاحتفاظ بها عند استخدام موقعنا الإلكتروني أو تطبيقنا للهواتف المحمولة."
+                    ]
+                },
+                {
+                    "title": "المسؤول عن معالجة المعطيات",
+                    "paragraphs": [
+                        "شركة AEnhance for Psychological Wellbeing SARL ذات المسؤولية المحدودة",
+                        "رقم السجل الوطني للمؤسسات: 1869314Y",
+                        "المقر الاجتماعي: طريق 5 أوت، نهج 19 جويلية، عمارة عفاس، الطابق الأول، صفاقس، تونس.",
+                        "الموقع الإلكتروني: www.aenhance.tn",
+                        "البريد الإلكتروني: contact@aenhance.tn"
+                    ]
+                },
+                {
+                    "title": "المعطيات التي نجمعها",
+                    "paragraphs": [
+                        "بحسب الخدمات والوظائف التي تختارون استخدامها، قد نعالج الفئات التالية من المعطيات:",
+                        "المعطيات الشخصية: الاسم واللقب عند طلبهما، المعرّف الفريد للحساب، تاريخ الولادة والنوع الاجتماعي عند إدراجهما، البريد الإلكتروني ورقم الهاتف ومعطيات الملف الشخصي.",
+                        "المرافقة النفسية: المعلومات المقدمة أثناء الاستشارات، الملفات والملاحظات السريرية التي يعدّها الأخصائي النفسي، نتائج التقييمات والاستبيانات النفسية، التمارين العلاجية ومعلومات التقدم، والملاحظات الشخصية ومعطيات المتابعة الانفعالية التي تختارون إدراجها.",
+                        "استخدام الخدمات: سجل المواعيد والاستشارات، معطيات المعاملات والمدفوعات، تفضيلات الاستخدام والإشعارات، المعطيات التقنية اللازمة للتشغيل والأمان، والمراسلات مع خدمة الدعم.",
+                        "المرافق الرقمي: قد تتم معالجة بعض المعلومات المستمدة من محادثاتكم وتفضيلاتكم ومتابعتكم والاحتفاظ بها لضمان استمرارية تجربتكم وتخصيصها.",
+                        "قد تختلف المعطيات المطلوبة باختلاف الوظائف المستخدمة."
+                    ]
+                },
+                {
+                    "title": "لماذا نستخدم معطياتكم؟",
+                    "paragraphs": [
+                        "تتم معالجة معطياتكم خصوصاً لإنشاء حسابكم وإدارته؛ وتيسير حجز المواعيد والوصول إلى الاستشارات؛ وضمان استمرارية المرافقة النفسية؛ وإتاحة التقييمات والتمارين وأدوات المتابعة؛ وتخصيص الوظائف الرقمية التي تختارونها؛ وإدارة المدفوعات والإجراءات الإدارية؛ والاستجابة لطلبات الدعم؛ وضمان أمان الخدمات وحسن تشغيلها؛ والامتثال للالتزامات القانونية والترتيبية المعمول بها.",
+                        "تستند المعالجة إلى موافقتكم عندما تكون مطلوبة، وإلى الأسس الأخرى التي ينص عليها التشريع الجاري به العمل."
+                    ]
+                },
+                {
+                    "title": "المرافق الرقمي من AEnhance",
+                    "paragraphs": [
+                        "صُمّم المرافق الرقمي باعتباره أداة تكميلية لدعم الرفاه النفسي. واستخدامه اختياري، ولا يحل محل الاستشارة النفسية أو التقييم السريري أو الرعاية الطبية.",
+                        "يمكن أن تسهم المحادثات وبعض المعلومات المحفوظة في تخصيص التفاعلات وضمان استمراريتها.",
+                        "يجب أن تخضع مشاركة المعلومات المستمدة من هذه المحادثات مع أخصائيكم النفسي لاختيار محدد ومستنير من جانبكم. ولا يُعد المرافق الرقمي خدمة للطوارئ."
+                    ]
+                },
+                {
+                    "title": "سرية معطياتكم والنفاذ إليها",
+                    "paragraphs": [
+                        "إن احترام خصوصيتكم وسرية معلوماتكم في صميم التزامات AEnhance. وتُعالج معطياتكم بعناية وتخضع لتدابير حماية تتناسب مع طبيعتها.",
+                        "يقتصر النفاذ إلى المعلومات على الأشخاص المخوّل لهم ذلك، وفقاً لمهامهم واحتياجات الخدمات المقدمة لكم. وتخضع المعلومات المتعلقة بمرافقتكم النفسية لمتطلبات السرية والسر المهني المعمول بها.",
+                        "قد يعالج مزودو الخدمات التقنية المشاركون في تشغيل خدماتنا بعض المعلومات الضرورية حصراً، أو قد يتم الإفصاح عنها عندما يقتضي التشريع الجاري به العمل ذلك."
+                    ]
+                },
+                {
+                    "title": "استضافة المعطيات ومزودو الخدمات",
+                    "paragraphs": [
+                        "تعتمد AEnhance خصوصاً على البنى التحتية ومزودي الخدمات التاليين:",
+                        "• Contabo: استضافة المنصة الإلكترونية على خوادم موجودة في فرنسا.",
+                        "• Supabase: البنية التحتية لقاعدة بيانات التطبيق والمصادقة على الهوية، باستضافة رئيسية في سنغافورة.",
+                        "• ClicToPay – الشركة التونسية للنقديات: معالجة عمليات الدفع الإلكتروني.",
+                        "• Firebase: خدمات تقنية تشمل خصوصاً إشعارات التطبيق.",
+                        "قد يتدخل مزودون آخرون في تقديم الخدمات، خصوصاً الاتصالات والاستشارات بالفيديو والوظائف الرقمية. ويجب تحديد المعلومات المتعلقة بهؤلاء المزودين والبلدان المتلقية للمعطيات قبل استخدام خدماتهم.",
+                        "تخضع معالجة المعطيات ونقلها إلى الخارج للشروط والتراخيص التي يقتضيها التشريع المعمول به."
+                    ]
+                },
+                {
+                    "title": "الدفع الإلكتروني",
+                    "paragraphs": [
+                        "تُجرى عمليات الدفع بواسطة خدمات الدفع الإلكتروني المدمجة في AEnhance. وقد تتم معالجة المعلومات اللازمة لإدارة المعاملات وتأكيدها ومتابعتها في هذا الإطار.",
+                        "تخضع كيفية معالجة المعلومات البنكية أيضاً لشروط الخصوصية والأمان لدى مزود خدمات الدفع المعني."
+                    ]
+                },
+                {
+                    "title": "أمان معلوماتكم",
+                    "paragraphs": [
+                        "تطبق AEnhance تدابير تقنية وتنظيمية تهدف إلى حماية معلوماتكم من النفاذ غير المصرح به وسوء الاستخدام والتعديل والفقدان العرضي.",
+                        "تشمل هذه التدابير خصوصاً آليات المصادقة على الهوية والتحكم في النفاذ وتأمين الاتصالات وحماية المعلومات الحساسة. ونولي اهتماماً مستمراً لتحسينها، مع الإقرار بأن أي نظام معلوماتي لا يمكنه ضمان أمان مطلق."
+                    ]
+                },
+                {
+                    "title": "الاحتفاظ بمعطياتكم",
+                    "paragraphs": [
+                        "يتم الاحتفاظ بالمعطيات الشخصية بحسب طبيعتها وأغراض معالجتها والالتزامات القانونية والترتيبية والمهنية المعمول بها.",
+                        "يخضع حذف الحساب والاحتفاظ المحتمل ببعض المعلومات السريرية أو الإدارية لقواعد مختلفة. ولا يجوز الاحتفاظ بالمعطيات بعد انقضاء المدد المبررة قانوناً أو المرخص بها."
+                    ]
+                },
+                {
+                    "title": "حقوقكم",
+                    "paragraphs": [
+                        "في إطار الشروط التي ينص عليها التشريع الجاري به العمل، يمكنكم خصوصاً النفاذ إلى المعلومات المتعلقة بكم، وطلب تصحيحها أو تحيينها، وطلب حذفها، والاعتراض على بعض عمليات المعالجة، وسحب موافقتكم، وتقديم شكوى إلى الهيئة الوطنية لحماية المعطيات الشخصية.",
+                        "قد يحد سحب الموافقة من النفاذ إلى الوظائف التي تستلزم معالجة المعطيات المعنية. ولممارسة حقوقكم أو الحصول على معلومات إضافية، يمكنكم مراسلتنا عبر: contact@aenhance.tn."
+                    ]
+                },
+                {
+                    "title": "حماية القاصرين",
+                    "paragraphs": [
+                        "نولي عناية خاصة لحماية المعلومات المتعلقة بالأطفال والمراهقين. وعندما تتعلق الخدمات بشخص قاصر، تخضع معالجة معطياته والحصول على الموافقة للشروط القانونية المعمول بها، ولا سيما ما يتعلق بتدخل الممثل القانوني والتراخيص المطلوبة."
+                    ]
+                },
+                {
+                    "title": "ملفات تعريف الارتباط والمعطيات التقنية",
+                    "paragraphs": [
+                        "قد يستخدم موقعنا ملفات تعريف الارتباط وتقنيات مماثلة لازمة للتشغيل وإدارة الجلسات والأمان وتذكر بعض التفضيلات. وتخضع التقنيات الاختيارية، عند استخدامها، لشروط الإعلام والموافقة المعمول بها."
+                    ]
+                },
+                {
+                    "title": "تعديل سياسة الخصوصية",
+                    "paragraphs": [
+                        "قد تتطور هذه السياسة لمواكبة تطوير خدماتنا وتحسين تدابير الحماية أو التغييرات التشريعية والترتيبية. وفي حال إجراء تعديلات جوهرية، سيتم إعلام المستخدمين وتجديد موافقتهم عند الاقتضاء."
+                    ]
+                },
+                {
+                    "title": "الاتصال بنا",
+                    "paragraphs": [
+                        "لأي سؤال يتعلق بخصوصيتكم أو سرية معلوماتكم أو ممارسة حقوقكم، يرجى مراسلتنا عبر: contact@aenhance.tn."
+                    ]
+                }
+            ],
+            "footer": [
+                "AEnhance — For Psychological Wellbeing | www.aenhance.tn",
+                "إن رفاهكم وكرامتكم واحترام خصوصيتكم في صميم التزامنا."
+            ]
+        }
+    }
+}

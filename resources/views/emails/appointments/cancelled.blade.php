@@ -1,5 +1,5 @@
 <!doctype html>
-<html>
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->isLocale('ar') ? 'rtl' : 'ltr' }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -19,34 +19,39 @@
 <body>
   <div class="container">
     <div class="header">
-      <p class="title">Appointment Cancelled</p>
-      <p class="subtitle">We're sorry — an appointment has been cancelled.</p>
+      <p class="title">{{ __('mail.appointments.cancelled.title') }}</p>
+      <p class="subtitle">{{ __('mail.appointments.cancelled.subtitle') }}</p>
     </div>
     <div class="body">
-      <p>Hi {{ $recipient->name }},</p>
-      <p>We wanted to let you know that <strong>appointment #{{ $appointment->id }}</strong> with <strong>{{ $counterpart->name }}</strong> has been cancelled.</p>
+      <p>{{ __('mail.appointments.cancelled.greeting', ['name' => $recipient->name]) }}</p>
+      <p>{{ __('mail.appointments.cancelled.body', ['id' => $appointment->id, 'counterpart' => $counterpart->name]) }}</p>
 
       <div class="meta">
-        <p><span class="label">Appointment for:</span> {{ $attendeeName ?? ($appointment->patient->name ?? 'The patient') }}</p>
-        <p><span class="label">Booking details:</span> {{ $bookingContext ?: 'Booked for the patient account owner.' }}</p>
-        <p><span class="label">When:</span>
+        <p><span class="label">{{ __('mail.appointments.attendee') }}</span> {{ $attendeeName }}</p>
+        <p><span class="label">{{ __('mail.appointments.booking_details') }}</span> {{ $bookingContext ?: __('mail.appointments.booked_for_self') }}</p>
+        <p><span class="label">{{ __('mail.appointments.time') }}</span>
         @if($start)
-          {{ $start->format('l, j M Y H:i') }} - {{ $end ? $end->format('H:i') : '' }}
+          {{ $start->locale(app()->getLocale())->translatedFormat('l, j M Y H:i') }} - {{ $end ? $end->format('H:i') : '' }}
         @else
-          To be decided
+          {{ __('mail.appointments.undecided') }}
         @endif
         </p>
         @if(!empty($appointment->cancellation_reason))
-          <p><span class="label">Reason:</span> {{ $appointment->cancellation_reason }}</p>
+          <p><span class="label">{{ __('mail.appointments.cancelled.reason') }}</span> {{ $appointment->cancellation_reason }}</p>
         @endif
-        <p><span class="label">Cancelled by:</span> {{ $appointment->canceled_by ?? 'Unknown' }}</p>
+        <p><span class="label">{{ __('mail.appointments.cancelled.cancelled_by') }}</span> {{ match ($appointment->canceled_by) {
+          'patient' => __('mail.appointments.role_patient'),
+          'psychologist' => __('mail.appointments.role_psychologist'),
+          'admin' => __('mail.appointments.role_admin'),
+          default => __('mail.appointments.unknown'),
+        } }}</p>
       </div>
 
-      <p>If this cancellation was a mistake or you'd like to reschedule, please visit the appointment page or contact support.</p>
-      <p><a class="button" href="{{ config('app.url') }}">Open App</a></p>
+      <p>{{ __('mail.appointments.cancelled.reschedule') }}</p>
+      <p><a class="button" href="{{ config('app.url') }}">{{ __('mail.appointments.cancelled.open_app') }}</a></p>
     </div>
     <div class="footer">
-      <p>Thanks,<br>{{ config('app.name') }} team</p>
+      <p>{{ __('mail.appointments.cancelled.thanks') }}<br>{{ __('mail.appointments.cancelled.team', ['app' => config('app.name')]) }}</p>
     </div>
   </div>
 </body>

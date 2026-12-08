@@ -4,20 +4,34 @@ import InputLabel from '@/Components/InputLabel.vue'
 import TextInput from '@/Components/TextInput.vue'
 import InputError from '@/Components/InputError.vue'
 import PrimaryButton from '@/Components/PrimaryButton.vue'
-import { Head, useForm, usePage, Link } from '@inertiajs/vue3'
+import { Head, useForm, usePage, Link, router } from '@inertiajs/vue3'
 import { computed, ref, watch, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Swal from 'sweetalert2'
+import consentManagementCopy from './consentManagementCopy'
+import Consent from './Consent.vue'
 
 const { t, locale } = useI18n()
+const consentCopy = computed(() => consentManagementCopy[locale.value] ?? consentManagementCopy.fr)
 
-defineProps({
+const props = defineProps({
   canLogin: Boolean,
   canRegister: Boolean,
   authUser: Object,
   mustVerifyEmail: Boolean,
   status: String,
+  consent: Object,
 })
+
+const consentLink = ref(null)
+
+watch(() => props.consent, (consent, previous) => {
+  if (!consent && previous) consentLink.value?.$el.focus({ preventScroll: true })
+}, { flush: 'post' })
+
+function closeConsent() {
+  router.get(route('patient.account'), {}, { preserveState: true, preserveScroll: true, replace: true })
+}
 
 const page = usePage()
 const user = computed(() => page.props?.auth?.user)
@@ -377,9 +391,27 @@ watch(() => Object.keys(passwordForm.errors).length, (errorCount, oldErrorCount)
             </form>
           </div>
         </div>
+
+        <section class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-lg">
+          <div class="flex items-center gap-3 bg-gradient-to-r from-[#5997ac] to-[#7ba8b7] px-6 py-4">
+            <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white/20 text-white">
+              <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 3 20 6v5c0 5-3 8-8 10-5-2-8-5-8-10V6z" />
+              </svg>
+            </span>
+            <h2 class="text-lg font-semibold text-white">{{ consentCopy.privacy }}</h2>
+          </div>
+          <div class="p-6 sm:p-8">
+            <Link ref="consentLink" :href="route('patient.consent')" preserve-state preserve-scroll aria-haspopup="dialog" class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-gradient-to-r from-[#af5166] to-[#a54f6a] px-5 py-2 text-sm font-medium text-white shadow-sm hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#af5166]">
+              {{ consentCopy.title }}
+              <span aria-hidden="true">{{ locale === 'ar' ? '←' : '→' }}</span>
+            </Link>
+          </div>
+        </section>
       </div>
     </div>
   </div>
+  <Consent v-if="consent" v-bind="consent" @close="closeConsent" />
 </template>
 
 <style scoped>

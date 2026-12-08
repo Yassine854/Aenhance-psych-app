@@ -18,6 +18,7 @@ class AppointmentConfirmedMail extends Mailable
         public User $recipient,
         public User $counterpart
     ) {
+        $this->locale($recipient->locale ?? 'fr');
     }
 
     public function build(): self
@@ -28,7 +29,7 @@ class AppointmentConfirmedMail extends Mailable
         $bookingContext = $this->bookingContext();
 
         return $this
-            ->subject('Appointment confirmed #'.$this->appointment->id)
+            ->subject(__('mail.appointments.confirmed.subject', ['id' => $this->appointment->id]))
             ->view('emails.appointments.confirmed')
             ->with([
                 'appointment' => $this->appointment,
@@ -67,15 +68,15 @@ class AppointmentConfirmedMail extends Mailable
         $dtStart = $start->format('Ymd\\THis\\Z');
         $dtEnd = $end->format('Ymd\\THis\\Z');
 
-        $summary = $this->escapeIcsText('Therapy appointment confirmed');
+        $summary = $this->escapeIcsText(__('mail.appointments.confirmed.title'));
         $description = $this->escapeIcsText(
-            'Appointment #'.$this->appointment->id.
-            ' with '.$this->counterpart->name.
-            '. Appointment for '.$this->attendeeName().
-            ($this->bookingContext() ? '. '.$this->bookingContext() : '').
-            ' Please join on time.'
+            __('mail.appointments.confirmed.calendar_description', [
+                'id' => $this->appointment->id,
+                'name' => $this->counterpart->name,
+                'attendee' => $this->attendeeName(),
+            ]).($this->bookingContext() ? ' '.$this->bookingContext() : '')
         );
-        $location = $this->escapeIcsText('Online / '.$appUrl);
+        $location = $this->escapeIcsText(__('mail.appointments.online', ['url' => $appUrl]));
         $recipientName = $this->escapeIcsText((string) $this->recipient->name);
         $recipientEmail = trim((string) ($this->recipient->email ?? ''));
 
@@ -101,7 +102,7 @@ class AppointmentConfirmedMail extends Mailable
             'SEQUENCE:0',
             'BEGIN:VALARM',
             'ACTION:DISPLAY',
-            'DESCRIPTION:'.$this->escapeIcsText('Reminder: therapy appointment starts in 30 minutes.'),
+            'DESCRIPTION:'.$this->escapeIcsText(__('mail.appointments.confirmed.calendar_reminder')),
             'TRIGGER:-PT30M',
             'END:VALARM',
             'END:VEVENT',
@@ -129,7 +130,7 @@ class AppointmentConfirmedMail extends Mailable
             }
         }
 
-        return (string) ($this->appointment->patient?->name ?: 'the patient');
+        return (string) ($this->appointment->patient?->name ?: __('mail.appointments.patient'));
     }
 
     private function bookingContext(): ?string
@@ -139,11 +140,11 @@ class AppointmentConfirmedMail extends Mailable
             return null;
         }
 
-        $patientName = (string) ($this->appointment->patient?->name ?: 'the patient');
+        $patientName = (string) ($this->appointment->patient?->name ?: __('mail.appointments.patient'));
         $relationship = trim((string) ($beneficiary->relationship_to_patient ?? ''));
 
         return $relationship !== ''
-            ? 'Booked by '.$patientName.' for their '.$relationship.'.'
-            : 'Booked by '.$patientName.' for another person.';
+            ? __('mail.appointments.booked_for_relation', ['name' => $patientName, 'relationship' => $relationship])
+            : __('mail.appointments.booked_for_other', ['name' => $patientName]);
     }
 }
