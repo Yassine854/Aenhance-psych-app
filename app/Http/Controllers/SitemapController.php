@@ -2,39 +2,25 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Blog;
-use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class SitemapController extends Controller
 {
-    public function index(Request $request)
+    public function index(): Response
     {
-        $urls = [
-            url('/'),
-            url('/blogs'),
-            url('/ressources'),
-            url('/services'),
-        ];
-
-        try {
-            $blogs = Blog::whereNotNull('published_at')->orderBy('published_at', 'desc')->get(['slug']);
-            foreach ($blogs as $b) {
-                $urls[] = url('/blogs/' . $b->slug);
-            }
-        } catch (\Throwable $e) {
-            // If Blog model/table isn't available at runtime, skip listing posts.
-        }
-
         $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
         $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
-        foreach ($urls as $u) {
-            $xml .= "  <url>\n";
-            $xml .= "    <loc>" . e($u) . "</loc>\n";
-            $xml .= "    <changefreq>weekly</changefreq>\n";
-            $xml .= "  </url>\n";
-        }
-        $xml .= "</urlset>";
 
-        return response($xml, 200)->header('Content-Type', 'application/xml');
+        foreach (array_keys(config('seo.pages')) as $routeName) {
+            $xml .= '  <url><loc>' . e(route($routeName)) . "</loc></url>\n";
+        }
+
+        return response($xml . "</urlset>\n")->header('Content-Type', 'application/xml; charset=UTF-8');
+    }
+
+    public function robots(): Response
+    {
+        return response("User-agent: *\nDisallow:\nSitemap: " . route('sitemap') . "\n")
+            ->header('Content-Type', 'text/plain; charset=UTF-8');
     }
 }

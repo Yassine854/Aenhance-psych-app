@@ -36,7 +36,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <Head title="Terms and Conditions - AEnhance" />
+  <Head :title="t('pageTitles.terms')" />
 
   <Navbar 
     :canLogin="canLogin" 

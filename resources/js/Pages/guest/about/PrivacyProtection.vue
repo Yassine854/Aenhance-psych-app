@@ -18,7 +18,7 @@ const policy = computed(() => documents[documentLanguage.value].policy);
 </script>
 
 <template>
-  <Head :title="policy.title" />
+  <Head :title="t('pageTitles.privacy')" />
 
   <Navbar 
     :canLogin="canLogin" 

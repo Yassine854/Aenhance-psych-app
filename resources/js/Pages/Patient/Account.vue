@@ -183,7 +183,7 @@ watch(() => Object.keys(passwordForm.errors).length, (errorCount, oldErrorCount)
 </script>
 
 <template>
-  <Head :title="`${t('account.title')} - AEnhance`" />
+  <Head :title="t('account.title')" />
 
   <Navbar
     :canLogin="canLogin"

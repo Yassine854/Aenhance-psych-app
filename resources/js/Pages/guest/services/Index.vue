@@ -33,7 +33,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <Head :title="`${t('services.banner.title')} - AEnhance`" />
+  <Head :title="t('pageTitles.services')" />
 
   <Navbar :canLogin="canLogin" :canRegister="canRegister" :authUser="authUser" />
 

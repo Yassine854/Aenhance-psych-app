@@ -74,7 +74,7 @@ onMounted(() => {
 </script>
 
 <template>
-    <Head title="Who We Are - AEnhance" />
+    <Head :title="t('pageTitles.whoWeAre')" />
 
     <Navbar
         :canLogin="canLogin"

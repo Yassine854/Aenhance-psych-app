@@ -45,7 +45,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <Head title="FAQ - AEnhance" />
+  <Head :title="t('pageTitles.faq')" />
 
   <Navbar 
     :canLogin="canLogin" 

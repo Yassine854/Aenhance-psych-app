@@ -36,7 +36,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <Head title="Telemental Health - AEnhance" />
+  <Head :title="t('pageTitles.telementalHealth')" />
 
   <Navbar 
     :canLogin="canLogin" 

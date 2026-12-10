@@ -232,7 +232,7 @@ function iconPath(icon) {
 </script>
 
 <template>
-	<Head :title="`${t('ourCareTeam.banner.title')} - AEnhance`" />
+	<Head :title="t('pageTitles.careTeam')" />
 
 	<Navbar :canLogin="canLogin" :canRegister="canRegister" :authUser="authUser" />
 

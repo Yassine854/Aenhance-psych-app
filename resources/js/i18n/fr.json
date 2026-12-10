@@ -1,4 +1,17 @@
 {
+  "pageTitles": {
+    "telementalHealth": "Soins de santé mentale en ligne",
+    "whoWeAre": "À propos de nous",
+    "careTeam": "Notre équipe de soins",
+    "joinOurTeam": "Rejoindre notre équipe",
+    "terms": "Conditions générales",
+    "privacy": "Politique de confidentialité",
+    "faq": "Questions fréquentes",
+    "services": "Nos services",
+    "consultation": "Consultations psychologiques en ligne",
+    "blog": "Blog sur la santé mentale",
+    "resources": "Ressources en santé mentale"
+  },
   "catalog": {
     "specialisations": "Spécialisations",
     "specialisationHelp": "Sélectionnez le ou les parcours correspondant à votre formation diplômante.",

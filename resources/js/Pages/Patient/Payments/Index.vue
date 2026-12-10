@@ -131,7 +131,7 @@ function paymentStatusLabel(status) {
 </script>
 
 <template>
-  <Head :title="`${t('payments.title')} - AEnhance`" />
+  <Head :title="t('payments.title')" />
 
   <Navbar :canLogin="canLogin" :canRegister="canRegister" :authUser="authUser" />
 

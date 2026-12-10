@@ -1,4 +1,17 @@
 {
+  "pageTitles": {
+    "telementalHealth": "Online Mental Health Care",
+    "whoWeAre": "About Us",
+    "careTeam": "Our Care Team",
+    "joinOurTeam": "Join Our Team",
+    "terms": "Terms and Conditions",
+    "privacy": "Privacy Policy",
+    "faq": "Frequently Asked Questions",
+    "services": "Our Services",
+    "consultation": "Online Psychological Consultations",
+    "blog": "Mental Health Blog",
+    "resources": "Mental Health Resources"
+  },
   "catalog": {
     "specialisations": "Specializations",
     "specialisationHelp": "Select the program or programs that match your degree qualifications.",

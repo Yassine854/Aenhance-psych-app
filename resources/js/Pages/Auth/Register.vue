@@ -632,7 +632,7 @@ const submit = async (consentLanguage = null) => {
                     aria-label="Go to home"
                     title="Home"
                 >
-                    <img src="/storage/aenhance.svg" alt="AEfhance" class="h-14 sm:h-16 w-auto object-contain" />
+                    <img src="/storage/aenhance.svg" alt="AEnhance" class="h-14 sm:h-16 w-auto object-contain" />
                 </Link>
                 <AuthLanguageSelector />
             </div>

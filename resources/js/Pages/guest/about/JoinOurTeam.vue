@@ -79,7 +79,7 @@ const ctaLabel = computed(() => {
 </script>
 
 <template>
-	<Head :title="`${t('joinOurTeamPage.banner.title')} - AEnhance`" />
+	<Head :title="t('pageTitles.joinOurTeam')" />
 
 	<Navbar :canLogin="canLogin" :canRegister="canRegister" :authUser="authUser" />
 

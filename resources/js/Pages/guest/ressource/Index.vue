@@ -98,7 +98,7 @@ function selectRessource(ressourceId) {
 </script>
 
 <template>
-  <Head :title="`${t('ressources.banner.title')} - AEnhance`" />
+  <Head :title="t('pageTitles.resources')" />
 
   <Navbar
     :canLogin="canLogin"

@@ -317,7 +317,7 @@ watch(() => Object.keys(form.errors).length, (errorCount, oldErrorCount) => {
 </script>
 
 <template>
-  <Head :title="`${t('profile.title')} - AEnhance`" />
+  <Head :title="t('profile.title')" />
 
   <Navbar
     :canLogin="canLogin"

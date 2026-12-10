@@ -1,11 +1,23 @@
 <?php
 
 return [
-    'site_name' => env('APP_NAME', 'Laravel'),
-    'title' => env('SEO_TITLE', env('APP_NAME', 'Laravel')),
-    'description' => env('SEO_DESCRIPTION', 'Professional mental health support and online appointments.'),
-    'image' => env('SEO_IMAGE', '/images/aenhance-og.png'),
+    'site_name' => 'AENHANCE',
+    'image' => env('SEO_IMAGE', 'Aenhance.png'),
     'twitter' => [
         'site' => env('SEO_TWITTER_HANDLE', ''),
+    ],
+    'pages' => [
+        'home' => 'home',
+        'telemental-health' => 'telementalHealth',
+        'who-we-are' => 'whoWeAre',
+        'our-care-team' => 'careTeam',
+        'join-our-team' => 'joinOurTeam',
+        'terms-conditions' => 'terms',
+        'privacy-protection' => 'privacy',
+        'faq' => 'faq',
+        'services.index' => 'services',
+        'services.consultation' => 'consultation',
+        'blogs.index' => 'blog',
+        'ressources.index' => 'resources',
     ],
 ];

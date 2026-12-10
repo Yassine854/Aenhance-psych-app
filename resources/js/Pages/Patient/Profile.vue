@@ -214,7 +214,7 @@ async function submit() {
 </script>
 
 <template>
-  <Head :title="`${t('profile.title')} - AEnhance`" />
+  <Head :title="t('profile.title')" />
 
   <Navbar
     :canLogin="canLogin"

@@ -98,7 +98,7 @@ function selectBlog(id) {
 </script>
 
 <template>
-  <Head :title="`${t('blogs.banner.title')} - AEnhance`" />
+  <Head :title="t('pageTitles.blog')" />
 
   <Navbar
     :canLogin="canLogin"

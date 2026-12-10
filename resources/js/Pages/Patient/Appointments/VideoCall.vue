@@ -1,5 +1,5 @@
 <template>
-  <Head :title="`${t('videoCall.title')} - AEnhance`" />
+  <Head :title="t('videoCall.title')" />
 
   <Navbar :canLogin="canLogin" :canRegister="canRegister" :authUser="authUser" />
 

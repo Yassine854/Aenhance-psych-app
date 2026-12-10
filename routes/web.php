@@ -149,6 +149,7 @@ Route::get('/ressources', [GuestRessourceController::class, 'index'])->name('res
 
 // Sitemap (public)
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
 
 
 Route::get('/test-cloudinary', function () {

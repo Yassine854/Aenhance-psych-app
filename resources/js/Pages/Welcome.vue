@@ -1,7 +1,6 @@
 <template>
   <div class="overflow-x-hidden">
-    <Head title="Telemental Health - AEfhance">
-    </Head>
+    <Head title="AENHANCE" />
 
     <Navbar 
       :canLogin="canLogin" 

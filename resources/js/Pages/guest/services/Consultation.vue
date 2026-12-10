@@ -524,7 +524,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <Head :title="`${t('services.consultation.banner.title')} - AEnhance`" />
+  <Head :title="t('pageTitles.consultation')" />
 
   <Navbar :canLogin="canLogin" :canRegister="canRegister" :authUser="authUser" />
 
