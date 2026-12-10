@@ -1,7 +1,7 @@
 @php
     $routeName = request()->route()?->getName();
-    $pageKey = config('seo.pages')[$routeName] ?? null;
-    $siteName = config('seo.site_name');
+    $pageKey = \App\Support\PublicSeoPages::TITLES[$routeName] ?? null;
+    $siteName = 'AENHANCE';
     $locale = app()->getLocale();
     $title = $siteName;
 

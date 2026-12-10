@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Support\PublicSeoPages;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
@@ -35,10 +37,16 @@ class SeoTest extends TestCase
 
     public function test_sitemap_lists_the_public_routes_and_robots_advertises_it(): void
     {
+        config(['seo.pages' => null]);
+        $this->assertNotContains(
+            StartSession::class,
+            app('router')->gatherRouteMiddleware(Route::getRoutes()->getByName('sitemap'))
+        );
+
         $response = $this->get('/sitemap.xml')->assertOk();
         $xml = simplexml_load_string($response->getContent());
 
-        $routes = array_keys(config('seo.pages'));
+        $routes = array_keys(PublicSeoPages::TITLES);
         $this->assertContains('services.consultation', $routes);
         $this->assertContains('our-care-team', $routes);
         $this->assertCount(count($routes), $xml->url);

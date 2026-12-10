@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\PublicSeoPages;
 use Illuminate\Http\Response;
 
 class SitemapController extends Controller
@@ -11,7 +12,7 @@ class SitemapController extends Controller
         $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
         $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
 
-        foreach (array_keys(config('seo.pages')) as $routeName) {
+        foreach (array_keys(PublicSeoPages::TITLES) as $routeName) {
             $xml .= '  <url><loc>' . e(route($routeName)) . "</loc></url>\n";
         }
 

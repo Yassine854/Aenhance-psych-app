@@ -148,8 +148,10 @@ Route::get('/blogs', [GuestBlogController::class, 'index'])->name('blogs.index')
 Route::get('/ressources', [GuestRessourceController::class, 'index'])->name('ressources.index');
 
 // Sitemap (public)
-Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
-Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
+Route::withoutMiddleware('web')->group(function () {
+    Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+    Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
+});
 
 
 Route::get('/test-cloudinary', function () {
