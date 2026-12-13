@@ -10,8 +10,11 @@ class Payment extends Model
 {
     use HasFactory;
 
+    protected $hidden = ['checkout_url'];
+
     protected $casts = [
         'paid_at' => 'datetime',
+        'checkout_url' => 'encrypted',
     ];
 
     protected $fillable = [
@@ -19,6 +22,8 @@ class Payment extends Model
         'amount',
         'currency',
         'transaction_id',
+        'gateway_order_number',
+        'checkout_url',
         'provider',
         'status',
         'payment_method',

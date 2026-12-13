@@ -540,6 +540,37 @@ class AppointmentController extends Controller
             return in_array($normalized, ['en', 'fr', 'ar']) ? $normalized : 'en';
         })();
 
+        // Reserve the appointment before contacting the gateway. A lost response
+        // must be reconciled against this order before creating another one.
+        [$payment, $created] = DB::transaction(function () use ($appointment, $orderNumber) {
+            $locked = Appointment::lockForUpdate()->findOrFail($appointment->id);
+            if ($locked->status !== 'pending' || $locked->price != $appointment->price
+                || $locked->currency !== $appointment->currency) {
+                return [null, false];
+            }
+            $existing = Payment::where('appointment_id', $locked->id)
+                ->whereIn('status', ['paid', 'pending'])->latest('id')->lockForUpdate()->first();
+            if ($existing) {
+                return [$existing, false];
+            }
+            return [Payment::create([
+                'appointment_id' => $locked->id,
+                'amount' => $locked->price,
+                'currency' => $locked->currency ?: 'TND',
+                'provider' => 'clictopay',
+                'gateway_order_number' => $orderNumber,
+                'status' => 'pending',
+            ]), true];
+        });
+        if (! $created) {
+            if ($payment?->status === 'pending' && $payment->provider === 'clictopay'
+                && $payment->amount == $appointment->price && $payment->currency === $appointment->currency
+                && $payment->checkout_url) {
+                return Inertia::location($payment->checkout_url);
+            }
+            return back()->withErrors(['payment' => 'Payment already registered or awaiting verification.']);
+        }
+
         try {
             $currency = (string) ($appointment->currency ?: 'TND');
 
@@ -556,7 +587,7 @@ class AppointmentController extends Controller
             ]);
         } catch (\Throwable $e) {
             return redirect()->back()->withErrors([
-                'payment' => 'Could not start ClickToPay payment: '.$e->getMessage(),
+                'payment' => 'Payment registration could not be verified. Please contact support.',
             ]);
         }
 
@@ -564,49 +595,11 @@ class AppointmentController extends Controller
         $formUrl = $result['formUrl'] ?? null;
         $gatewayOrderId = $result['orderId'] ?? null;
 
-        if (! $formUrl || ($errorCode !== null && (string) $errorCode !== '0')) {
+        if (! $gatewayOrderId || ! $formUrl || ($errorCode !== null && (string) $errorCode !== '0')) {
             $msg = (string) ($result['errorMessage'] ?? 'Payment registration failed.');
             return redirect()->back()->withErrors([
                 'payment' => $msg,
             ]);
-        }
-
-        // Create/update a pending payment record (we will mark it paid on return).
-        $payment = Payment::query()
-            ->where('appointment_id', $appointment->id)
-            ->latest('id')
-            ->first();
-
-        $payload = [
-            'appointment_id' => $appointment->id,
-            'amount' => $appointment->price,
-            'currency' => (string) ($appointment->currency ?: 'TND'),
-            'provider' => 'clictopay',
-            'status' => 'pending',
-            'transaction_id' => $gatewayOrderId ?: null,
-        ];
-
-        if ($payment) {
-            if (strtolower((string) $payment->status) !== 'paid') {
-                $payment->update($payload);
-            }
-        } else {
-            Payment::create($payload);
-        }
-
-        if ($testNo !== '') {
-            \Illuminate\Support\Facades\Log::info('ClickToPay test case selected', [
-                'appointment_id' => $appointment->id,
-                'test_no' => $testNo,
-                'orderNumber' => $orderNumber,
-            ]);
-        }
-
-        // Log full ClickToPay response for diagnostics.
-        try {
-            Log::debug('ClickToPay register response', $result);
-        } catch (\Throwable $_) {
-            // ignore logging errors
         }
 
         // Temporary normalization: if ClickToPay returned a mobile_payment HTML without
@@ -619,9 +612,10 @@ class AppointmentController extends Controller
                 $parts = explode('?', $formUrl, 2);
                 $path = rtrim($parts[0], '.html').'_'.$language.'.html';
                 $normalizedFormUrl = $path . (isset($parts[1]) ? '?' . $parts[1] : '');
-                Log::warning('ClickToPay formUrl missing language suffix; normalized', ['original' => $formUrl, 'normalized' => $normalizedFormUrl, 'language' => $language]);
             }
         }
+
+        $payment->update(['transaction_id' => $gatewayOrderId, 'checkout_url' => $normalizedFormUrl]);
 
         // Tell Inertia to do a full redirect to the external gateway page.
         return Inertia::location($normalizedFormUrl);
@@ -660,7 +654,7 @@ class AppointmentController extends Controller
             $status = $client->getOrderStatusExtended($orderId);
         } catch (\Throwable $e) {
             return redirect()->route('patient.appointments')->withErrors([
-                'payment' => 'Could not verify payment status: '.$e->getMessage(),
+                'payment' => 'Could not verify payment status. Please try again later.',
             ]);
         }
 
@@ -675,105 +669,36 @@ class AppointmentController extends Controller
         $actionCodeStr = $actionCode === null ? null : (string) $actionCode;
         $errorCodeStr = $errorCode === null ? null : (string) $errorCode;
 
-        $approvalCode = (string) (
-            $status['cardAuthInfo']['approvalCode']
-                ?? $status['CardAuthInfo']['approvalCode']
-                ?? ''
-        );
-
-        $gatewayOrderNumber = (string) (
-            $status['orderNumber']
-                ?? $status['OrderNumber']
-                ?? ''
-        );
-        $cardPanMasked = (string) (
-            $status['cardAuthInfo']['pan']
-                ?? $status['CardAuthInfo']['pan']
-                ?? ''
-        );
-        $cardExpiration = (string) (
-            $status['cardAuthInfo']['expiration']
-                ?? $status['CardAuthInfo']['expiration']
-                ?? ''
-        );
-
-        $testNoFromOrder = '';
-        if ($gatewayOrderNumber !== '' && preg_match('/-T(\d{4})-/', $gatewayOrderNumber, $m)) {
-            $testNoFromOrder = (string) $m[1];
-        }
-
-        Log::info('ClickToPay verification response', [
-            'appointment_id' => $appointment->id,
-            'orderId' => $orderId,
-            'orderNumber' => $gatewayOrderNumber !== '' ? $gatewayOrderNumber : null,
-            'test_no' => $testNoFromOrder !== '' ? $testNoFromOrder : null,
-            'orderStatus' => $orderStatusStr,
-            'actionCode' => $actionCodeStr,
-            'errorCode' => $errorCodeStr,
-            'approvalCode_present' => $approvalCode !== '',
-            'card_pan_masked' => $cardPanMasked !== '' ? $cardPanMasked : null,
-            'card_expiration' => $cardExpiration !== '' ? $cardExpiration : null,
-            'actionCodeDescription' => $status['actionCodeDescription'] ?? ($status['ActionCodeDescription'] ?? null),
-            'errorMessage' => $status['errorMessage'] ?? ($status['ErrorMessage'] ?? null),
-        ]);
-
-        $classification = 'unknown';
-        if ($orderStatusStr === '2' && $actionCodeStr === '0') {
-            $classification = 'authorized';
-        } elseif ($orderStatusStr === '6') {
-            $classification = 'authorization_refused';
-        } elseif ($actionCodeStr !== null && $actionCodeStr !== '0') {
-            $classification = 'declined_action_code_'.$actionCodeStr;
-        }
-
-        Log::info('ClickToPay transaction classification', [
-            'appointment_id' => $appointment->id,
-            'orderId' => $orderId,
-            'classification' => $classification,
-        ]);
-
-        // IMPORTANT: do NOT treat a missing actionCode as success.
+        $gatewayOrderNumber = (string) ($status['orderNumber'] ?? $status['OrderNumber'] ?? '');
         // Declines (e.g. wrong CVV2) can still redirect to returnUrl, so we must verify actionCode == 0.
         // Per manual: orderStatus 2 = deposited successfully.
         $isPaid = ($orderStatusStr === '2')
             && ($actionCodeStr === '0')
             && ($errorCodeStr === null || $errorCodeStr === '0');
 
-        Log::info('ClickToPay paid decision', [
-            'appointment_id' => $appointment->id,
-            'orderId' => $orderId,
-            'isPaid' => $isPaid,
-        ]);
+        $pendingPayment = Payment::where('appointment_id', $appointment->id)
+            ->where('provider', 'clictopay')->where('transaction_id', $orderId)->latest('id')->first();
 
-        $gatewayMessage = (string) (
-            $status['actionCodeDescription']
-                ?? $status['ActionCodeDescription']
-                ?? $status['ErrorMessage']
-                ?? $status['errorMessage']
-                ?? ''
-        );
+        if (! $pendingPayment || $pendingPayment->transaction_id !== $orderId
+            || ($pendingPayment->gateway_order_number
+                ? $gatewayOrderNumber !== $pendingPayment->gateway_order_number
+                : ! preg_match('/^APT-'.$appointment->id.'-(?:T[0-9]{4}-)?[0-9]{14}$/D', $gatewayOrderNumber))) {
+            return redirect()->route('patient.appointments')->withErrors(['payment' => 'Payment reference mismatch.']);
+        }
 
-        Log::info($isPaid ? 'ClickToPay payment PAID' : 'ClickToPay payment FAILED', [
-            'appointment_id' => $appointment->id,
-            'orderId' => $orderId,
-            'orderNumber' => $gatewayOrderNumber !== '' ? $gatewayOrderNumber : null,
-            'orderStatus' => $orderStatusStr,
-            'actionCode' => $actionCodeStr,
-            'errorCode' => $errorCodeStr,
-            'message' => $gatewayMessage !== '' ? $gatewayMessage : null,
-        ]);
+        if ($pendingPayment->status === 'paid') {
+            return redirect()->route('patient.appointments');
+        }
 
-        // Ensure the returned mdOrder matches the pending payment we created for THIS appointment.
-        $pendingPayment = Payment::query()
-            ->where('appointment_id', $appointment->id)
-            ->where('provider', 'clictopay')
-            ->latest('id')
-            ->first();
-
-        if ($pendingPayment && $pendingPayment->transaction_id && (string) $pendingPayment->transaction_id !== (string) $orderId) {
-            return redirect()->route('patient.appointments')->withErrors([
-                'payment' => 'Payment reference mismatch. Please retry the payment from the appointment page.',
-            ]);
+        if ($isPaid) {
+            $amount = $status['amount'] ?? $status['Amount'] ?? null;
+            $currency = $status['currency'] ?? $status['Currency'] ?? null;
+            if ((! is_int($amount) && ! is_string($amount))
+                || (! is_int($currency) && ! is_string($currency))
+                || (string) $amount !== (string) $client->amountToMinorUnits($pendingPayment->amount, $pendingPayment->currency)
+                || (string) $currency !== $client->currencyToIso4217Numeric($pendingPayment->currency)) {
+                return redirect()->route('patient.appointments')->withErrors(['payment' => 'Payment amount or currency mismatch.']);
+            }
         }
 
         if (! $isPaid) {
@@ -784,8 +709,9 @@ class AppointmentController extends Controller
                     ?? ($actionCodeStr === null ? 'Payment not completed (missing action code).' : 'Payment not completed.')
             );
 
-            if ($pendingPayment && strtolower((string) $pendingPayment->status) === 'pending') {
-                $pendingPayment->update([
+            if ($orderStatusStr === '6') {
+                Payment::whereKey($pendingPayment->id)->where('transaction_id', $orderId)->where('status', 'pending')->update([
+                    'checkout_url' => null,
                     'status' => 'failed',
                     'failure_reason' => $msg,
                 ]);
@@ -798,11 +724,20 @@ class AppointmentController extends Controller
 
         $justConfirmed = false;
 
-        DB::transaction(function () use ($appointment, $orderId, $user, &$justConfirmed) {
-            if (strtolower((string) $appointment->status) === 'pending') {
-                $appointment->update(['status' => 'confirmed']);
-                $justConfirmed = true;
+        DB::transaction(function () use ($appointment, $pendingPayment, $orderId, $user, &$justConfirmed) {
+            $appointment = Appointment::lockForUpdate()->findOrFail($appointment->id);
+            $payment = Payment::lockForUpdate()->findOrFail($pendingPayment->id);
+            if ($payment->status === 'paid') {
+                return;
             }
+            if ($appointment->status !== 'pending' || $payment->status !== 'pending'
+                || $payment->provider !== 'clictopay' || $payment->transaction_id !== $orderId
+                || $payment->amount != $pendingPayment->amount || $payment->currency !== $pendingPayment->currency
+                || $payment->amount != $appointment->price || $payment->currency !== $appointment->currency) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['payment' => 'Payment requires reconciliation.']);
+            }
+            $appointment->update(['status' => 'confirmed']);
+            $justConfirmed = true;
 
             $session = AppointmentSession::query()->firstOrCreate(
                 ['appointment_id' => $appointment->id],
@@ -823,29 +758,8 @@ class AppointmentController extends Controller
                 );
             }
 
-            $payment = Payment::query()
-                ->where('appointment_id', $appointment->id)
-                ->latest('id')
-                ->first();
-
-            $payload = [
-                'appointment_id' => $appointment->id,
-                'amount' => $appointment->price,
-                'currency' => (string) ($appointment->currency ?: 'TND'),
-                'provider' => 'clictopay',
-                'status' => 'paid',
-                'payment_method' => 'card',
-                'transaction_id' => $orderId,
-                'paid_at' => now(),
-            ];
-
-            if ($payment) {
-                $payment->update($payload);
-                ActivityLogger::log($user->id, $user->role ?? null, 'updated_payment', 'Payment', $payment->id, 'ClickToPay payment marked paid for appointment '.$appointment->id);
-            } else {
-                $created = Payment::create($payload);
-                ActivityLogger::log($user->id, $user->role ?? null, 'created_payment', 'Payment', $created->id, 'ClickToPay payment created and marked paid for appointment '.$appointment->id);
-            }
+            $payment->update(['status' => 'paid', 'checkout_url' => null, 'paid_at' => now(), 'payment_method' => 'card', 'failure_reason' => null]);
+            ActivityLogger::log($user->id, $user->role, 'updated_payment', 'Payment', $payment->id, 'ClickToPay payment verified');
         });
 
         if ($justConfirmed) {
@@ -862,63 +776,15 @@ class AppointmentController extends Controller
      */
     public function clicToPayFail(Request $request, Appointment $appointment)
     {
-        $user = $request->user();
-        if (! $user) {
-            return redirect()->route('login');
-        }
-
-        $orderId = (string) ($request->query('mdOrder') ?: $request->query('orderId') ?: '');
-
-        Log::warning('ClickToPay fail callback', [
-            'appointment_id' => $appointment->id,
-            'orderId' => $orderId !== '' ? $orderId : null,
-            'query' => $request->query(),
-        ]);
-
-        $pendingPayment = Payment::query()
-            ->where('appointment_id', $appointment->id)
-            ->where('provider', 'clictopay')
-            ->latest('id')
-            ->first();
-
-        if ($pendingPayment && strtolower((string) $pendingPayment->status) === 'pending') {
-            // Safety: don't overwrite a different transaction_id.
-            $matches = $orderId === '' || ! $pendingPayment->transaction_id || (string) $pendingPayment->transaction_id === $orderId;
-            if ($matches) {
-                // Try to fetch gateway status for better failure diagnostics.
-                $gatewayInfo = null;
-                if ($orderId !== '') {
-                    try {
-                        $client = $this->clickToPayClient();
-                        $gatewayInfo = $client->getOrderStatusExtended($orderId);
-                        \Illuminate\Support\Facades\Log::info('ClickToPay fail callback - gateway status', ['appointment_id' => $appointment->id, 'orderId' => $orderId, 'status' => $gatewayInfo]);
-                    } catch (\Throwable $e) {
-                        \Illuminate\Support\Facades\Log::warning('ClickToPay fail callback - failed to fetch order status', ['appointment_id' => $appointment->id, 'orderId' => $orderId, 'error' => $e->getMessage()]);
-                    }
-                }
-
-                $reason = 'Gateway redirected to failUrl'.($orderId !== '' ? (' (orderId: '.$orderId.')') : '');
-                if (is_array($gatewayInfo) && ($gatewayInfo['ErrorMessage'] ?? $gatewayInfo['errorMessage'] ?? null)) {
-                    $reason .= ' - gateway: '.($gatewayInfo['ErrorMessage'] ?? $gatewayInfo['errorMessage'] ?? '');
-                }
-
-                $pendingPayment->update([
-                    'status' => 'failed',
-                    'failure_reason' => $reason,
-                ]);
-            }
-        }
-
-        return redirect()->route('patient.appointments')->withErrors([
-            'payment' => 'Payment failed.',
-        ]);
+        // Both redirects require the same gateway verification.
+        return $this->clicToPayReturn($request, $appointment);
     }
 
     // Update appointment status (Psychologist/Admin)
     public function update(Request $request, Appointment $appointment)
     {
         $user = $request->user();
-        if (! $user) {
+        if (! $user || (! $user->isAdmin() && ! $user->isPsychologist())) {
             abort(403);
         }
 
@@ -928,78 +794,6 @@ class AppointmentController extends Controller
         ]);
 
         $requestedStatus = (string) $validated['status'];
-
-        // Patient can only confirm their OWN pending appointment (static pay).
-        if (method_exists($user, 'isPatient') && $user->isPatient()) {
-            if ((int) $appointment->patient_id !== (int) $user->id) {
-                abort(403);
-            }
-            if ($requestedStatus !== 'confirmed') {
-                abort(403);
-            }
-            if ((string) $appointment->status !== 'pending') {
-                return back()->withErrors([
-                    'status' => 'Only pending appointments can be confirmed.',
-                ]);
-            }
-            $prevStatus = (string) $appointment->status;
-
-            DB::transaction(function () use ($appointment, $user) {
-                $appointment->update(['status' => 'confirmed']);
-
-                // Ensure the related session exists (1:1 per appointment).
-                $session = AppointmentSession::query()->firstOrCreate(
-                    ['appointment_id' => $appointment->id],
-                    [
-                        'room_id' => (string) Str::uuid(),
-                        'status' => 'active',
-                    ]
-                );
-
-                if ($session && $session->wasRecentlyCreated && strtolower((string) $session->status) === 'active') {
-                    ActivityLogger::log(
-                        $user->id ?? null,
-                        $user->role ?? null,
-                        'updated_session_status',
-                        'AppointmentSession',
-                        $session->id,
-                        'Session created with status active after appointment confirmation'
-                    );
-                }
-
-                // Create (or update) a payment record.
-                // For now: skip payment gateway and mark as paid immediately.
-                $payment = Payment::query()
-                    ->where('appointment_id', $appointment->id)
-                    ->latest('id')
-                    ->first();
-
-                $payload = [
-                    'appointment_id' => $appointment->id,
-                    'amount' => $appointment->price,
-                    'currency' => (string) ($appointment->currency ?: 'TND'),
-                    'provider' => 'manual',
-                    'status' => 'paid',
-                    'paid_at' => now(),
-                ];
-
-                if ($payment) {
-                    $payment->update($payload);
-                    ActivityLogger::log($appointment->patient_id, null, 'updated_payment', 'Payment', $payment->id, 'Payment updated on appointment confirmation');
-                } else {
-                    $created = Payment::create($payload);
-                    ActivityLogger::log($appointment->patient_id, 'SYSTEM', 'created_payment', 'Payment', $created->id, 'Payment created on appointment confirmation');
-                }
-            });
-
-            if ($prevStatus !== 'confirmed') {
-                $this->dispatchAppointmentConfirmedCommunication($appointment->fresh(['patient', 'psychologist']));
-            }
-
-            ActivityLogger::log($user->id, $user->role ?? null, 'confirmed_appointment', 'Appointment', $appointment->id, 'Appointment status changed from '.$prevStatus.' to confirmed (patient confirmed and paid)');
-
-            return redirect()->back()->with('status', __('appointments.payment_success_confirmed'));
-        }
 
         // Psychologist/Admin can update statuses (existing behavior).
         if ($requestedStatus === 'cancelled') {

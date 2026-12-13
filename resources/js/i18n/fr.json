@@ -1,7 +1,7 @@
 {
   "pageTitles": {
-    "telementalHealth": "Soins de santé mentale en ligne",
-    "whoWeAre": "À propos de nous",
+    "telementalHealth": "Télésanté mentale",
+    "whoWeAre": "Qui sommes-nous ?",
     "careTeam": "Notre équipe de soins",
     "joinOurTeam": "Rejoindre notre équipe",
     "terms": "Conditions générales",
@@ -182,8 +182,8 @@
     "resources": "Ressources",
     "blog": "Blog",
     "aboutItems": [
-      "Santé Telementale",
-      "Qui Sommes-Nous",
+      "Télésanté mentale",
+      "Qui sommes-nous ?",
       "Notre Équipe de Soins",
       "Rejoindre Notre Équipe",
       "Termes et Conditions",
@@ -254,33 +254,33 @@
 "carousel": {
   "slide1": {
     "title": "Accessibilité",
-    "description": "Nous nous engageons à rendre les services de santé mentale facilement accessibles à tous, en éliminant tout obstacle à l'obtention des soins nécessaires.",
+    "description": "Un accompagnement psychologique plus accessible, où que vous soyez. AEnhance facilite la rencontre avec des psychologues qualifiés grâce à des consultations en ligne adaptées à vos besoins et à vos disponibilités.",
     "button": "En savoir plus"
   },
   "slide2": {
     "title": "Confidentialité et sécurité",
-    "description": "Votre confidentialité est notre priorité. Nous veillons à ce que toutes vos données soient protégées par des mesures de sécurité de pointe.",
-    "button": "Apprendre encore plus"
+    "description": "Votre vie privée compte. AEnhance s’engage à protéger la confidentialité des échanges et les informations personnelles des utilisateurs au moyen de mesures techniques et organisationnelles adaptées, détaillées dans sa politique de confidentialité.",
+    "button": "En savoir plus"
   },
   "slide3": {
     "title": "Soins de qualité",
-    "description": "Bénéficiez d'un soutien professionnel en santé mentale de la part d'experts qualifiés engagés pour votre bien-être.",
-    "button": "Découvrir plus"
+    "description": "Un accompagnement psychologique fondé sur la compétence, l’écoute et l’éthique. Les consultations sont assurées par des psychologues dont les qualifications et les domaines de pratique sont vérifiés avant leur référencement sur la plateforme",
+    "button": "En savoir plus"
   }
 },
   "homeConsultationButton": "Trouver un psychologue",
 "sections": {
     "mentalTelehealth": {
-      "title": "Télésanté Mentale",
-      "paragraph1": "La télésanté mentale, également connue sous le nom de thérapie en ligne ou téléthérapie, transforme notre approche des soins de santé mentale. Elle utilise la puissance de la technologie pour rendre la thérapie plus accessible, plus pratique et très efficace.",
+      "title": "Télésanté mentale",
+      "paragraph": "La télésanté mentale permet de consulter un psychologue à distance, par l’intermédiaire d’outils numériques. Elle offre davantage de souplesse pour accéder à un accompagnement adapté, dans le respect du cadre professionnel et des exigences de confidentialité.",
       "paragraph2": "Chez AEnhance, nous fournissons des services de télésanté mentale de haute qualité pour aider les individus à améliorer leur bien-être mental et à vivre une vie plus heureuse et plus épanouissante.",
-      "button": "Lire Plus"
+      "button": "En savoir plus"
     },
     "aenhanceValues": {
       "title": "Valeurs d'AEnhance",
       "accessibility": {
         "title": "Accessibilité",
-        "description": "Nous nous engageons à rendre les services de santé mentale facilement accessibles à tous, en supprimant tous les obstacles à l'obtention des soins dont ils ont besoin."
+        "description": "Nos valeurs guident chaque étape de l’accompagnement : humanité, éthique professionnelle, rigueur scientifique, respect de la personne et amélioration continue. Nous souhaitons rendre les soins psychologiques plus accessibles sans compromettre leur qualité."
       },
       "qualityCare": {
         "title": "Soins de qualité",
@@ -290,45 +290,45 @@
         "title": "Confidentialité et vie privée",
         "description": "Notre priorité absolue est de protéger votre vie privée et votre confidentialité, en créant un espace sûr et sécurisé pour demander de l'aide."
       },
-      "button": "Lire Plus"
+      "button": "En savoir plus"
     },
     "howItWorks": {
       "title": "Comment ça marche?",
       "steps": {
         "createAccount": {
-          "title": "CRÉEZ VOTRE COMPTE",
-          "description": "Inscrivez-vous maintenant sur notre plateforme sécurisée, \"AEnhance\" pour commencer votre voyage vers le bien-être mental.",
+          "title": "Créez votre compte",
+          "description": "renseignez les informations nécessaires.",
           "button": "En savoir plus"
         },
         "exploreTherapists": {
-          "title": "EXPLOREZ LES THÉRAPEUTES",
-          "description": "Parcourez notre réseau de thérapeutes agréés, consultez leurs profils et choisissez celui qui correspond le mieux à vos besoins."
+          "title": "Trouvez votre psychologue",
+          "description": "consultez ses qualifications, ses spécialités et ses disponibilités."
         },
         "scheduleSession": {
-          "title": "PLANIFIEZ VOTRE SÉANCE",
-          "description": "Réservez un horaire pratique avec le thérapeute de votre choix."
+          "title": "Réservez votre consultation",
+          "description": "choisissez un créneau et prenez connaissance du tarif et des conditions applicables."
         },
         "connectVirtually": {
-          "title": "CONNECTEZ-VOUS VIRTUELLEMENT",
-          "description": "Assistez à votre séance par vidéoconférence ou d'autres méthodes de communication sécurisées, depuis le confort de votre domicile."
+          "title": "Préparez et réalisez la séance",
+          "description": "prenez connaissance du consentement à la téléconsultation, puis connectez-vous depuis un lieu calme et privé."
         },
         "startJourney": {
-          "title": "COMMENCEZ VOTRE VOYAGE",
-          "description": "Commencez votre voyage vers un meilleur bien-être mental avec le soutien et les conseils de votre thérapeute."
+          "title": "Commencez votre accompagnement",
+          "description": "convenez, avec votre psychologue, de la suite la plus adaptée à votre situation."
         }
       }
     },
     "youNeedSupport": {
   "title": "Vous Avez Besoin de Soutien",
-  "paragraph1": "Parfois, nous avons tous besoin d’un coup de main pour prendre soin de notre bien-être mental. Avec nous, une équipe de psychologues qualifiés est prête à vous guider. Que vous cherchiez à surmonter le stress, l’anxiété, la dépression, ou simplement à recevoir un soutien quotidien, nous sommes là pour vous.",
+  "paragraph": "Vous traversez une période difficile ou souhaitez mieux comprendre ce que vous vivez ? Un psychologue peut vous aider à explorer vos préoccupations et à identifier des pistes adaptées à votre situation. Faites le premier pas à votre rythme.",
   "paragraph2": "Créez un compte maintenant et découvrez les opportunités disponibles pour cultiver une vie plus équilibrée et riche émotionnellement.",
-  "button": "En Savoir Plus"
+  "button": "En savoir plus"
 },
 "joinOurTeam": {
   "title": "Rejoignez Notre Équipe de Psychologues",
-  "paragraph1": "Votre expertise peut réellement transformer la vie des individus. Rejoignez notre communauté en ligne de psychologues et apportez vos compétences là où elles sont nécessaires. Profitez d’une plateforme conviviale, de la flexibilité du travail en ligne et de la possibilité d’atteindre un public diversifié.",
+  "paragraph": "Vous êtes psychologue et souhaitez proposer des consultations à distance dans un cadre professionnel ? Découvrez AEnhance, présentez votre expertise et rejoignez une démarche qui associe accessibilité, qualité clinique et respect de l’éthique.",
   "paragraph2": "Créez votre compte dès maintenant pour commencer votre parcours avec nous et contribuer à changer des vies grâce à la psychologie en ligne.",
-  "button": "En Savoir Plus"
+  "button": "Rejoindre AEnhance"
 }
 
   },
@@ -342,8 +342,8 @@
     "companyName": "AENHANCE",
     "companyDesc": "AEnhance propose des consultations psychologiques en ligne pour vous accompagner.",
     "aboutMenu": {
-      "telementalHealth": "Télésanté Mentale",
-      "whoWeAre": "Qui Nous Sommes",
+      "telementalHealth": "Télésanté mentale",
+      "whoWeAre": "Qui sommes-nous ?",
       "ourCareTeam": "Notre Équipe de Soins",
       "joinOurTeam": "Rejoignez Notre Équipe",
       "termsConditions": "Termes et Conditions",
@@ -358,37 +358,37 @@
   },
   "telementalHealth": {
     "banner": {
-      "title": "Télésanté Mentale",
+      "title": "Télésanté mentale",
       "home": "Accueil",
       "about": "À Propos",
-      "current": "Télésanté Mentale"
+      "current": "Télésanté mentale"
     },
     "content": {
       "aboutTitle": "À Propos de la Télésanté Mentale",
-      "aboutParagraph": "La télésanté Mentale, également connue sous le nom de thérapie en ligne ou téléthérapie, change notre approche des soins de santé mentale. Elle utilise la puissance de la technologie pour rendre la thérapie plus accessible, plus pratique et très efficace. Chez AEnhance, nous fournissons des services de télésanté mentale de haute qualité pour aider les individus à améliorer leur bien-être mental et à vivre une vie plus heureuse et plus épanouissante.",
+      "aboutParagraph": "La télésanté mentale désigne les services de soutien et de soins psychologiques proposés à distance à l’aide d’outils de communication numériques. Elle peut faciliter l’accès à des consultations et contribuer à la continuité de l’accompagnement, lorsque cette modalité est adaptée à la situation clinique et aux préférences de la personne.",
       "whatIsTitle": "Qu'est-ce que la Télésanté Mentale ?",
-      "whatIsParagraph": "La télésanté Mentale fait référence à la prestation de services de santé mentale, y compris la thérapie et le conseil, via des plateformes numériques telles que la vidéoconférence, les appels téléphoniques ou la messagerie sécurisée. Cette approche innovante permet aux individus de se connecter avec des professionnels de la santé mentale agréés depuis le confort de leur domicile ou de tout endroit avec accès à Internet.",
-      "whyChooseTitle": "Pourquoi Choisir la Télésanté Mentale ?",
+      "whatIsParagraph": "La télésanté mentale regroupe différentes modalités de consultation et d’accompagnement psychologique à distance, notamment la visioconférence. Les modalités effectivement disponibles sur AEnhance, les conditions de confidentialité et les limites de ce type de consultation doivent être précisées avant la prise de rendez-vous.",
+      "whyChooseTitle": "Pourquoi choisir la consultation en ligne ?",
       "reasons": {
         "accessibility": {
-          "title": "Accessibilité",
-          "description": "La télésanté Mentale élimine les barrières géographiques, rendant la thérapie accessible aux personnes vivant dans des zones rurales ou mal desservies. Vous pouvez recevoir du soutien sans avoir besoin de longs trajets ou de déplacements."
+          "title": "Moins de déplacements",
+          "description": "Moins de déplacements et davantage de souplesse."
         },
         "convenience": {
-          "title": "Commodité",
-          "description": "Dites adieu aux tracas de planification et de déplacement. La télésanté Mentale offre une flexibilité dans les horaires et les lieux de rendez-vous, vous permettant d'intégrer la thérapie dans votre vie bien remplie."
+          "title": "Souplesse des rendez-vous",
+          "description": "Des rendez-vous organisés selon les disponibilités proposées."
         },
         "privacy": {
           "title": "Confidentialité",
-          "description": "Notre plateforme de télésanté Mentale garantit des sessions sécurisées et confidentielles. Vous pouvez discuter de vos préoccupations ouvertement et honnêtement, sachant que votre vie privée est protégée."
+          "description": "La possibilité de consulter dans un lieu privé de votre choix."
         },
         "choice": {
-          "title": "Choix de Thérapeutes",
-          "description": "AEnhance fournit un réseau diversifié de thérapeutes agréés avec diverses spécialités. Vous avez la liberté de choisir le thérapeute qui correspond le mieux à vos besoins et préférences."
+          "title": "Profils des psychologues",
+          "description": "L’accès aux profils et aux domaines d’intervention des psychologues."
         },
         "effectiveness": {
-          "title": "Résultats Efficaces",
-          "description": "De nombreuses études ont montré que la télésanté Mentale peut être aussi efficace que la thérapie en personne pour de nombreux individus. La clé est de trouver le bon thérapeute et l'approche qui vous convient."
+          "title": "Adéquation clinique",
+          "description": "Une modalité qui peut convenir à de nombreuses demandes, après appréciation de son adéquation clinique. Les consultations à distance ne remplacent pas systématiquement les soins en présentiel ou les services d’urgence."
         }
       },
       "references": {
@@ -404,8 +404,8 @@
       "about": {
         "title": "À PROPOS",
         "items": {
-          "telementalHealth": "Télésanté Mentale",
-          "whoWeAre": "Qui Sommes-Nous",
+          "telementalHealth": "Télésanté mentale",
+          "whoWeAre": "Qui sommes-nous ?",
           "ourCareTeam": "Notre Équipe de Soins",
           "joinOurTeam": "Rejoignez Notre Équipe",
           "termsAndConditions": "Termes et Conditions",
@@ -594,8 +594,8 @@
       "about": {
         "title": "À PROPOS",
         "items": {
-          "telementalHealth": "Télésanté Mentale",
-          "whoWeAre": "Qui Sommes-Nous",
+          "telementalHealth": "Télésanté mentale",
+          "whoWeAre": "Qui sommes-nous ?",
           "ourCareTeam": "Notre Équipe de Soins",
           "joinOurTeam": "Rejoignez Notre Équipe",
           "termsAndConditions": "Termes et Conditions",
@@ -752,8 +752,8 @@
       "about": {
         "title": "À PROPOS",
         "items": {
-          "telementalHealth": "Télésanté Mentale",
-          "whoWeAre": "Qui Sommes-Nous",
+          "telementalHealth": "Télésanté mentale",
+          "whoWeAre": "Qui sommes-nous ?",
           "ourCareTeam": "Notre Équipe de Soins",
           "joinOurTeam": "Rejoignez Notre Équipe",
           "termsAndConditions": "Termes et Conditions",
@@ -768,17 +768,17 @@
   },
   "whoWeAre": {
     "banner": {
-      "title": "Qui Sommes-Nous",
+      "title": "Qui sommes-nous ?",
       "home": "Accueil",
       "about": "À Propos",
-      "current": "Qui Sommes-Nous"
+      "current": "Qui sommes-nous ?"
     },
     "sidebar": {
       "about": {
         "title": "À PROPOS",
         "items": {
-          "telementalHealth": "Télésanté Mentale",
-          "whoWeAre": "Qui Sommes-Nous",
+          "telementalHealth": "Télésanté mentale",
+          "whoWeAre": "Qui sommes-nous ?",
           "ourCareTeam": "Notre Équipe de Soins",
           "joinOurTeam": "Rejoignez Notre Équipe",
           "termsAndConditions": "Termes et Conditions",
@@ -788,67 +788,67 @@
     },
     "introduction": {
       "title": "Bienvenue chez AEnhance",
-      "paragraph1": "AEnhance est une plateforme pionnière de télésanté mentale dédiée à la transformation de l'accessibilité aux soins de santé mentale en Tunisie et au-delà. Nous croyons que chacun mérite d'avoir accès à un soutien en santé mentale de qualité, quel que soit son emplacement ou ses circonstances.",
-      "paragraph2": "Fondée avec la vision de briser les barrières aux soins de santé mentale, nous combinons une technologie de pointe avec des services thérapeutiques professionnels et compatissants pour créer un espace sûr, confidentiel et accessible pour la guérison et la croissance."
+      "paragraph1": "AEnhance est une plateforme tunisienne dédiée à l’accès aux services psychologiques à distance.",
+      "paragraph2": "Elle met en relation les personnes recherchant un accompagnement avec des psychologues, dans une démarche qui associe proximité humaine, exigence professionnelle et outils numériques. Notre ambition est de faciliter l’accès à une aide adaptée, tout en respectant les limites et les responsabilités propres à la pratique clinique."
     },
     "mission": {
       "title": "Notre Mission",
-      "paragraph1": "Notre mission est de démocratiser l'accès aux soins de santé mentale en fournissant une plateforme de télésanté mentale sécurisée, pratique et abordable qui met en relation les individus avec des professionnels de la santé mentale agréés.",
-      "paragraph2": "Nous nous efforçons d'éliminer la stigmatisation entourant les traitements de santé mentale et d'autonomiser les individus à prendre en charge leur bien-être mental grâce à des services thérapeutiques accessibles et de haute qualité dispensés avec empathie et professionnalisme."
+      "paragraph1": "Notre mission est de faciliter l’accès à un accompagnement psychologique professionnel et respectueux des personnes, en s’appuyant sur des outils numériques adaptés.",
+      "paragraph2": "Nous voulons aussi contribuer à une meilleure compréhension de la santé mentale, encourager la recherche d’aide et soutenir une relation thérapeutique fondée sur l’écoute, la compétence et l’éthique."
     },
     "vision": {
       "title": "Notre Vision",
-      "paragraph1": "Nous imaginons un monde où les soins de santé mentale sont aussi accessibles que les soins de santé physique, où la recherche d'aide est normalisée et où chacun dispose des outils et du soutien nécessaires pour s'épanouir.",
-      "paragraph2": "Grâce à l'innovation continue et au dévouement à l'excellence, nous visons à devenir la principale plateforme de télésanté mentale de la région, établissant de nouvelles normes en matière de qualité, d'accessibilité et de soins centrés sur le patient."
+      "paragraph1": "Nous aspirons à une société dans laquelle demander un soutien psychologique est reconnu comme une démarche légitime et accessible.",
+      "paragraph2": "Notre vision est de contribuer au développement de services numériques de santé mentale responsables, inclusifs et centrés sur les besoins des personnes."
     },
     "values": {
       "title": "Nos Valeurs Fondamentales",
       "accessibility": {
-        "title": "Accessibilité",
-        "description": "Nous croyons que les soins de santé mentale devraient être disponibles pour tous, partout, à tout moment. Notre plateforme élimine les barrières géographiques, financières et sociales pour garantir que des soins de qualité sont à portée de main."
+        "title": "Accessibilité et inclusion",
+        "description": "réduire, autant que possible, les obstacles d’accès."
       },
       "qualityCare": {
-        "title": "Soins de Qualité",
-        "description": "Nous maintenons les normes les plus élevées d'excellence professionnelle en nous associant à des professionnels de la santé mentale agréés et expérimentés qui s'engagent dans des pratiques fondées sur des preuves et un apprentissage continu."
+        "title": "Compétence et rigueur",
+        "description": "encourager des pratiques professionnelles éclairées par les connaissances scientifiques."
       },
       "privacy": {
-        "title": "Confidentialité et Sécurité",
-        "description": "Nous accordons la priorité à votre confidentialité avec un cryptage de pointe et une stricte adhésion aux réglementations sur la vie privée, garantissant que vos informations personnelles et votre parcours thérapeutique restent complètement sécurisés."
+        "title": "Éthique et confidentialité",
+        "description": "respecter la dignité, l’autonomie et la vie privée."
       },
       "empathy": {
-        "title": "Empathie",
-        "description": "Nous abordons chaque interaction avec compassion, compréhension et respect. Notre plateforme est conçue avec l'empathie au cœur, créant un environnement de soutien pour la guérison et la croissance."
+        "title": "Humanité et empathie",
+        "description": "accueillir chaque personne sans jugement."
       },
       "innovation": {
-        "title": "Innovation",
-        "description": "Nous faisons évoluer continuellement notre technologie et nos services pour mieux servir notre communauté, en adoptant de nouvelles approches et outils qui améliorent l'expérience thérapeutique tout en maintenant la connexion humaine."
+        "title": "Amélioration continue",
+        "description": "faire évoluer les services grâce aux retours et à l’évaluation de leur qualité."
       },
       "community": {
-        "title": "Communauté",
-        "description": "Nous favorisons une communauté de soutien qui réduit l'isolement et favorise le bien-être mental. Ensemble, nous construisons une culture où la santé mentale est ouvertement discutée et priorisée."
+        "title": "Collaboration",
+        "description": "favoriser le dialogue entre professionnels et utilisateurs dans le respect de leurs rôles."
       }
     },
     "objectives": {
       "title": "Nos Objectifs Stratégiques",
       "objective1": {
-        "title": "Élargir l'Accès aux Soins de Santé Mentale",
-        "description": "Augmenter la disponibilité des services de santé mentale dans les zones mal desservies en fournissant une plateforme de télésanté fiable qui met en relation les patients avec des thérapeutes qualifiés, quel que soit leur emplacement."
+        "title": "Accès aux consultations",
+        "description": "Faciliter l’accès à des consultations psychologiques à distance."
       },
       "objective2": {
-        "title": "Réduire la Stigmatisation de la Santé Mentale",
-        "description": "Créer des campagnes de sensibilisation et des ressources éducatives qui normalisent les conversations sur la santé mentale et encouragent les individus à demander de l'aide sans crainte de jugement ou de discrimination."
+        "title": "Sensibilisation",
+        "description": "Diffuser des contenus de sensibilisation fiables pour lutter contre les idées reçues sur la santé mentale."
       },
       "objective3": {
-        "title": "Garantir l'Excellence des Soins",
-        "description": "Former et soutenir continuellement notre réseau de professionnels de la santé mentale, mettre en œuvre des mesures d'assurance qualité et recueillir les commentaires des patients pour maintenir les normes les plus élevées de soins thérapeutiques."
+        "title": "Qualité des services",
+        "description": "Définir des critères de sélection des psychologues et des démarches d’amélioration de la qualité."
       },
       "objective4": {
-        "title": "Favoriser l'Innovation en Télésanté Mentale",
-        "description": "Investir dans la recherche et le développement pour améliorer les fonctionnalités de notre plateforme, améliorer l'expérience utilisateur et intégrer les technologies émergentes qui soutiennent de meilleurs résultats thérapeutiques."
+        "title": "Accessibilité et protection des données",
+        "description": "Développer une plateforme simple, accessible et attentive à la protection des données."
       },
       "objective5": {
-        "title": "Construire des Partenariats Stratégiques",
-        "description": "Collaborer avec des prestataires de soins de santé, des institutions éducatives et des organisations communautaires pour créer un écosystème complet de soutien et d'éducation en matière de santé mentale."
+        "title": "Collaborations",
+        "description": "Construire progressivement des collaborations pertinentes avec des acteurs de santé, de formation et de sensibilisation. Ces objectifs représentent une orientation stratégique et ne doivent pas être présentés comme des réalisations déjà acquises."
       }
     }
   },
@@ -902,8 +902,8 @@
       "about": {
         "title": "À PROPOS",
         "items": {
-          "telementalHealth": "Télésanté Mentale",
-          "whoWeAre": "Qui Sommes-Nous",
+          "telementalHealth": "Télésanté mentale",
+          "whoWeAre": "Qui sommes-nous ?",
           "ourCareTeam": "Notre Équipe de Soins",
           "termsAndConditions": "Termes et Conditions",
           "privacyProtection": "Protection de la Vie Privée"
@@ -934,8 +934,8 @@
     },
     "hero": {
       "eyebrow": "Pour Les Psychologues",
-      "title": "Développez votre pratique en ligne avec une plateforme conçue pour un accompagnement réfléchi.",
-      "description": "AEnhance invite les psychologues agréés à rejoindre un environnement de soins numériques pensé autour de l'accessibilité, de la flexibilité et d'un impact thérapeutique réel. Si vous souhaitez accompagner davantage de personnes tout en gardant une pratique professionnelle et humaine, c'est ici que cela commence.",
+      "title": "Développez votre activité de consultation psychologique en ligne",
+      "description": "AEnhance propose aux psychologues un espace pour présenter leurs compétences, organiser leurs disponibilités et rencontrer des personnes recherchant un accompagnement à distance. L’inscription des professionnels est soumise à la vérification des qualifications et aux conditions de collaboration de la plateforme.",
       "pillars": {
         "1": { "label": "Mode De Travail", "value": "Séances en ligne flexibles" },
         "2": { "label": "Expérience Plateforme", "value": "Intégration simple et guidée" },
@@ -948,16 +948,16 @@
     },
     "benefits": {
       "flexibility": {
-        "title": "Travaillez Avec Une Vraie Flexibilité",
-        "description": "Organisez vos disponibilités en ligne selon votre propre rythme et proposez des séances dans un cadre respectueux de votre emploi du temps et de votre style de pratique."
+        "title": "Souplesse des créneaux",
+        "description": "Une organisation souple des créneaux."
       },
       "reach": {
-        "title": "Touchez Une Communauté Plus Large",
-        "description": "Entrez en relation avec des personnes qui ont besoin de soutien dans différents lieux et contextes, sans être limité par la distance physique."
+        "title": "Présentation de votre expertise",
+        "description": "Une présentation lisible de votre expertise."
       },
       "platform": {
-        "title": "Utilisez Une Plateforme Ciblée",
-        "description": "Présentez clairement votre profil, organisez vos services et travaillez depuis une plateforme qui aide les patients à comprendre rapidement votre expertise."
+        "title": "Point de contact numérique",
+        "description": "Un point de contact numérique avec les personnes recherchant un accompagnement."
       },
       "impact": {
         "title": "Développez Un Impact Utile",
@@ -965,41 +965,41 @@
       }
     },
     "steps": {
-      "title": "Comment Commencer",
-      "description": "Le parcours est simple. Créez votre compte, complétez vos informations professionnelles et préparez votre présence sur AEnhance.",
+      "title": "Comment commencer ?",
+      "description": "Créez votre compte professionnel, complétez votre profil (domaines de pratique, expérience et disponibilités), transmettez les justificatifs demandés, puis attendez la validation de votre candidature avant la mise en ligne de votre profil.",
       "items": {
-        "create": "Créez votre compte et choisissez le parcours d'inscription destiné aux psychologues.",
-        "complete": "Complétez votre profil, vos spécialisations et vos disponibilités afin que les patients comprennent votre pratique.",
-        "launch": "Une fois votre profil prêt, vous pouvez commencer à construire votre présence en ligne avec AEnhance."
+        "create": "Créez votre compte professionnel",
+        "complete": "Complétez votre profil avec vos domaines de pratique, votre expérience et vos disponibilités, puis transmettez les justificatifs demandés.",
+        "launch": "Validation de votre candidature"
       }
     },
     "requirements": {
       "title": "Ce Que Nous Valorisons",
       "items": {
-        "1": "Un état d'esprit professionnel fondé sur une prise en charge éthique et de haute qualité.",
-        "2": "Une communication claire qui aide les patients à se sentir en sécurité, informés et respectés.",
-        "3": "Une volonté d'utiliser les outils de télésanté mentale avec sérieux et responsabilité.",
-        "4": "Un engagement sincère envers l'accessibilité, l'empathie et un accompagnement cliniquement solide."
+        "1": "Respecter la déontologie, la confidentialité et le consentement éclairé.",
+        "2": "Présenter honnêtement leurs qualifications et leurs limites de compétence.",
+        "3": "Orienter les situations nécessitant d’autres formes de prise en charge.",
+        "4": "Utiliser les outils numériques de manière responsable."
       }
     },
     "cta": {
-      "register": "S'inscrire En Tant Que Psychologue",
+      "register": "S’inscrire comme psychologue",
       "login": "Se Connecter Pour Continuer",
       "dashboard": "Ouvrir Votre Tableau De Bord",
-      "learnMore": "En Savoir Plus",
+      "learnMore": "En savoir plus",
       "meetTeam": "Découvrir L'Équipe Actuelle"
     },
     "finalCta": {
       "eyebrow": "Commencez Ici",
       "title": "Si votre expertise peut aider plus de personnes, faites-la aller plus loin.",
-      "description": "Rejoignez AEnhance et construisez une pratique en ligne accessible, intentionnelle et adaptée aux réalités actuelles de la santé mentale."
+      "description": "Attendez la validation de votre candidature avant la mise en ligne de votre profil."
     },
     "sidebar": {
       "about": {
         "title": "À PROPOS",
         "items": {
-          "telementalHealth": "Télésanté Mentale",
-          "whoWeAre": "Qui Sommes-Nous",
+          "telementalHealth": "Télésanté mentale",
+          "whoWeAre": "Qui sommes-nous ?",
           "ourCareTeam": "Notre Équipe de Soins",
           "joinOurTeam": "Rejoignez Notre Équipe",
           "termsAndConditions": "Termes et Conditions",
@@ -1046,8 +1046,8 @@
     "about": {
       "title": "À Propos",
       "items": {
-        "telementalHealth": "Télésanté Mentale",
-        "whoWeAre": "Qui Sommes-Nous",
+        "telementalHealth": "Télésanté mentale",
+        "whoWeAre": "Qui sommes-nous ?",
         "ourCareTeam": "Notre Équipe de Soins",
         "joinOurTeam": "Rejoindre Notre Équipe",
         "termsAndConditions": "Termes et Conditions",
@@ -1096,8 +1096,8 @@
     "about": {
       "title": "À Propos",
       "items": {
-        "telementalHealth": "Télésanté Mentale",
-        "whoWeAre": "Qui Sommes-Nous",
+        "telementalHealth": "Télésanté mentale",
+        "whoWeAre": "Qui sommes-nous ?",
         "ourCareTeam": "Notre Équipe de Soins",
         "joinOurTeam": "Rejoindre Notre Équipe",
         "termsAndConditions": "Termes et Conditions",
@@ -1866,7 +1866,7 @@
   "chooseDateTime": "Choisissez une date et une heure.",
   "for": "Pour",
   "booking": "Réservation…",
-  "bookAppointment": "Réserver le rendez-vous",
+  "bookAppointment": "Prendre rendez-vous",
   "pendingNote": "Votre rendez-vous sera créé comme",
   "pending": "en attente",
   "calendar": {

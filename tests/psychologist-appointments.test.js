@@ -55,7 +55,11 @@ test('appointment overview preserves actions and beneficiaries, filters across p
     }
     assert(host.textContent.includes('Sara Beneficiary'));
     assert(host.querySelector('a[href="/appointments.video_call.show/1"]'));
-    assert([...host.querySelectorAll('button')].some(button => button.textContent.trim() === 'Notes'));
+    const archivedButtons = () => [...host.querySelectorAll('button')].filter(button => button.textContent.trim() === messages.psychologistAppointments.legacyNotes);
+    assert.equal(archivedButtons().length, 0);
+    state.appointments.data[1].has_legacy_notes = true;
+    await nextTick();
+    assert.equal(archivedButtons().length, 1);
     assert(!host.querySelector('a[href="#"]'));
     const filters = host.querySelector('[role="group"]');
     [...filters.querySelectorAll('button')].find(button => button.textContent === 'Confirmed').click();

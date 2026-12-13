@@ -1,10 +1,11 @@
 import { createI18n } from 'vue-i18n';
 import { watch } from 'vue';
 
-// Load all locale JSON files using Vite's import.meta.glob with eager:true
-// This ensures the files are included in the production build.
-const modules = import.meta.glob('./*.json', { eager: true });
-const messages = {};
+import en from './en.json' with { type: 'json' };
+import fr from './fr.json' with { type: 'json' };
+import ar from './ar.json' with { type: 'json' };
+
+const messages = { en, fr, ar };
 
 function resolveMessagePath(messageObject, path) {
   if (!messageObject || typeof path !== 'string') {
@@ -24,17 +25,6 @@ function resolveMessagePath(messageObject, path) {
       ? currentValue[segment]
       : null;
   }, messageObject);
-}
-
-for (const path in modules) {
-  // path example: './en.json' -> locale = 'en'
-  const m = modules[path];
-  const match = path.match(/\.\/([^.\/]+)\.json$/);
-  if (match) {
-    const locale = match[1];
-    // module may be the JSON object (eager) or { default: {...} }
-    messages[locale] = m.default ? m.default : m;
-  }
 }
 
 const savedLocale = (typeof localStorage !== 'undefined' && localStorage.getItem('locale')) || 'fr';
@@ -61,14 +51,4 @@ if (typeof document !== 'undefined') {
       });
     }
   }, { immediate: true, flush: 'sync' });
-}
-
-// TEMP DEBUG: log loaded locales and counts (remove after debugging)
-if (typeof window !== 'undefined' && window.console) {
-  try {
-    console.log('i18n messages loaded:', Object.keys(messages));
-    console.log('i18n current locale:', savedLocale, 'message count:', messages[savedLocale] ? Object.keys(messages[savedLocale]).length : 0);
-  } catch (e) {
-    console.warn('i18n debug log failed', e);
-  }
 }

@@ -39,6 +39,7 @@
 <script setup>
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import Quill from 'quill'
+import DOMPurify from 'dompurify'
 import 'quill/dist/quill.snow.css'
 import { isRtl } from '@/utils/rtl'
 
@@ -56,7 +57,10 @@ let quillInstance = null
 let isApplyingExternalValue = false
 
 function normalizeHtml(value) {
-  const html = String(value || '').trim()
+  const html = DOMPurify.sanitize(String(value || ''), {
+    USE_PROFILES: { html: true },
+    FORBID_TAGS: ['style', 'iframe', 'form', 'input', 'button', 'textarea'],
+  }).trim()
   return html === '<p><br></p>' ? '' : html
 }
 

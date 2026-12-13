@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
 import vue from '@vitejs/plugin-vue';
+import cityChunks from './scripts/cityChunks.js';
 
 export default defineConfig({
     server: {
@@ -9,10 +10,20 @@ export default defineConfig({
             host: '127.0.0.1',
         },
     },
+    build: {
+        rollupOptions: {
+            output: {
+                manualChunks(id) {
+                    if (id.includes('/resources/js/i18n/') && id.endsWith('.json')) return 'translations';
+                },
+            },
+        },
+    },
     optimizeDeps: {
         include: ['sweetalert2'],
     },
     plugins: [
+        cityChunks(),
         laravel({
             input: 'resources/js/app.js',
             refresh: true,

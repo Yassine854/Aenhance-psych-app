@@ -1,7 +1,7 @@
 {
   "pageTitles": {
-    "telementalHealth": "Online Mental Health Care",
-    "whoWeAre": "About Us",
+    "telementalHealth": "Telemental health",
+    "whoWeAre": "About us",
     "careTeam": "Our Care Team",
     "joinOurTeam": "Join Our Team",
     "terms": "Terms and Conditions",
@@ -182,8 +182,8 @@
     "resources": "Resources",
     "blog": "Blog",
     "aboutItems": [
-      "Telemental Health",
-      "Who We Are",
+      "Telemental health",
+      "About us",
       "Our Care Team",
       "Join Our Team",
       "Terms and Conditions",
@@ -253,33 +253,33 @@
   "carousel": {
   "slide1": {
     "title": "Accessibility",
-    "description": "We are dedicated to making mental health services easily available to everyone, removing any obstacles to getting the care they need.",
-    "button": "Read More"
+    "description": "Psychological support made more accessible, wherever you are. AEnhance helps you connect with qualified psychologists through online consultations suited to your needs and availability.",
+    "button": "Learn more"
   },
   "slide2": {
     "title": "Privacy & Security",
-    "description": "Your privacy is our priority. We ensure all your data is protected with industry-leading security measures.",
-    "button": "Learn More"
+    "description": "Your privacy matters. AEnhance is committed to safeguarding the confidentiality of consultations and users’ personal information through appropriate technical and organisational measures, described in its privacy policy.",
+    "button": "Learn more"
   },
   "slide3": {
     "title": "Quality Care",
-    "description": "Experience professional mental health support from qualified experts committed to your wellbeing.",
-    "button": "Discover More"
+    "description": "Psychological care grounded in professional competence, attentive listening and ethics. Consultations are provided by psychologists whose qualifications and areas of practice are verified before being listed on the platform",
+    "button": "Learn more"
   }
 },
   "homeConsultationButton": "Find a psychologist",
 "sections": {
     "mentalTelehealth": {
-      "title": "Mental Telehealth",
-      "paragraph1": "Telemental health, also known as online therapy or teletherapy, is changing how we approach mental health care. It uses the power of technology to make therapy easier to access, more convenient and highly effective.",
+      "title": "Telemental health",
+      "paragraph": "Telemental health allows you to consult a psychologist remotely using digital tools. It offers greater flexibility in accessing suitable support while respecting professional standards and confidentiality requirements.",
       "paragraph2": "At AEnhance, we provide high-quality telemental health services to help individuals enhance their mental well-being and help them live happier and more fulfilling lives.",
-      "button": "Read More"
+      "button": "Learn more"
     },
     "aenhanceValues": {
       "title": "AEnhance Values",
       "accessibility": {
         "title": "Accessibility",
-        "description": "We're dedicated to making mental health services easily available to everyone, removing any obstacles to getting the care they need."
+        "description": "Our values guide every step of care: humanity, professional ethics, scientific rigour, respect for each person and continuous improvement. We aim to make psychological services more accessible without compromising quality."
       },
       "qualityCare": {
         "title": "Quality care",
@@ -289,45 +289,45 @@
         "title": "Privacy and confidentiality",
         "description": "Our foremost priority is safeguarding your privacy and confidentiality, creating a safe and secure space for seeking help."
       },
-      "button": "Read More"
+      "button": "Learn more"
     },
     "howItWorks": {
       "title": "How does it work?",
       "steps": {
         "createAccount": {
-          "title": "CREATE YOUR ACCOUNT",
-          "description": "Sign up now on our secure platform, \"AEnhance\" to embark on your journey to mental well-being.",
+          "title": "Create your account",
+          "description": "provide the necessary details.",
           "button": "Read More"
         },
         "exploreTherapists": {
-          "title": "EXPLORE THERAPISTS",
-          "description": "Browse our network of licensed therapists, review their profiles, and choose the one that best suits your needs."
+          "title": "Find your psychologist",
+          "description": "review qualifications, areas of expertise and availability."
         },
         "scheduleSession": {
-          "title": "SCHEDULE YOUR SESSION",
-          "description": "Book a convenient time with the therapist of your choice."
+          "title": "Book a consultation",
+          "description": "choose a time slot and review the applicable fee and conditions."
         },
         "connectVirtually": {
-          "title": "CONNECT VIRTUALLY",
-          "description": "Attend your session through video conferencing or other secure communication methods, from the comfort of your home."
+          "title": "Prepare for and attend your session",
+          "description": "read the teleconsultation consent information, then connect from a quiet, private place."
         },
         "startJourney": {
-          "title": "START YOUR JOURNEY",
-          "description": "Begin your journey towards better mental well-being with the support and guidance of your therapist."
+          "title": "Start your care journey",
+          "description": "agree on appropriate next steps with your psychologist."
         }
       }
     },
     "youNeedSupport": {
       "title": "You Need Support",
-      "paragraph1": "Sometimes, we all need a helping hand to take care of our mental well-being. With us, a team of skilled psychologists is ready to guide you. Whether you're looking to overcome stress, anxiety, depression, or simply seeking daily support, we're here for you.",
+      "paragraph": "Going through a difficult time or looking to better understand what you are experiencing? A psychologist can help you explore your concerns and identify options suited to your situation. Take the first step at your own pace.",
       "paragraph2": "Create an account now and explore the opportunities available to cultivate a more emotionally rich and balanced life.",
-      "button": "Read More"
+      "button": "Learn more"
     },
     "joinOurTeam": {
       "title": "Join Our Team of Psychologists",
-      "paragraph1": "Your expertise can make a real difference in individuals' lives. Join our online community of psychologists and offer your skills where they are needed. Benefit from a user-friendly platform, the flexibility of online work, and the opportunity to reach a diverse audience.",
+      "paragraph": "Are you a psychologist interested in offering remote consultations within a professional framework? Discover AEnhance, showcase your expertise and join an initiative that brings together accessibility, clinical quality and ethical practice.",
       "paragraph2": "Create your account now to start your journey with us and contribute to changing lives through online psychology.",
-      "button": "Read More"
+      "button": "Join AEnhance"
     }
   },
   "footer": {
@@ -340,8 +340,8 @@
     "companyName": "AENHANCE",
     "companyDesc": "AEnhance offers online mental health care to support your well-being.",
     "aboutMenu": {
-      "telementalHealth": "Telemental Health",
-      "whoWeAre": "Who We Are",
+      "telementalHealth": "Telemental health",
+      "whoWeAre": "About us",
       "ourCareTeam": "Our Care Team",
       "joinOurTeam": "Join Our Team",
       "termsConditions": "Terms and Conditions",
@@ -356,37 +356,37 @@
   },
   "telementalHealth": {
     "banner": {
-      "title": "Telemental Health",
+      "title": "Telemental health",
       "home": "Home",
       "about": "About",
-      "current": "Telemental Health"
+      "current": "Telemental health"
     },
     "content": {
       "aboutTitle": "About Telemental Health",
-      "aboutParagraph": "Telemental health, also known as online therapy or teletherapy, is changing how we approach mental health care. It uses the power of technology to make therapy easier to access, more convenient and highly effective. At AEnhance, we provide high-quality telemental health services to help individuals enhance their mental well-being and help them live happier and more fulfilling lives.",
+      "aboutParagraph": "Telemental health refers to psychological support and care delivered remotely through digital communication tools. It can make consultations easier to access and support continuity of care when this format is appropriate for the person’s clinical needs and preferences.",
       "whatIsTitle": "What Is Telemental Health?",
-      "whatIsParagraph": "Telemental health refers to the delivery of mental health services, including therapy and counseling, through digital platforms such as video conferencing, phone calls, or secure messaging. This innovative approach allows individuals to connect with licensed mental health professionals from the comfort of their own homes or any location with internet access.",
-      "whyChooseTitle": "Why Choose Telemental Health?",
+      "whatIsParagraph": "Telemental health includes several forms of remote psychological consultation and support, particularly video appointments. The services actually available on AEnhance, confidentiality arrangements and limitations of remote consultations should be explained before booking.",
+      "whyChooseTitle": "Why choose online consultations?",
       "reasons": {
         "accessibility": {
-          "title": "Accessibility",
-          "description": "Telemental health breaks down geographical barriers, making therapy accessible to individuals in rural or underserved areas. You can receive support without the need for long commutes or travel."
+          "title": "Less travel",
+          "description": "Less travel and greater flexibility."
         },
         "convenience": {
-          "title": "Convenience",
-          "description": "Say goodbye to the hassle of scheduling and commuting. Telemental health offers flexibility in appointment times and locations, allowing you to fit therapy into your busy life."
+          "title": "Flexible appointments",
+          "description": "Appointments based on available time slots."
         },
         "privacy": {
           "title": "Privacy",
-          "description": "Our telemental health platform ensures secure and confidential sessions. You can discuss your concerns openly and honestly, knowing your privacy is protected."
+          "description": "The option to attend from a private place of your choice."
         },
         "choice": {
-          "title": "Choice of Therapists",
-          "description": "AEnhance provides a diverse network of licensed therapists with various specialties. You have the freedom to choose the therapist who best aligns with your needs and preferences."
+          "title": "Psychologist profiles",
+          "description": "Access to psychologists’ profiles and areas of practice."
         },
         "effectiveness": {
-          "title": "Effective Outcomes",
-          "description": "Numerous studies have shown that telemental health can be as effective as in-person therapy for many individuals. The key is finding the right therapist and approach for you."
+          "title": "Clinical appropriateness",
+          "description": "A format that may suit many needs once its clinical appropriateness has been considered. Remote consultations do not always replace in-person care or emergency services."
         }
       },
       "references": {
@@ -402,8 +402,8 @@
       "about": {
         "title": "ABOUT",
         "items": {
-          "telementalHealth": "Telemental Health",
-          "whoWeAre": "Who We Are",
+          "telementalHealth": "Telemental health",
+          "whoWeAre": "About us",
           "ourCareTeam": "Our Care Team",
           "joinOurTeam": "Join Our Team",
           "termsAndConditions": "Terms and Conditions",
@@ -593,8 +593,8 @@
       "about": {
         "title": "ABOUT",
         "items": {
-          "telementalHealth": "Telemental Health",
-          "whoWeAre": "Who We Are",
+          "telementalHealth": "Telemental health",
+          "whoWeAre": "About us",
           "ourCareTeam": "Our Care Team",
           "joinOurTeam": "Join Our Team",
           "termsAndConditions": "Terms & Conditions",
@@ -752,8 +752,8 @@
       "about": {
         "title": "ABOUT",
         "items": {
-          "telementalHealth": "Telemental Health",
-          "whoWeAre": "Who We Are",
+          "telementalHealth": "Telemental health",
+          "whoWeAre": "About us",
           "ourCareTeam": "Our Care Team",
           "joinOurTeam": "Join Our Team",
           "termsAndConditions": "Terms & Conditions",
@@ -768,17 +768,17 @@
   },
   "whoWeAre": {
     "banner": {
-      "title": "Who We Are",
+      "title": "About us",
       "home": "Home",
       "about": "About",
-      "current": "Who We Are"
+      "current": "About us"
     },
     "sidebar": {
       "about": {
         "title": "ABOUT",
         "items": {
-          "telementalHealth": "Telemental Health",
-          "whoWeAre": "Who We Are",
+          "telementalHealth": "Telemental health",
+          "whoWeAre": "About us",
           "ourCareTeam": "Our Care Team",
           "joinOurTeam": "Join Our Team",
           "termsAndConditions": "Terms & Conditions",
@@ -789,67 +789,67 @@
     },
     "introduction": {
       "title": "Welcome to AEnhance",
-      "paragraph1": "AEnhance is a pioneering telemental health platform dedicated to transforming mental health care accessibility across Tunisia and beyond. We believe that everyone deserves access to quality mental health support, regardless of their location or circumstances.",
-      "paragraph2": "Founded with a vision to break down barriers to mental health care, we combine cutting-edge technology with compassionate, professional therapeutic services to create a safe, confidential, and accessible space for healing and growth."
+      "paragraph1": "AEnhance is a Tunisia-based platform dedicated to improving access to remote psychological services.",
+      "paragraph2": "It connects people seeking support with psychologists through an approach combining human connection, professional standards and digital tools. Our aim is to make suitable support easier to access while respecting the boundaries and responsibilities of clinical practice."
     },
     "mission": {
       "title": "Our Mission",
-      "paragraph1": "Our mission is to democratize access to mental health care by providing a secure, convenient, and affordable telemental health platform that connects individuals with licensed mental health professionals.",
-      "paragraph2": "We strive to eliminate the stigma surrounding mental health treatment and empower individuals to take control of their mental well-being through accessible, high-quality therapeutic services delivered with empathy and professionalism."
+      "paragraph1": "Our mission is to facilitate access to professional, person-centred psychological support through suitable digital tools.",
+      "paragraph2": "We also aim to improve understanding of mental health, encourage help-seeking and support therapeutic relationships based on attentive listening, professional competence and ethics."
     },
     "vision": {
       "title": "Our Vision",
-      "paragraph1": "We envision a world where mental health care is as accessible as physical health care, where seeking help is normalized, and where everyone has the tools and support they need to thrive.",
-      "paragraph2": "Through continuous innovation and dedication to excellence, we aim to become the leading telemental health platform in the region, setting new standards for quality, accessibility, and patient-centered care."
+      "paragraph1": "We envision a society in which seeking psychological support is recognised as a legitimate and accessible choice.",
+      "paragraph2": "Our vision is to contribute to responsible, inclusive digital mental health services centred on people’s needs."
     },
     "values": {
       "title": "Our Core Values",
       "accessibility": {
-        "title": "Accessibility",
-        "description": "We believe mental health care should be available to everyone, anywhere, at any time. Our platform breaks down geographical, financial, and social barriers to ensure that quality care is within reach."
+        "title": "Accessibility and inclusion",
+        "description": "reduce barriers to care wherever possible."
       },
       "qualityCare": {
-        "title": "Quality Care",
-        "description": "We maintain the highest standards of professional excellence by partnering with licensed, experienced mental health professionals who are committed to evidence-based practices and continuous learning."
+        "title": "Competence and rigour",
+        "description": "promote professional practice informed by scientific knowledge."
       },
       "privacy": {
-        "title": "Privacy & Security",
-        "description": "We prioritize your confidentiality with state-of-the-art encryption and strict adherence to privacy regulations, ensuring that your personal information and therapeutic journey remain completely secure."
+        "title": "Ethics and confidentiality",
+        "description": "respect dignity, autonomy and privacy."
       },
       "empathy": {
-        "title": "Empathy",
-        "description": "We approach every interaction with compassion, understanding, and respect. Our platform is designed with empathy at its core, creating a supportive environment for healing and growth."
+        "title": "Humanity and empathy",
+        "description": "welcome every person without judgement."
       },
       "innovation": {
-        "title": "Innovation",
-        "description": "We continuously evolve our technology and services to better serve our community, embracing new approaches and tools that enhance the therapeutic experience while maintaining the human connection."
+        "title": "Continuous improvement",
+        "description": "develop services based on feedback and quality evaluation."
       },
       "community": {
-        "title": "Community",
-        "description": "We foster a supportive community that reduces isolation and promotes mental wellness. Together, we're building a culture where mental health is openly discussed and prioritized."
+        "title": "Collaboration",
+        "description": "encourage dialogue between professionals and users while respecting their respective roles."
       }
     },
     "objectives": {
       "title": "Our Strategic Objectives",
       "objective1": {
-        "title": "Expand Access to Mental Health Care",
-        "description": "Increase the availability of mental health services in underserved areas by providing a reliable telehealth platform that connects patients with qualified therapists regardless of their location."
+        "title": "Access to consultations",
+        "description": "Make remote psychological consultations easier to access."
       },
       "objective2": {
-        "title": "Reduce Mental Health Stigma",
-        "description": "Create awareness campaigns and educational resources that normalize mental health conversations and encourage individuals to seek help without fear of judgment or discrimination."
+        "title": "Mental health awareness",
+        "description": "Share reliable educational content to challenge misconceptions about mental health."
       },
       "objective3": {
-        "title": "Ensure Excellence in Care",
-        "description": "Continuously train and support our network of mental health professionals, implement quality assurance measures, and gather patient feedback to maintain the highest standards of therapeutic care."
+        "title": "Quality of care",
+        "description": "Define psychologist selection criteria and quality-improvement processes."
       },
       "objective4": {
-        "title": "Foster Innovation in Telemental Health",
-        "description": "Invest in research and development to improve our platform's features, enhance user experience, and integrate emerging technologies that support better therapeutic outcomes."
+        "title": "Accessibility and data protection",
+        "description": "Develop a user-friendly, accessible platform attentive to data protection."
       },
       "objective5": {
-        "title": "Build Strategic Partnerships",
-        "description": "Collaborate with healthcare providers, educational institutions, and community organizations to create a comprehensive ecosystem of mental health support and education."
+        "title": "Collaboration",
+        "description": "Gradually build relevant collaborations with health, education and awareness-raising stakeholders. These are strategic aims, not claims that all initiatives are already in place."
       }
     }
   },
@@ -903,8 +903,8 @@
       "about": {
         "title": "ABOUT",
         "items": {
-          "telementalHealth": "Telemental Health",
-          "whoWeAre": "Who We Are",
+          "telementalHealth": "Telemental health",
+          "whoWeAre": "About us",
           "ourCareTeam": "Our Care Team",
           "termsAndConditions": "Terms & Conditions",
           "privacyProtection": "Privacy Protection"
@@ -935,8 +935,8 @@
     },
     "hero": {
       "eyebrow": "For Psychologists",
-      "title": "Bring your practice online with a platform built for thoughtful care.",
-      "description": "AEnhance invites licensed psychologists to join a digital care environment designed around accessibility, flexibility, and meaningful therapeutic impact. If you want to reach more people while keeping your work professional and human, this is where to start.",
+      "title": "Develop your online psychological practice",
+      "description": "AEnhance gives psychologists a space to present their skills, manage availability and connect with people seeking remote support. Professional registration is subject to qualification checks and the platform’s collaboration terms.",
       "pillars": {
         "1": { "label": "Way Of Working", "value": "Flexible online sessions" },
         "2": { "label": "Platform Style", "value": "Simple, guided onboarding" },
@@ -949,16 +949,16 @@
     },
     "benefits": {
       "flexibility": {
-        "title": "Work With Real Flexibility",
-        "description": "Set up your online availability around your own rhythm and offer sessions in a structure that respects your schedule and practice style."
+        "title": "Flexible scheduling",
+        "description": "Flexible scheduling."
       },
       "reach": {
-        "title": "Reach A Wider Community",
-        "description": "Connect with people who need support across different locations and backgrounds, without being limited by physical distance."
+        "title": "Professional profile",
+        "description": "A clear presentation of your expertise."
       },
       "platform": {
-        "title": "Use A Focused Platform",
-        "description": "Present your profile clearly, organise your services, and work from a platform that helps clients understand your expertise quickly."
+        "title": "Digital point of contact",
+        "description": "A digital point of contact for people seeking support."
       },
       "impact": {
         "title": "Grow Meaningful Impact",
@@ -966,41 +966,41 @@
       }
     },
     "steps": {
-      "title": "How To Get Started",
-      "description": "The process is straightforward. Create your account, complete your professional information, and prepare your presence on AEnhance.",
+      "title": "How to get started",
+      "description": "Create a professional account; complete your profile (areas of practice, experience and availability); submit the required documents; then await approval before your profile goes live.",
       "items": {
-        "create": "Create your account and choose the psychologist registration path.",
-        "complete": "Fill in your profile details, specialisations, and availability so patients can understand your practice.",
-        "launch": "Once your profile is ready, you can begin building your online presence with AEnhance."
+        "create": "Create a professional account",
+        "complete": "Complete your profile with your areas of practice, experience and availability, then submit the required documents.",
+        "launch": "Application approval"
       }
     },
     "requirements": {
       "title": "What We Value",
       "items": {
-        "1": "A professional mindset grounded in ethical, high-quality mental health care.",
-        "2": "Clear communication that helps clients feel safe, informed, and respected.",
-        "3": "A willingness to use telemental-health tools thoughtfully and responsibly.",
-        "4": "A genuine commitment to accessibility, empathy, and clinically sound support."
+        "1": "Commit to ethics, confidentiality and informed consent.",
+        "2": "Present their qualifications and scope of competence honestly.",
+        "3": "Refer cases requiring other types of care.",
+        "4": "Use digital tools responsibly."
       }
     },
     "cta": {
-      "register": "Register As A Psychologist",
+      "register": "Register as a psychologist",
       "login": "Log In To Continue",
       "dashboard": "Open Your Dashboard",
-      "learnMore": "Learn More",
+      "learnMore": "Learn more",
       "meetTeam": "Meet The Current Team"
     },
     "finalCta": {
       "eyebrow": "Start Here",
       "title": "If your expertise can help more people, let it travel further.",
-      "description": "Join AEnhance and shape an online practice that is accessible, intentional, and ready for the realities of modern mental health care."
+      "description": "Wait for your application to be approved before your profile goes live."
     },
     "sidebar": {
       "about": {
         "title": "ABOUT",
         "items": {
-          "telementalHealth": "Telemental Health",
-          "whoWeAre": "Who We Are",
+          "telementalHealth": "Telemental health",
+          "whoWeAre": "About us",
           "ourCareTeam": "Our Care Team",
           "joinOurTeam": "Join Our Team",
           "termsAndConditions": "Terms & Conditions",
@@ -1047,8 +1047,8 @@
     "about": {
       "title": "About",
       "items": {
-        "telementalHealth": "Telemental Health",
-        "whoWeAre": "Who We Are",
+        "telementalHealth": "Telemental health",
+        "whoWeAre": "About us",
         "ourCareTeam": "Our Care Team",
         "joinOurTeam": "Join Our Team",
         "termsAndConditions": "Terms & Conditions",
@@ -1097,8 +1097,8 @@
     "about": {
       "title": "About",
       "items": {
-        "telementalHealth": "Telemental Health",
-        "whoWeAre": "Who We Are",
+        "telementalHealth": "Telemental health",
+        "whoWeAre": "About us",
         "ourCareTeam": "Our Care Team",
         "joinOurTeam": "Join Our Team",
         "termsAndConditions": "Terms & Conditions",
@@ -1867,7 +1867,7 @@
   "chooseDateTime": "Choose a date and time.",
   "for": "For",
   "booking": "Booking…",
-  "bookAppointment": "Book appointment",
+  "bookAppointment": "Book an appointment",
   "pendingNote": "Your appointment will be created as",
   "pending": "pending",
   "calendar": {

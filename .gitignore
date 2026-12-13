@@ -17,3 +17,8 @@ yarn-error.log
 /.fleet
 /.idea
 /.vscode
+.env.*
+!.env.example
+/artifacts/edge-*-profile/
+/artifacts/*-preview*.html
+/artifacts/*-preview*.png

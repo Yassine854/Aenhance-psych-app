@@ -16,7 +16,6 @@ import 'jsvectormap/dist/jsvectormap.css'
 import 'flatpickr/dist/flatpickr.css'
 import '@vueform/multiselect/themes/default.css'
 
-import VueApexCharts from 'vue3-apexcharts'
 
 const appName = 'AENHANCE';
 
@@ -28,7 +27,6 @@ createInertiaApp({
             .use(plugin)
             .use(ZiggyVue)
             .use(i18n)
-            .use(VueApexCharts)
             .directive('safe-html', safeHtml)
             .mount(el);
             

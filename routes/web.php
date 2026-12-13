@@ -186,7 +186,6 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureRegistrationEmailIsVerifie
     Route::middleware('role:ADMIN,PSYCHOLOGIST,PATIENT')->group(function () {
         Route::get('/appointments/pending-count', [AppointmentController::class, 'pendingCount'])->name('appointments.pendingCount');
         Route::post('/appointments', [AppointmentController::class, 'store'])->name('appointments.store');
-        Route::patch('/appointments/{appointment}', [AppointmentController::class, 'update'])->name('appointments.update');
         Route::delete('/appointments/{appointment}', [AppointmentController::class, 'destroy'])->name('appointments.destroy');
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
@@ -196,6 +195,9 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureRegistrationEmailIsVerifie
         Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
         Route::post('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
     });
+
+    Route::patch('/appointments/{appointment}', [AppointmentController::class, 'update'])
+        ->middleware('role:ADMIN,PSYCHOLOGIST')->name('appointments.update');
 
     // Shared session/video routes (patient + psychologist)
     Route::middleware('role:PSYCHOLOGIST,PATIENT')->group(function () {
