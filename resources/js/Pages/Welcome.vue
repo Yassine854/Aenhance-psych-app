@@ -38,7 +38,10 @@
         <div class="container mx-auto px-4 sm:px-6 lg:px-8 h-full flex items-center pl-10 sm:pl-14 md:pl-16 lg:pl-20">
           <div class="max-w-xl lg:max-w-2xl text-white" :class="locale === 'ar' ? 'text-right' : ''">
             <h1 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-2 md:mb-3 drop-shadow-lg">{{ t(slides[currentSlide].titleKey) }}</h1>
-            <p class="text-xs sm:text-sm md:text-base mb-3 md:mb-4 leading-relaxed drop-shadow-md">{{ t(slides[currentSlide].descriptionKey) }}</p>
+            <p
+              :dir="locale === 'ar' ? 'rtl' : undefined"
+              class="text-xs sm:text-sm md:text-base mb-3 md:mb-4 leading-relaxed drop-shadow-md"
+            >{{ t(slides[currentSlide].descriptionKey) }}</p>
             <Link
               :href="route('services.consultation')"
               class="relative top-4 inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#af5166] px-5 py-3 text-sm font-semibold text-white shadow-md transition-colors hover:bg-[#964559] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:text-base"
