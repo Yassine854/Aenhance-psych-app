@@ -203,7 +203,7 @@
     "subtitle": "Choose the type of support that fits your needs. Start with a private consultation or join a workshop designed to help you grow with guidance.",
     "consultation": {
       "title": "Consultation",
-      "intro": "One-to-one sessions with a licensed psychologist. Explore profiles, specialties, and session pricing to find your best match.",
+      "intro": "One-to-one sessions with a qualified psychologist. Explore profiles, specialties, and session pricing to find your best match.",
       "cta": "Explore Psychologists",
       "banner": {
         "title": "Consultation",
@@ -229,7 +229,7 @@
       "na": "N/A",
       "unknownName": "Psychologist",
       "learnMore": "Services",
-      "select": "Select",
+      "select": "Book an appointment",
       "filter": "Filter",
       "filtersTitle": "Filters",
       "specialisations": "Specialisations",
@@ -263,7 +263,7 @@
   },
   "slide3": {
     "title": "Quality Care",
-    "description": "Psychological care grounded in professional competence, attentive listening and ethics. Consultations are provided by psychologists whose qualifications and areas of practice are verified before being listed on the platform",
+    "description": "Psychological care grounded in professional competence, attentive listening and ethics. Consultations are provided by psychologists whose qualifications and areas of practice are verified before being listed on the platform.",
     "button": "Learn more"
   }
 },
@@ -297,7 +297,7 @@
         "createAccount": {
           "title": "Create your account",
           "description": "provide the necessary details.",
-          "button": "Read More"
+          "button": "Learn more"
         },
         "exploreTherapists": {
           "title": "Find your psychologist",
@@ -312,7 +312,7 @@
           "description": "read the teleconsultation consent information, then connect from a quiet, private place."
         },
         "startJourney": {
-          "title": "Start your care journey",
+          "title": "Plan your follow-up",
           "description": "agree on appropriate next steps with your psychologist."
         }
       }
@@ -391,11 +391,11 @@
       },
       "references": {
         "title": "References:",
-        "ref1": "Effectiveness of Telemental Health for Children and Adolescents During the COVID-19 Pandemic: A Systematic Review and Meta-Analysis.",
-        "ref2": "The Effectiveness of Telemental Health for Adults During the COVID-19 Pandemic: A Systematic Review and Meta-Analysis.",
-        "ref3": "Telemental Health for Mental Health Conditions in Adults: A Systematic Review and Meta-analysis of Randomized Controlled Trials.",
-        "ref4": "Telemental Health for the Treatment of Anxiety Disorders: A Systematic Review and Meta-Analysis.",
-        "ref5": "Telemental Health for the Treatment of Depression: A Systematic Review and Meta-Analysis."
+        "ref1": "Gloff, N. E., LeNoue, S. R., Novins, D. K., & Myers, K. (2015). Telemental health for children and adolescents. International Review of Psychiatry, 27(6), 513–524. DOI: 10.3109/09540261.2015.1086322.",
+        "ref2": "Abraham, A., Jithesh, A., Doraiswamy, S., Al-Khawaga, N., Mamtani, R., & Cheema, S. (2021). Telemental Health Use in the COVID-19 Pandemic: A Scoping Review and Evidence Gap Mapping. Frontiers in Psychiatry, 12, 748069. DOI: 10.3389/fpsyt.2021.748069.",
+        "ref3": "Sugarman, D. E., & Busch, A. B. (2023). Telemental health for clinical assessment and treatment. BMJ, 380, e072398. DOI: 10.1136/bmj-2022-072398.",
+        "ref4": "Tebbs, J. (2019). Telemental Health Treatment of Patients Diagnosed with Anxiety Disorders. University of Washington, ResearchWorks (doctoral dissertation).",
+        "ref5": "Shih, Y.-H., Wang, J.-Y., Chou, P.-H., & Lin, K.-H. (2023). The effects of treatment via telemedicine interventions for patients with depression on depressive symptoms and quality of life: a systematic review and meta-ranalysis. Annals of Medicine, 55(1), 1092–1101. DOI: 10.1080/07853890.2023.2187078."
       }
     },
     "sidebar": {
@@ -888,7 +888,7 @@
     "team": {
       "title": "Explore The Team",
       "subtitle": "Browse AEnhance psychologists, discover their areas of focus, and choose the professional who feels like the right fit for your next step.",
-      "book": "Book With This Psychologist",
+      "book": "Book an appointment",
       "consultation": "See Consultation Page",
       "viewAllServices": "Browse Consultation Interface",
       "empty": "Our team profiles will appear here as soon as they are published.",

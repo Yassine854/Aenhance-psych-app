@@ -579,6 +579,17 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
+      <!-- Information visible before selecting a psychologist or booking. -->
+      <section class="mb-8 rounded-lg border border-gray-200 bg-white p-5">
+        <h2 class="text-lg font-semibold text-[#5997ac] mb-3">{{ t('consultationConsent.title') }}</h2>
+        <div class="space-y-2 text-sm text-gray-700 leading-relaxed">
+          <p>{{ t('consultationConsent.limitations') }}</p>
+          <p>{{ t('consultationConsent.privacy') }}</p>
+          <p>{{ t('consultationConsent.setting') }}</p>
+          <p class="font-medium">{{ t('consultationConsent.emergency') }}</p>
+        </div>
+      </section>
+
       <div v-if="!profiles.length" class="bg-white border border-gray-200 rounded-lg shadow-sm p-6 text-gray-700">
         {{ t("services.consultation.empty") }}
       </div>

@@ -495,7 +495,16 @@ function localized(pageObj, fieldBase) {
   if (!pageObj) return ''
   const lang = locale.value || 'en'
   const key = `${fieldBase}_${lang}`
-  return pageObj[key] || ''
+  const value = pageObj[key]
+  if (typeof value !== 'string' || !value.trim()) return ''
+
+  // A CMS placeholder must not override a valid translated fallback.
+  const label = value.replace(/<[^>]*>/g, '').trim()
+  if (/^sections\.(mentalTelehealth|aenhanceValues|youNeedSupport|joinOurTeam)\.[\w.]+$/.test(label)) {
+    return ''
+  }
+
+  return value
 }
 
 // Set language

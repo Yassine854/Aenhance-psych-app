@@ -204,7 +204,7 @@
     "subtitle": "Choisissez le type d’accompagnement qui vous convient. Commencez par une consultation individuelle ou participez à un atelier encadré.",
     "consultation": {
       "title": "Consultation",
-      "intro": "Des séances individuelles avec un psychologue. Consultez les profils, les spécialités et les tarifs pour trouver la bonne personne.",
+      "intro": "Des séances individuelles avec un psychologue qualifié. Consultez les profils, les spécialités et les tarifs pour trouver la bonne personne.",
       "cta": "Voir les psychologues",
       "banner": {
         "title": "Consultation",
@@ -230,7 +230,7 @@
       "na": "N/A",
       "unknownName": "Psychologue",
       "learnMore": "Services",
-      "select": "Choisir",
+      "select": "Prendre rendez-vous",
       "filter": "Filtrer",
       "filtersTitle": "Filtres",
       "specialisations": "Spécialisations",
@@ -264,7 +264,7 @@
   },
   "slide3": {
     "title": "Soins de qualité",
-    "description": "Un accompagnement psychologique fondé sur la compétence, l’écoute et l’éthique. Les consultations sont assurées par des psychologues dont les qualifications et les domaines de pratique sont vérifiés avant leur référencement sur la plateforme",
+    "description": "Un accompagnement psychologique fondé sur la compétence, l’écoute et l’éthique. Les consultations sont assurées par des psychologues dont les qualifications et les domaines de pratique sont vérifiés avant leur référencement sur la plateforme.",
     "button": "En savoir plus"
   }
 },
@@ -313,7 +313,7 @@
           "description": "prenez connaissance du consentement à la téléconsultation, puis connectez-vous depuis un lieu calme et privé."
         },
         "startJourney": {
-          "title": "Commencez votre accompagnement",
+          "title": "Organisez votre suivi",
           "description": "convenez, avec votre psychologue, de la suite la plus adaptée à votre situation."
         }
       }
@@ -364,9 +364,9 @@
       "current": "Télésanté mentale"
     },
     "content": {
-      "aboutTitle": "À Propos de la Télésanté Mentale",
+      "aboutTitle": "À propos de la télésanté mentale",
       "aboutParagraph": "La télésanté mentale désigne les services de soutien et de soins psychologiques proposés à distance à l’aide d’outils de communication numériques. Elle peut faciliter l’accès à des consultations et contribuer à la continuité de l’accompagnement, lorsque cette modalité est adaptée à la situation clinique et aux préférences de la personne.",
-      "whatIsTitle": "Qu'est-ce que la Télésanté Mentale ?",
+      "whatIsTitle": "Qu’est-ce que la télésanté mentale ?",
       "whatIsParagraph": "La télésanté mentale regroupe différentes modalités de consultation et d’accompagnement psychologique à distance, notamment la visioconférence. Les modalités effectivement disponibles sur AEnhance, les conditions de confidentialité et les limites de ce type de consultation doivent être précisées avant la prise de rendez-vous.",
       "whyChooseTitle": "Pourquoi choisir la consultation en ligne ?",
       "reasons": {
@@ -393,11 +393,11 @@
       },
       "references": {
         "title": "Références :",
-        "ref1": "Efficacité de la Télésanté Mentale pour les Enfants et les Adolescents Pendant la Pandémie de COVID-19 : Une Revue Systématique et Méta-Analyse.",
-        "ref2": "L'Efficacité de la Télésanté Mentale pour les Adultes Pendant la Pandémie de COVID-19 : Une Revue Systématique et Méta-Analyse.",
-        "ref3": "Télésanté Mentale pour les Conditions de Santé Mentale chez les Adultes : Une Revue Systématique et Méta-analyse des Essais Contrôlés Randomisés.",
-        "ref4": "Télésanté Mentale pour le Traitement des Troubles Anxieux : Une Revue Systématique et Méta-Analyse.",
-        "ref5": "Télésanté Mentale pour le Traitement de la Dépression : Une Revue Systématique et Méta-Analyse."
+        "ref1": "Gloff, N. E., LeNoue, S. R., Novins, D. K., & Myers, K. (2015). Telemental health for children and adolescents. International Review of Psychiatry, 27(6), 513–524. DOI: 10.3109/09540261.2015.1086322.",
+        "ref2": "Abraham, A., Jithesh, A., Doraiswamy, S., Al-Khawaga, N., Mamtani, R., & Cheema, S. (2021). Telemental Health Use in the COVID-19 Pandemic: A Scoping Review and Evidence Gap Mapping. Frontiers in Psychiatry, 12, 748069. DOI: 10.3389/fpsyt.2021.748069.",
+        "ref3": "Sugarman, D. E., & Busch, A. B. (2023). Telemental health for clinical assessment and treatment. BMJ, 380, e072398. DOI: 10.1136/bmj-2022-072398.",
+        "ref4": "Tebbs, J. (2019). Telemental Health Treatment of Patients Diagnosed with Anxiety Disorders. University of Washington, ResearchWorks (doctoral dissertation).",
+        "ref5": "Shih, Y.-H., Wang, J.-Y., Chou, P.-H., & Lin, K.-H. (2023). The effects of treatment via telemedicine interventions for patients with depression on depressive symptoms and quality of life: a systematic review and meta-ranalysis. Annals of Medicine, 55(1), 1092–1101. DOI: 10.1080/07853890.2023.2187078."
       }
     },
     "sidebar": {
@@ -887,7 +887,7 @@
     "team": {
       "title": "Découvrir L'Équipe",
       "subtitle": "Parcourez les psychologues d'AEnhance, découvrez leurs domaines d'intervention et choisissez le professionnel qui correspond le mieux à votre prochaine étape.",
-      "book": "Prendre Rendez-Vous",
+      "book": "Prendre rendez-vous",
       "consultation": "Voir la Page Consultation",
       "viewAllServices": "Ouvrir l'Interface Consultation",
       "empty": "Les profils de notre équipe apparaîtront ici dès leur publication.",
@@ -974,10 +974,10 @@
       }
     },
     "requirements": {
-      "title": "Ce Que Nous Valorisons",
+      "title": "Ce que nous valorisons",
       "items": {
         "1": "Respecter la déontologie, la confidentialité et le consentement éclairé.",
-        "2": "Présenter honnêtement leurs qualifications et leurs limites de compétence.",
+        "2": "Présenter honnêtement ses qualifications et ses limites de compétence.",
         "3": "Orienter les situations nécessitant d’autres formes de prise en charge.",
         "4": "Utiliser les outils numériques de manière responsable."
       }

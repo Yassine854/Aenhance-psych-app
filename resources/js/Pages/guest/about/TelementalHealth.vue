@@ -150,6 +150,19 @@ onMounted(() => {
               </div>
             </section>
 
+            <!-- Public information only; consent is requested separately in the consultation workflow. -->
+            <section class="mb-8 rounded-lg border border-gray-200 bg-gray-50 p-5">
+              <h2 class="text-xl font-semibold text-[#5997ac] mb-3">
+                {{ t('consultationConsent.title') }}
+              </h2>
+              <div class="space-y-2 text-gray-700 leading-relaxed">
+                <p>{{ t('consultationConsent.limitations') }}</p>
+                <p>{{ t('consultationConsent.setting') }}</p>
+                <p>{{ t('consultationConsent.privacy') }}</p>
+                <p class="font-medium">{{ t('consultationConsent.emergency') }}</p>
+              </div>
+            </section>
+
             <!-- References -->
             <section class="border-t pt-6">
               <h3 class="text-sm font-semibold text-gray-600 mb-3">
@@ -157,27 +170,27 @@ onMounted(() => {
               </h3>
               <ul class="text-xs text-gray-600 space-y-2 list-disc list-inside">
                 <li>
-                  <a href="https://pubmed.ncbi.nlm.nih.gov/26540584/" target="_blank" class="text-[#5997ac] hover:text-[#af5166] hover:underline transition-colors">
+                  <a href="https://pubmed.ncbi.nlm.nih.gov/26540584/" target="_blank" rel="noopener noreferrer" dir="ltr" class="text-[#5997ac] hover:text-[#af5166] hover:underline transition-colors">
                     {{ t('telementalHealth.content.references.ref1') }}
                   </a>
                 </li>
                 <li>
-                  <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8606591/" target="_blank" class="text-[#5997ac] hover:text-[#af5166] hover:underline transition-colors">
+                  <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8606591/" target="_blank" rel="noopener noreferrer" dir="ltr" class="text-[#5997ac] hover:text-[#af5166] hover:underline transition-colors">
                     {{ t('telementalHealth.content.references.ref2') }}
                   </a>
                 </li>
                 <li>
-                  <a href="https://www.bmj.com/content/380/bmj-2022-072398" target="_blank" class="text-[#5997ac] hover:text-[#af5166] hover:underline transition-colors">
+                  <a href="https://www.bmj.com/content/380/bmj-2022-072398" target="_blank" rel="noopener noreferrer" dir="ltr" class="text-[#5997ac] hover:text-[#af5166] hover:underline transition-colors">
                     {{ t('telementalHealth.content.references.ref3') }}
                   </a>
                 </li>
                 <li>
-                  <a href="https://digital.lib.washington.edu/researchworks/items/20ada002-383d-4199-876d-7a2d46582cf0" target="_blank" class="text-[#5997ac] hover:text-[#af5166] hover:underline transition-colors">
+                  <a href="https://digital.lib.washington.edu/researchworks/items/20ada002-383d-4199-876d-7a2d46582cf0" target="_blank" rel="noopener noreferrer" dir="ltr" class="text-[#5997ac] hover:text-[#af5166] hover:underline transition-colors">
                     {{ t('telementalHealth.content.references.ref4') }}
                   </a>
                 </li>
                 <li>
-                  <a href="https://pubmed.ncbi.nlm.nih.gov/36920229/" target="_blank" class="text-[#5997ac] hover:text-[#af5166] hover:underline transition-colors">
+                  <a href="https://pubmed.ncbi.nlm.nih.gov/36920229/" target="_blank" rel="noopener noreferrer" dir="ltr" class="text-[#5997ac] hover:text-[#af5166] hover:underline transition-colors">
                     {{ t('telementalHealth.content.references.ref5') }}
                   </a>
                 </li>
