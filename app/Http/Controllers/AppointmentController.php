@@ -29,6 +29,7 @@ class AppointmentController extends Controller
 {
     private const SESSION_MINUTES = 60;
     private const BOOKING_DAYS_AHEAD = 90;
+    private const PATIENT_REFUND_NOTICE_HOURS = 48;
 
     private function clickToPayClient(): ClicToPayClient
     {
@@ -258,7 +259,7 @@ class AppointmentController extends Controller
 
         $appointments = Appointment::query()
             ->where('patient_id', $user->id)
-            ->with(['session:id,appointment_id,room_id,status,started_at', 'beneficiary:appointment_id,first_name,last_name,date_of_birth,gender,relationship_to_patient'])
+            ->with(['session:id,appointment_id,room_id,status,started_at', 'beneficiary:appointment_id,first_name,last_name,date_of_birth,gender,relationship_to_patient', 'payments:id,appointment_id,status'])
             ->orderByDesc('scheduled_start')
             ->get([
                 'id',
@@ -306,6 +307,14 @@ class AppointmentController extends Controller
                 'session_status' => (string) ($a->session?->status ?: ''),
                 'session_started_at' => optional($a->session?->started_at)->toISOString() ?? ($a->session?->started_at ? (string) $a->session->started_at : null),
                 'missed_by' => $a->no_show_by,
+                'cancellation_has_paid' => $a->payments->contains('status', 'paid'),
+                'can_cancel' => in_array($a->status, ['pending', 'confirmed'], true)
+                    && $a->scheduled_start && $a->scheduled_start->isFuture()
+                    && ! $a->session?->started_at
+                    && ! $a->payments->contains('status', 'pending'),
+                'cancellation_payment_pending' => in_array($a->status, ['pending', 'confirmed'], true)
+                    && $a->scheduled_start && $a->scheduled_start->isFuture()
+                    && $a->payments->contains('status', 'pending'),
                 ];
         })->values();
 
@@ -795,6 +804,15 @@ class AppointmentController extends Controller
 
         $requestedStatus = (string) $validated['status'];
 
+        // The psychologist must use the dedicated cancellation endpoint (ownership,
+        // 24-hour notice and reason checks). Generic status updates must not bypass it.
+        if ($user->isPsychologist()) {
+            abort_unless((int) $appointment->psychologist_id === (int) $user->id, 403);
+            abort_if($requestedStatus === 'cancelled', 403);
+            abort_if(in_array($appointment->status, ['cancelled', 'completed', 'no_show'], true)
+                && $requestedStatus !== $appointment->status, 403);
+        }
+
         // Psychologist/Admin can update statuses (existing behavior).
         if ($requestedStatus === 'cancelled') {
             $canceledBy = null;
@@ -848,11 +866,11 @@ class AppointmentController extends Controller
         return redirect()->back()->with('status', __('appointments.updated_success'));
     }
 
-    // Cancel appointment (Patient/Admin)
+    // Cancel appointment (Patient/Admin). Psychologists use their dedicated endpoint.
     public function destroy(Request $request, Appointment $appointment)
     {
         $user = $request->user();
-        if (! $user) {
+        if (! $user || (! $user->isPatient() && ! $user->isAdmin())) {
             abort(403);
         }
 
@@ -860,49 +878,78 @@ class AppointmentController extends Controller
             'cancellation_reason' => ['nullable', 'string', 'max:255'],
         ]);
 
-        // Patient can only cancel their OWN pending appointment.
-        if (method_exists($user, 'isPatient') && $user->isPatient()) {
-            if ((int) $appointment->patient_id !== (int) $user->id) {
+        $isPatient = $user->isPatient();
+        if ($isPatient && (int) $appointment->patient_id !== (int) $user->id) {
+            abort(403);
+        }
+
+        $result = DB::transaction(function () use ($appointment, $user, $validated, $isPatient) {
+            // Same locking order as payment initiation and confirmation.
+            $locked = Appointment::lockForUpdate()->findOrFail($appointment->id);
+            if ($isPatient && (int) $locked->patient_id !== (int) $user->id) {
                 abort(403);
             }
-            if ((string) $appointment->status !== 'pending') {
-                return back()->withErrors([
-                    'status' => 'Only pending appointments can be cancelled.',
+
+            if (! in_array($locked->status, ['pending', 'confirmed'], true)) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'status' => 'appointments.cancelUnavailable',
                 ]);
             }
+
+            $cancelledAt = now();
+            $refundDue = false;
+            $hasPaid = false;
+            if ($isPatient) {
+                if (! $locked->scheduled_start || $locked->scheduled_start->lte($cancelledAt)
+                    || $locked->session()->lockForUpdate()->first()?->started_at) {
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        'status' => 'appointments.cancelUnavailable',
+                    ]);
+                }
+
+                $payments = $locked->payments()->lockForUpdate()->get(['id', 'status']);
+                // An unresolved checkout may still be charged at the gateway.
+                // Do not release this booking or misclassify a payment while it is unresolved.
+                if ($payments->contains('status', 'pending')) {
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        'status' => 'appointments.cancelPaymentPending',
+                    ]);
+                }
+                $hasPaid = $payments->contains('status', 'paid');
+                $refundDue = $hasPaid && $locked->scheduled_start->gte(
+                    $cancelledAt->copy()->addHours(self::PATIENT_REFUND_NOTICE_HOURS)
+                );
+            }
+
+            $canceledBy = $isPatient ? 'patient' : 'admin';
+            $reason = ($validated['cancellation_reason'] ?? null) ?: ('Cancelled by '.$canceledBy);
+            // Save the cancellation without marking any payment refunded.
+            $locked->updateQuietly([
+                'status' => 'cancelled',
+                'canceled_by' => $canceledBy,
+                'canceled_by_user_id' => $user->id,
+                'cancellation_reason' => $reason,
+                'canceled_at' => $cancelledAt,
+            ]);
+            ActivityLogger::log($user->id, $user->role ?? null, 'cancelled_appointment', 'Appointment', $locked->id, 'Appointment cancelled by '.$canceledBy);
+
+            if ($isPatient) {
+                NotificationService::notifyAppointmentCancelledByPatient($locked, $hasPaid, $refundDue);
+            }
+
+            return ['refund_due' => $refundDue, 'paid' => $hasPaid];
+        });
+
+        // The model's cancellation email normally runs on save. Send only after
+        // the cancellation, audit record and administrative notification commit.
+        try {
+            AppointmentMailService::sendCancelled($appointment->fresh());
+        } catch (\Throwable $e) {
+            Log::warning('Cancellation email could not be sent.', ['appointment_id' => $appointment->id]);
         }
-
-        $canceledBy = null;
-        if (method_exists($user, 'isPatient') && $user->isPatient()) {
-            $canceledBy = 'patient';
-        } elseif (method_exists($user, 'isAdmin') && $user->isAdmin()) {
-            $canceledBy = 'admin';
-        } elseif (method_exists($user, 'isPsychologist') && $user->isPsychologist()) {
-            $canceledBy = 'psychologist';
-        }
-
-        $reason = $validated['cancellation_reason'] ?? null;
-        if (! $reason) {
-            $reason = match ($canceledBy) {
-                'patient' => 'Cancelled by patient',
-                'psychologist' => 'Cancelled by psychologist',
-                'admin' => 'Cancelled by admin',
-                default => 'Cancelled',
-            };
-        }
-
-        $appointment->update([
-            'status' => 'cancelled',
-            'canceled_by' => $canceledBy,
-            'canceled_by_user_id' => $user->id,
-            'cancellation_reason' => $reason,
-            'canceled_at' => now(),
-        ]);
-
-        ActivityLogger::log($user->id, $user->role ?? null, 'cancelled_appointment', 'Appointment', $appointment->id, 'Appointment cancelled: '.$reason);
 
         if ($request->wantsJson()) {
-            return response()->json(['message' => 'Appointment cancelled']);
+            return response()->json(['message' => 'Appointment cancelled'] + $result);
         }
 
         return redirect()->back()->with('status', __('appointments.cancelled_success'));

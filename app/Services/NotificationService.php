@@ -154,6 +154,40 @@ class NotificationService
         ]);
     }
 
+    public static function notifyAppointmentCancelledByPatient(Appointment $appointment, bool $paid, bool $refundDue): void
+    {
+        $recipients = User::query()->whereRaw('UPPER(role) = ?', ['ADMIN'])->pluck('id')
+            ->mapWithKeys(fn ($id) => [(int) $id => '/admin/appointments'])->all();
+        if ($appointment->psychologist_id) {
+            $recipients[(int) $appointment->psychologist_id] = '/psychologist/appointments';
+        }
+
+        foreach ($recipients as $id => $url) {
+            $isAdmin = $url === '/admin/appointments';
+            $message = 'Appointment #'.$appointment->id.' was cancelled by the patient.';
+            if ($isAdmin && $refundDue) {
+                $message .= ' Full refund due (48-hour notice). Process and verify the actual refund before marking it refunded.';
+            } elseif ($isAdmin && $paid) {
+                $message .= ' Late cancellation: review any refund exception under the payment policy.';
+            }
+            Notification::query()->create([
+                'user_id' => $id,
+                'title' => 'Appointment cancelled',
+                'message' => $message,
+                'type' => 'appointment',
+                'channel' => 'in_app',
+                'action_url' => $url,
+                'data' => [
+                    'event_type' => 'appointment_cancelled_by_patient',
+                    'appointment_id' => $appointment->id,
+                    'status' => 'cancelled',
+                ] + ($isAdmin ? ['paid' => $paid, 'refund_due' => $refundDue] : []),
+                'is_read' => false,
+                'read_at' => null,
+            ]);
+        }
+    }
+
     public static function notifyAppointmentCancelledByPsychologist(Appointment $appointment, ?string $reason = null): void
     {
         $adminIds = User::query()

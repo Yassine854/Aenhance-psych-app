@@ -351,7 +351,14 @@ function payAndConfirm(a) {
 }
 
 function canCancel(a) {
-  return String(a?.status || '').toLowerCase() === 'pending'
+  return a?.can_cancel === true
+    && new Date(a.scheduled_start).getTime() > Date.now()
+}
+
+function cancelNotice(a) {
+  return a?.cancellation_has_paid === true
+    ? t('appointments.cancelPaidNotice')
+    : t('appointments.cancelPendingNotice')
 }
 
 function canJoinCall(a) {
@@ -386,6 +393,7 @@ async function cancelAppointment(a) {
     html: `
       <div style="text-align:left;max-width:520px;margin:0 auto">
         <div style="margin-bottom:8px">${t('appointments.cancelConfirmText')}</div>
+        <div style="margin-bottom:8px">${cancelNotice(a)}</div>
         <div style="margin-bottom:8px;font-weight:600">${t('appointments.cancelConfirmAppointment')} #${a?.id ?? ''}</div>
         <label for="swal-reason" style="display:block;margin:10px 0 6px;font-weight:600">${t('appointments.cancelConfirmReason')}</label>
         <select id="swal-reason" class="swal2-input" style="margin:0 auto;width:100%;max-width:520px">
@@ -464,8 +472,10 @@ async function cancelAppointment(a) {
             .catch(() => {})
         } catch (e) {}
     },
-    onError: () => {
-      toast.fire({ icon: 'error', title: t('appointments.cancelError') })
+    onError: (errors) => {
+      const known = ['appointments.cancelUnavailable', 'appointments.cancelPaymentPending']
+      const key = known.includes(errors?.status) ? errors.status : 'appointments.cancelError'
+      toast.fire({ icon: 'error', title: t(key) })
     },
     onFinish: () => {
       cancelingId.value = null
@@ -632,6 +642,10 @@ async function cancelAppointment(a) {
                   </button>
                 </div>
               </div>
+
+              <p v-if="a.cancellation_payment_pending" class="mt-2 text-sm text-amber-800">
+                {{ t('appointments.cancelPaymentPending') }}
+              </p>
 
               <div class="mt-2 text-sm text-gray-700">
                 <div class="mt-3 rounded-2xl border border-gray-200 bg-gray-50 -ml-1 -mr-3 md:-ml-2 md:-mr-4 px-4 md:px-5 py-4">

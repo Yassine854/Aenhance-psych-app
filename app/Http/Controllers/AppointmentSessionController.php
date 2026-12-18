@@ -57,6 +57,8 @@ class AppointmentSessionController extends Controller
         $prevStatus = AppointmentSession::query()->where('appointment_id', $appointment->id)->value('status');
 
         $session = DB::transaction(function () use ($appointment, $validated, $role) {
+            $locked = Appointment::lockForUpdate()->findOrFail($appointment->id);
+            abort_unless($locked->status === 'confirmed', 422, 'Appointment is not confirmed.');
             /** @var AppointmentSession $session */
             $session = AppointmentSession::query()->lockForUpdate()->firstOrCreate(
                 ['appointment_id' => $appointment->id],
