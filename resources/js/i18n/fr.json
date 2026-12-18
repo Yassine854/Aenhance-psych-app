@@ -2,7 +2,7 @@
   "pageTitles": {
     "telementalHealth": "Télésanté mentale",
     "whoWeAre": "Qui sommes-nous ?",
-    "careTeam": "Notre équipe de soins",
+    "careTeam": "Notre équipe de psychologues",
     "joinOurTeam": "Rejoindre notre équipe",
     "terms": "Conditions générales",
     "privacy": "Politique de confidentialité",
@@ -164,10 +164,10 @@
   "consultationConsent": {
     "title": "Consentement à la téléconsultation psychologique",
     "introduction": "Vous allez participer à une consultation psychologique à distance par visioconférence.",
-    "limitations": "Cette modalité peut présenter certaines limites, notamment liées à la connexion Internet, à la confidentialité de votre environnement et à l’absence de présence physique du professionnel.",
+    "limitations": "Cette technologie peut présenter certaines limites, notamment liées à la qualité de la connexion Internet, à la confidentialité de votre environnement et à l’absence de présence physique du psychologue.",
     "setting": "Veillez à vous installer dans un endroit calme et privé.",
-    "privacy": "Vos échanges sont couverts par les règles de confidentialité professionnelle, dans les limites prévues par la réglementation applicable.",
-    "emergency": "En cas d’urgence ou de danger immédiat, cette consultation ne remplace pas les services d’urgence locaux.",
+    "privacy": "Vos échanges sont couverts par les règles de confidentialité professionnelle, dans les limites prévues par la législation applicable.",
+    "emergency": "En cas d’urgence ou de danger immédiat, cette consultation ne remplace pas les services d’urgence.",
     "acknowledgement": "J’ai lu et compris ces informations et je consens à participer à cette téléconsultation.",
     "accept": "J’accepte et je rejoins la consultation",
     "cancel": "Annuler / Retour"
@@ -184,7 +184,7 @@
     "aboutItems": [
       "Télésanté mentale",
       "Qui sommes-nous ?",
-      "Notre Équipe de Soins",
+      "Notre équipe de psychologues",
       "Rejoindre Notre Équipe",
       "Termes et Conditions",
       "Protection de la Vie Privée"
@@ -200,11 +200,11 @@
       "home": "Accueil",
       "current": "Services"
     },
-    "title": "Services pour les patients",
-    "subtitle": "Choisissez le type d’accompagnement qui vous convient. Commencez par une consultation individuelle ou participez à un atelier encadré.",
+    "title": "Services pour les personnes recherchant un soutien psychologique",
+    "subtitle": "Choisissez le type de soutien adapté à vos besoins. Commencez par une consultation individuelle ou participez à un atelier encadré par des professionnels.",
     "consultation": {
       "title": "Consultation",
-      "intro": "Des séances individuelles avec un psychologue qualifié. Consultez les profils, les spécialités et les tarifs pour trouver la bonne personne.",
+      "intro": "Des séances individuelles avec un psychologue qualifié. Consultez les profils, les spécialités et les tarifs pour faire le choix qui vous convient le mieux.",
       "cta": "Voir les psychologues",
       "banner": {
         "title": "Consultation",
@@ -243,7 +243,7 @@
     },
     "workshop": {
       "title": "Atelier",
-      "intro": "Des sessions en groupe axées sur des compétences pratiques (stress, anxiété, communication, etc.) dans un cadre bienveillant.",
+      "intro": "Des séances en groupe axées sur des compétences pratiques (stress, anxiété, communication, etc.) dans un environnement bienveillant.",
       "cta": "Bientôt disponible"
     },
     "note": {
@@ -344,7 +344,7 @@
     "aboutMenu": {
       "telementalHealth": "Télésanté mentale",
       "whoWeAre": "Qui sommes-nous ?",
-      "ourCareTeam": "Notre Équipe de Soins",
+      "ourCareTeam": "Notre équipe de psychologues",
       "joinOurTeam": "Rejoignez Notre Équipe",
       "termsConditions": "Termes et Conditions",
       "privacyProtection": "Protection de la Vie Privée"
@@ -353,7 +353,7 @@
       "faq": "FAQ"
     },
     "contact": {
-      "phone": "+216 26 223 193"
+      "phone": ""
     }
   },
   "telementalHealth": {
@@ -365,18 +365,18 @@
     },
     "content": {
       "aboutTitle": "À propos de la télésanté mentale",
-      "aboutParagraph": "La télésanté mentale désigne les services de soutien et de soins psychologiques proposés à distance à l’aide d’outils de communication numériques. Elle peut faciliter l’accès à des consultations et contribuer à la continuité de l’accompagnement, lorsque cette modalité est adaptée à la situation clinique et aux préférences de la personne.",
-      "whatIsTitle": "Qu’est-ce que la télésanté mentale ?",
-      "whatIsParagraph": "La télésanté mentale regroupe différentes modalités de consultation et d’accompagnement psychologique à distance, notamment la visioconférence. Les modalités effectivement disponibles sur AEnhance, les conditions de confidentialité et les limites de ce type de consultation doivent être précisées avant la prise de rendez-vous.",
+      "aboutParagraph": "La télésanté mentale désigne les services de soutien et de soins psychologiques proposés à distance à l’aide d’outils de communication numériques. Elle peut faciliter l’accès aux consultations psychologiques et la continuité de l’accompagnement lorsque cette technologie est adaptée à la situation clinique et aux préférences de la personne qui sollicite le service.",
+      "whatIsTitle": "Qu’est-ce que le service de télésanté mentale ?",
+      "whatIsParagraph": "La télésanté mentale comprend différentes formes de consultation et d’accompagnement psychologique ainsi que des formations sur divers sujets de santé mentale, à travers les technologies disponibles sur la plateforme et l’application mobile.",
       "whyChooseTitle": "Pourquoi choisir la consultation en ligne ?",
       "reasons": {
         "accessibility": {
           "title": "Moins de déplacements",
-          "description": "Moins de déplacements et davantage de souplesse."
+          "description": "Accédez au service depuis le lieu où vous vous trouvez, sans déplacement et avec davantage de souplesse."
         },
         "convenience": {
           "title": "Souplesse des rendez-vous",
-          "description": "Des rendez-vous organisés selon les disponibilités proposées."
+          "description": "Des rendez-vous selon les créneaux disponibles, en toute transparence."
         },
         "privacy": {
           "title": "Confidentialité",
@@ -384,11 +384,11 @@
         },
         "choice": {
           "title": "Profils des psychologues",
-          "description": "L’accès aux profils et aux domaines d’intervention des psychologues."
+          "description": "Consultez les profils et les domaines de pratique des psychologues disponibles avant de faire votre choix."
         },
         "effectiveness": {
           "title": "Adéquation clinique",
-          "description": "Une modalité qui peut convenir à de nombreuses demandes, après appréciation de son adéquation clinique. Les consultations à distance ne remplacent pas systématiquement les soins en présentiel ou les services d’urgence."
+          "description": "Une modalité qui peut convenir à de nombreux besoins après évaluation de son adéquation clinique. Les consultations à distance ne remplacent pas les soins psychologiques en présentiel ou les services d’urgence lorsqu’ils sont nécessaires."
         }
       },
       "references": {
@@ -406,7 +406,7 @@
         "items": {
           "telementalHealth": "Télésanté mentale",
           "whoWeAre": "Qui sommes-nous ?",
-          "ourCareTeam": "Notre Équipe de Soins",
+          "ourCareTeam": "Notre équipe de psychologues",
           "joinOurTeam": "Rejoignez Notre Équipe",
           "termsAndConditions": "Termes et Conditions",
           "privacyProtection": "Protection de la Vie Privée"
@@ -596,7 +596,7 @@
         "items": {
           "telementalHealth": "Télésanté mentale",
           "whoWeAre": "Qui sommes-nous ?",
-          "ourCareTeam": "Notre Équipe de Soins",
+          "ourCareTeam": "Notre équipe de psychologues",
           "joinOurTeam": "Rejoignez Notre Équipe",
           "termsAndConditions": "Termes et Conditions",
           "privacyProtection": "Protection de la Vie Privée"
@@ -627,7 +627,7 @@
     "content": {
       "introTitle": "Accord aux Termes",
       "introParagraph1": "Bienvenue sur AEnhance. Ces Termes et Conditions constituent un accord juridiquement contraignant entre vous et AEnhance concernant votre utilisation de nos services de télésanté mentale.",
-      "introParagraph2": "Veuillez lire attentivement ces termes avant d'utiliser nos services. En accédant ou en utilisant notre plateforme, vous reconnaissez avoir lu, compris et accepté d'être lié par ces termes.",
+      "introParagraph2": "Veuillez lire attentivement ces conditions avant de solliciter nos services. En accédant à notre plateforme ou en l’utilisant, vous reconnaissez avoir lu, compris et accepté ces conditions.",
       
       "sections": {
         "acceptance": {
@@ -638,21 +638,21 @@
         
         "serviceDescription": {
           "title": "Description du Service",
-          "paragraph": "AEnhance fournit des services de santé mentale en ligne reliant des professionnels de la santé mentale agréés avec des personnes cherchant du soutien. Nos services incluent:",
+          "paragraph": "AEnhance propose des services de santé mentale en ligne mettant en relation des professionnels qualifiés et des personnes recherchant un soutien psychologique. Nos services comprennent :",
           "items": [
             "Séances de thérapie vidéo individuelles",
-            "Messagerie sécurisée avec votre thérapeute",
-            "Évaluations de santé mentale et suivi des progrès",
+            "Communication sécurisée avec le psychologue",
+            "Évaluations continues de la santé mentale et suivi de l’évolution de la situation.",
             "Accès aux ressources de santé mentale et matériaux éducatifs"
           ]
         },
         
         "eligibility": {
           "title": "Éligibilité de l'Utilisateur",
-          "paragraph": "Vous devez avoir au moins 18 ans pour utiliser nos services de manière indépendante. Les utilisateurs de moins de 18 ans doivent avoir le consentement parental ou du tuteur. Vous devez fournir des informations exactes, actuelles et complètes lors de l'inscription.",
+          "paragraph": "Vous devez avoir au moins 18 ans pour utiliser nos services de manière indépendante. Les utilisateurs de moins de 18 ans doivent obtenir l’accord de leurs parents ou de leur représentant légal, selon les conditions légales applicables. Vous devez fournir des informations exactes, à jour et complètes lors de l’inscription.",
           "note": {
             "title": "Important",
-            "text": "Nos services ne sont pas appropriés pour les situations d'urgence ou les crises psychiatriques graves. Si vous vivez une urgence de santé mentale, veuillez appeler les services d'urgence immédiatement."
+            "text": "Nos services ne sont pas adaptés aux urgences ou aux crises psychologiques graves. En cas d’urgence de santé mentale, contactez immédiatement les services d’urgence ou rendez-vous au service d’urgences le plus proche."
           }
         },
         
@@ -669,8 +669,8 @@
         
         "therapeutic": {
           "title": "Relation Thérapeutique",
-          "paragraph1": "Notre plateforme facilite la connexion entre vous et les professionnels de la santé mentale agréés. La relation thérapeutique est établie entre vous et votre thérapeute choisi, pas entre vous et AEnhance en tant qu'entreprise.",
-          "paragraph2": "Votre thérapeute maintient un jugement professionnel indépendant dans la prestation de services et est responsable des décisions cliniques concernant vos soins."
+          "paragraph1": "Notre plateforme facilite la mise en relation avec des professionnels qualifiés de la santé mentale. La relation thérapeutique s’établit entre vous et votre thérapeute, et non entre vous et AEnhance en tant qu’entreprise.",
+          "paragraph2": "Votre thérapeute conserve son indépendance professionnelle dans la prestation des services et est responsable des décisions cliniques concernant votre accompagnement, sans ingérence de la direction de l’entreprise ni d’un autre tiers."
         },
         
         "emergency": {
@@ -687,26 +687,26 @@
           "title": "Conditions de Paiement",
           "fees": {
             "title": "Frais de Service",
-            "text": "Tous les frais pour les services sont affichés clairement avant l'achat. Le paiement est requis avant ou au moment de la prestation du service. Nous acceptons les principales cartes de crédit et autres méthodes de paiement indiquées sur notre plateforme."
+            "text": "Tous les tarifs sont affichés clairement avant la confirmation de l’achat. Le paiement intervient avant la prestation. Nous acceptons les principales cartes bancaires et les autres moyens de paiement indiqués sur notre plateforme."
           },
           "cancellation": {
             "title": "Politique d'Annulation",
-            "text": "Vous pouvez annuler des rendez-vous au moins 24 heures à l'avance sans pénalité. Les annulations tardives ou les absences peuvent entraîner des frais comme spécifié par votre thérapeute."
+            "text": "Vous pouvez annuler le rendez-vous au moins 48 heures avant l’heure de la séance, avec remboursement du montant payé. Toute annulation tardive ou absence, quel qu’en soit le motif, peut entraîner l’absence de remboursement selon les politiques de paiement d’AEnhance."
           },
           "refunds": {
             "title": "Remboursements",
-            "text": "Les remboursements sont traités au cas par cas. Veuillez contacter notre équipe de support pour discuter de toute préoccupation concernant la facturation ou la qualité du service."
+            "text": "Les remboursements sont traités conformément aux politiques de paiement en vigueur. Des exceptions peuvent être examinées au cas par cas après contact avec l’équipe d’assistance par les moyens disponibles. Contactez notre équipe pour toute question relative à la facturation ou à la qualité du service."
           }
         },
         
         "confidentiality": {
           "title": "Confidentialité et Vie Privée",
-          "paragraph1": "Nous prenons votre vie privée au sérieux. Toutes les communications et informations personnelles sont protégées selon les réglementations HIPAA et notre Politique de Confidentialité.",
+          "paragraph1": "Nous accordons une grande importance à votre vie privée. Vos communications et informations personnelles font l’objet de mesures de protection conformément à la législation applicable et à notre politique de confidentialité.",
           "paragraph2": "Cependant, il existe des exceptions légales et éthiques à la confidentialité, notamment:",
           "exceptions": [
-            "Danger immédiat pour vous-même ou les autres",
+            "Danger immédiat pour vous-même ou pour autrui",
             "Abus ou négligence présumés d'enfants, de personnes âgées ou d'adultes vulnérables",
-            "Ordonnances du tribunal ou procédures judiciaires nécessitant la divulgation",
+            "Décisions judiciaires ou procédures légales nécessitant une divulgation.",
             "Comme autrement requis ou permis par la loi"
           ]
         },
@@ -725,8 +725,8 @@
         
         "liability": {
           "title": "Limitation de Responsabilité",
-          "paragraph1": "AEnhance fournit une plateforme reliant les utilisateurs aux professionnels agréés mais ne fournit pas de conseils médicaux ou de traitement directement. Nous ne sommes pas responsables des actions, conseils ou services fournis par les thérapeutes utilisant notre plateforme.",
-          "paragraph2": "Dans toute la mesure permise par la loi, AEnhance ne sera pas responsable de tout dommage indirect, accessoire, spécial, consécutif ou punitif découlant de votre utilisation de nos services."
+          "paragraph1": "AEnhance fournit une plateforme reliant les utilisateurs à des psychologues qualifiés, mais ne fournit directement ni conseils médicaux ni traitements. Dans les limites autorisées par la loi, nous ne sommes pas responsables des actes, conseils ou services des thérapeutes utilisant notre plateforme.",
+          "paragraph2": "Dans les limites autorisées par la loi, AEnhance n’est pas responsable des dommages indirects, accessoires, spéciaux, consécutifs ou punitifs résultant de l’utilisation de nos services."
         },
         
         "termination": {
@@ -754,7 +754,7 @@
         "items": {
           "telementalHealth": "Télésanté mentale",
           "whoWeAre": "Qui sommes-nous ?",
-          "ourCareTeam": "Notre Équipe de Soins",
+          "ourCareTeam": "Notre équipe de psychologues",
           "joinOurTeam": "Rejoignez Notre Équipe",
           "termsAndConditions": "Termes et Conditions",
           "privacyProtection": "Protection de la Vie Privée"
@@ -779,7 +779,7 @@
         "items": {
           "telementalHealth": "Télésanté mentale",
           "whoWeAre": "Qui sommes-nous ?",
-          "ourCareTeam": "Notre Équipe de Soins",
+          "ourCareTeam": "Notre équipe de psychologues",
           "joinOurTeam": "Rejoignez Notre Équipe",
           "termsAndConditions": "Termes et Conditions",
           "privacyProtection": "Protection de la Vie Privée"
@@ -789,11 +789,11 @@
     "introduction": {
       "title": "Bienvenue chez AEnhance",
       "paragraph1": "AEnhance est une plateforme tunisienne dédiée à l’accès aux services psychologiques à distance.",
-      "paragraph2": "Elle met en relation les personnes recherchant un accompagnement avec des psychologues, dans une démarche qui associe proximité humaine, exigence professionnelle et outils numériques. Notre ambition est de faciliter l’accès à une aide adaptée, tout en respectant les limites et les responsabilités propres à la pratique clinique."
+      "paragraph2": "Elle met en relation les personnes recherchant un accompagnement psychologique avec des psychologues, dans une démarche qui associe proximité humaine, normes professionnelles et outils numériques. Nous cherchons à faciliter l’accès à un soutien adapté, dans le respect des limites et des responsabilités de la pratique clinique."
     },
     "mission": {
       "title": "Notre Mission",
-      "paragraph1": "Notre mission est de faciliter l’accès à un accompagnement psychologique professionnel et respectueux des personnes, en s’appuyant sur des outils numériques adaptés.",
+      "paragraph1": "Notre mission est de faciliter l’accès à un accompagnement psychologique professionnel qui respecte la vie privée des personnes, en s’appuyant sur des outils numériques adaptés.",
       "paragraph2": "Nous voulons aussi contribuer à une meilleure compréhension de la santé mentale, encourager la recherche d’aide et soutenir une relation thérapeutique fondée sur l’écoute, la compétence et l’éthique."
     },
     "vision": {
@@ -805,7 +805,7 @@
       "title": "Nos Valeurs Fondamentales",
       "accessibility": {
         "title": "Accessibilité et inclusion",
-        "description": "réduire, autant que possible, les obstacles d’accès."
+        "description": "Réduire, autant que possible, les obstacles à l’accès aux services psychologiques."
       },
       "qualityCare": {
         "title": "Compétence et rigueur",
@@ -817,7 +817,7 @@
       },
       "empathy": {
         "title": "Humanité et empathie",
-        "description": "accueillir chaque personne sans jugement."
+        "description": "Échanger avec chaque personne recherchant un soutien psychologique sans jugement."
       },
       "innovation": {
         "title": "Amélioration continue",
@@ -844,25 +844,25 @@
       },
       "objective4": {
         "title": "Accessibilité et protection des données",
-        "description": "Développer une plateforme simple, accessible et attentive à la protection des données."
+        "description": "Développer une plateforme simple, accessible et attentive à la protection des données personnelles."
       },
       "objective5": {
         "title": "Collaborations",
-        "description": "Construire progressivement des collaborations pertinentes avec des acteurs de santé, de formation et de sensibilisation. Ces objectifs représentent une orientation stratégique et ne doivent pas être présentés comme des réalisations déjà acquises."
+        "description": "Construire progressivement des partenariats pertinents avec les acteurs de la santé, de la formation et de la sensibilisation à la santé mentale."
       }
     }
   },
   "ourCareTeam": {
     "banner": {
-      "title": "Notre Équipe de Soins",
+      "title": "Notre équipe de psychologues",
       "home": "Accueil",
       "about": "À Propos",
-      "current": "Notre Équipe de Soins"
+      "current": "Notre équipe de psychologues"
     },
     "intro": {
       "eyebrow": "Rencontrez AEnhance",
-      "title": "Une équipe de soins fondée sur la confiance, la chaleur humaine et l'excellence clinique.",
-      "description": "Nos psychologues associent rigueur professionnelle et accompagnement humain, sensible au contexte culturel. Découvrez une équipe pensée pour rendre la thérapie en ligne plus personnelle, accessible et profondément ancrée dans l'expertise clinique."
+      "title": "Une équipe de psychologues fondée sur la compétence, le professionnalisme et les valeurs humaines.",
+      "description": "Nos psychologues associent rigueur professionnelle, compétences scientifiques et académiques, respect des valeurs humaines et déontologie. Découvrez une équipe qui rend la psychothérapie à distance plus proche et accessible, en s’appuyant sur l’expertise scientifique et professionnelle."
     },
     "stats": {
       "psychologists": "Psychologues",
@@ -873,20 +873,20 @@
     "highlights": {
       "approved": {
         "title": "Professionnels Approuvés",
-        "description": "Chaque profil affiché ici appartient à un psychologue AEnhance approuvé disposant d'un compte actif sur la plateforme."
+        "description": "Chaque profil présenté appartient à un psychologue validé par AEnhance, dont les informations professionnelles et académiques ont été soigneusement vérifiées avant validation."
       },
       "evidenceBased": {
-        "title": "Prise en Charge Fondée sur les Preuves",
-        "description": "Notre équipe accompagne les clients avec des approches nourries par la formation clinique, la pratique éthique et l'expérience de terrain."
+        "title": "Un accompagnement fondé sur la qualité",
+        "description": "Notre équipe de psychologues accompagne les personnes recherchant un soutien psychologique par des approches fondées sur une formation clinique approfondie, une pratique éthique et l’expérience professionnelle."
       },
       "multilingual": {
         "title": "Accompagnement Multilingue",
-        "description": "Trouvez des psychologues capables de vous accompagner dans la langue qui vous semble la plus naturelle, confortable et claire."
+        "description": "AEnhance met à votre disposition des psychologues compétents qui peuvent vous accompagner dans la langue de votre choix, selon les disponibilités."
       }
     },
     "team": {
       "title": "Découvrir L'Équipe",
-      "subtitle": "Parcourez les psychologues d'AEnhance, découvrez leurs domaines d'intervention et choisissez le professionnel qui correspond le mieux à votre prochaine étape.",
+      "subtitle": "Parcourez les profils des psychologues AEnhance, découvrez leurs spécialités et choisissez le professionnel qui vous semble le plus adapté à votre prochaine démarche.",
       "book": "Prendre rendez-vous",
       "consultation": "Voir la Page Consultation",
       "viewAllServices": "Ouvrir l'Interface Consultation",
@@ -904,7 +904,7 @@
         "items": {
           "telementalHealth": "Télésanté mentale",
           "whoWeAre": "Qui sommes-nous ?",
-          "ourCareTeam": "Notre Équipe de Soins",
+          "ourCareTeam": "Notre équipe de psychologues",
           "termsAndConditions": "Termes et Conditions",
           "privacyProtection": "Protection de la Vie Privée"
         }
@@ -934,8 +934,8 @@
     },
     "hero": {
       "eyebrow": "Pour Les Psychologues",
-      "title": "Développez votre activité de consultation psychologique en ligne",
-      "description": "AEnhance propose aux psychologues un espace pour présenter leurs compétences, organiser leurs disponibilités et rencontrer des personnes recherchant un accompagnement à distance. L’inscription des professionnels est soumise à la vérification des qualifications et aux conditions de collaboration de la plateforme.",
+      "title": "Développez votre expertise en consultation psychologique à distance",
+      "description": "AEnhance offre aux psychologues un espace pour présenter leurs compétences, organiser leurs rendez-vous et entrer en relation avec des personnes recherchant un soutien psychologique à distance. L’inscription des professionnels est soumise à la vérification des qualifications et aux conditions de collaboration sur la plateforme.",
       "pillars": {
         "1": { "label": "Mode De Travail", "value": "Séances en ligne flexibles" },
         "2": { "label": "Expérience Plateforme", "value": "Intégration simple et guidée" },
@@ -966,7 +966,7 @@
     },
     "steps": {
       "title": "Comment commencer ?",
-      "description": "Créez votre compte professionnel, complétez votre profil (domaines de pratique, expérience et disponibilités), transmettez les justificatifs demandés, puis attendez la validation de votre candidature avant la mise en ligne de votre profil.",
+      "description": "Créez un compte professionnel, renseignez votre profil (domaines de pratique, expérience et disponibilités), transmettez les documents demandés à l’administration de la plateforme, puis attendez la validation de votre candidature avant la publication de votre profil.",
       "items": {
         "create": "Créez votre compte professionnel",
         "complete": "Complétez votre profil avec vos domaines de pratique, votre expérience et vos disponibilités, puis transmettez les justificatifs demandés.",
@@ -974,12 +974,21 @@
       }
     },
     "requirements": {
-      "title": "Ce que nous valorisons",
+      "title": "Ce que nous attendons de vous",
       "items": {
         "1": "Respecter la déontologie, la confidentialité et le consentement éclairé.",
-        "2": "Présenter honnêtement ses qualifications et ses limites de compétence.",
-        "3": "Orienter les situations nécessitant d’autres formes de prise en charge.",
+        "2": "Présenter honnêtement vos qualifications et vos limites de compétence.",
+        "3": "Utiliser les outils numériques disponibles de manière responsable.",
         "4": "Utiliser les outils numériques de manière responsable."
+      }
+    },
+    "ourCommitments": {
+      "title": "Ce que vous pouvez attendre de nous",
+      "description": "En complément de la rémunération convenue pour les services rendus, AEnhance vous propose :",
+      "items": {
+        "1": "Une supervision scientifique et professionnelle continue.",
+        "2": "Une formation continue selon les besoins.",
+        "3": "Des interventions professionnelles variées pour enrichir votre expérience et renforcer votre présence dans le domaine."
       }
     },
     "cta": {
@@ -1000,7 +1009,7 @@
         "items": {
           "telementalHealth": "Télésanté mentale",
           "whoWeAre": "Qui sommes-nous ?",
-          "ourCareTeam": "Notre Équipe de Soins",
+          "ourCareTeam": "Notre équipe de psychologues",
           "joinOurTeam": "Rejoignez Notre Équipe",
           "termsAndConditions": "Termes et Conditions",
           "privacyProtection": "Protection de la Vie Privée"
@@ -1048,7 +1057,7 @@
       "items": {
         "telementalHealth": "Télésanté mentale",
         "whoWeAre": "Qui sommes-nous ?",
-        "ourCareTeam": "Notre Équipe de Soins",
+        "ourCareTeam": "Notre équipe de psychologues",
         "joinOurTeam": "Rejoindre Notre Équipe",
         "termsAndConditions": "Termes et Conditions",
         "privacyProtection": "Protection de la Vie Privée"
@@ -1098,7 +1107,7 @@
       "items": {
         "telementalHealth": "Télésanté mentale",
         "whoWeAre": "Qui sommes-nous ?",
-        "ourCareTeam": "Notre Équipe de Soins",
+        "ourCareTeam": "Notre équipe de psychologues",
         "joinOurTeam": "Rejoindre Notre Équipe",
         "termsAndConditions": "Termes et Conditions",
         "privacyProtection": "Protection de la Vie Privée"

@@ -39,7 +39,7 @@
                     "title": "Les informations que nous collectons",
                     "paragraphs": [
                         "Selon les services et les fonctionnalités que vous choisissez d’utiliser, nous pouvons être amenés à traiter les catégories d’informations suivantes :",
-                        "Informations personnelles : nom et prénom lorsque demandés, identifiant unique du compte, date de naissance et genre lorsque renseignés, adresse électronique, numéro de téléphone et informations relatives au profil.",
+                        "Informations personnelles : nom et prénom lorsque demandés, identifiant unique du compte, date de naissance et sexe lorsque renseignés, adresse électronique, numéro de téléphone et informations relatives au profil.",
                         "Accompagnement psychologique : informations communiquées lors des consultations, dossiers et notes cliniques établis par votre psychologue, résultats des évaluations et questionnaires, exercices thérapeutiques et progression, notes personnelles et suivi émotionnel que vous choisissez de renseigner.",
                         "Utilisation des services : historique des rendez-vous et consultations, informations relatives aux transactions et paiements, préférences d’utilisation et de notification, informations techniques nécessaires au fonctionnement et à la sécurité, communications avec l’assistance.",
                         "Compagnon numérique : certaines informations issues de vos échanges, de vos préférences et de votre suivi peuvent être traitées et conservées afin d’assurer la continuité et la personnalisation de votre expérience.",
@@ -56,7 +56,7 @@
                 {
                     "title": "Le compagnon numérique AEnhance",
                     "paragraphs": [
-                        "Le compagnon numérique est conçu comme un outil complémentaire de soutien au bien-être psychologique. Son utilisation est facultative. Il ne remplace ni une consultation psychologique, ni une évaluation clinique, ni une prise en charge médicale.",
+                        "Le compagnon numérique est conçu comme un outil complémentaire de soutien au bien-être psychologique. Son utilisation est facultative. Il ne remplace ni une consultation psychologique, ni une évaluation clinique, ni une prise en charge psychologique ou médicale.",
                         "Les échanges et certaines informations mémorisées peuvent contribuer à personnaliser les interactions et à assurer leur continuité.",
                         "Le partage d’informations issues de ces échanges avec votre psychologue doit faire l’objet d’un choix spécifique et éclairé de votre part. Le compagnon numérique ne constitue pas un service d’urgence."
                     ]
@@ -180,7 +180,7 @@
                     "title": "Information we collect",
                     "paragraphs": [
                         "Depending on the services and features you choose to use, we may process the following categories of information:",
-                        "Personal information: first and last names where requested, unique account identifier, date of birth and gender where provided, email address, phone number and profile information.",
+                        "Personal information: first and last names where requested, unique account identifier, date of birth and sex where provided, email address, phone number and profile information.",
                         "Psychological support: information shared during consultations, clinical records and notes prepared by your psychologist, assessment and questionnaire results, therapeutic exercises and progress, personal notes and emotional tracking information you choose to provide.",
                         "Use of services: appointment and consultation history, transaction and payment information, usage and notification preferences, technical information needed for operation and security, communications with support.",
                         "Digital companion: certain information from your conversations, preferences and tracking may be processed and retained to support continuity and personalisation of your experience.",
@@ -197,7 +197,7 @@
                 {
                     "title": "The AEnhance digital companion",
                     "paragraphs": [
-                        "The digital companion is designed as a complementary tool for psychological wellbeing. Its use is optional. It does not replace psychological consultation, clinical assessment or medical care.",
+                        "The digital companion is designed as a complementary tool for psychological wellbeing. Its use is optional. It does not replace psychological consultation, clinical assessment or psychological or medical care.",
                         "Conversations and certain stored information may help personalise interactions and support continuity.",
                         "Sharing information from these conversations with your psychologist must be subject to your specific and informed choice. The digital companion is not an emergency service."
                     ]
@@ -321,7 +321,7 @@
                     "title": "المعطيات التي نجمعها",
                     "paragraphs": [
                         "بحسب الخدمات والوظائف التي تختارون استخدامها، قد نعالج الفئات التالية من المعطيات:",
-                        "المعطيات الشخصية: الاسم واللقب عند طلبهما، المعرّف الفريد للحساب، تاريخ الولادة والنوع الاجتماعي عند إدراجهما، البريد الإلكتروني ورقم الهاتف ومعطيات الملف الشخصي.",
+                        "المعطيات الشخصية: الاسم واللقب عند طلبهما، المعرّف الوحيد للحساب، تاريخ الولادة والجنس عند إدراجهما، البريد الإلكتروني ورقم الهاتف ومعطيات الملف الشخصي.",
                         "المرافقة النفسية: المعلومات المقدمة أثناء الاستشارات، الملفات والملاحظات السريرية التي يعدّها الأخصائي النفسي، نتائج التقييمات والاستبيانات النفسية، التمارين العلاجية ومعلومات التقدم، والملاحظات الشخصية ومعطيات المتابعة الانفعالية التي تختارون إدراجها.",
                         "استخدام الخدمات: سجل المواعيد والاستشارات، معطيات المعاملات والمدفوعات، تفضيلات الاستخدام والإشعارات، المعطيات التقنية اللازمة للتشغيل والأمان، والمراسلات مع خدمة الدعم.",
                         "المرافق الرقمي: قد تتم معالجة بعض المعلومات المستمدة من محادثاتكم وتفضيلاتكم ومتابعتكم والاحتفاظ بها لضمان استمرارية تجربتكم وتخصيصها.",
@@ -338,7 +338,7 @@
                 {
                     "title": "المرافق الرقمي من AEnhance",
                     "paragraphs": [
-                        "صُمّم المرافق الرقمي باعتباره أداة تكميلية لدعم الرفاه النفسي. واستخدامه اختياري، ولا يحل محل الاستشارة النفسية أو التقييم السريري أو الرعاية الطبية.",
+                        "صُمّم المرافق الرقمي باعتباره أداة تكميلية لدعم الرفاه النفسي. واستخدامه اختياري، ولا يحل محل الاستشارة النفسية أو التقييم السريري أو الرعاية النفسية أو الطبية.",
                         "يمكن أن تسهم المحادثات وبعض المعلومات المحفوظة في تخصيص التفاعلات وضمان استمراريتها.",
                         "يجب أن تخضع مشاركة المعلومات المستمدة من هذه المحادثات مع أخصائيكم النفسي لاختيار محدد ومستنير من جانبكم. ولا يُعد المرافق الرقمي خدمة للطوارئ."
                     ]

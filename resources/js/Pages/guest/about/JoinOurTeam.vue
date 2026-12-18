@@ -154,9 +154,20 @@ const ctaLabel = computed(() => {
 						<div class="mt-8 rounded-[24px] bg-gradient-to-r from-[#5997ac]/10 to-[#af5166]/10 px-5 py-5 ring-1 ring-[#5997ac]/10">
 							<h3 class="text-lg font-semibold text-slate-900">{{ t('joinOurTeamPage.requirements.title') }}</h3>
 							<ul class="mt-4 space-y-3">
-								<li v-for="item in 4" :key="item" class="flex items-start gap-3 text-sm leading-7 text-slate-600">
+								<li v-for="item in 3" :key="item" class="flex items-start gap-3 text-sm leading-7 text-slate-600">
 									<span class="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-[#af5166]"></span>
 									<span>{{ t(`joinOurTeamPage.requirements.items.${item}`) }}</span>
+								</li>
+							</ul>
+						</div>
+
+						<div class="mt-8 rounded-[24px] bg-slate-50 px-5 py-5 ring-1 ring-slate-200/80">
+							<h3 class="text-lg font-semibold text-slate-900">{{ t('joinOurTeamPage.ourCommitments.title') }}</h3>
+							<p class="mt-3 text-sm leading-7 text-slate-600">{{ t('joinOurTeamPage.ourCommitments.description') }}</p>
+							<ul class="mt-4 space-y-3">
+								<li v-for="item in 3" :key="item" class="flex items-start gap-3 text-sm leading-7 text-slate-600">
+									<span class="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-[#5997ac]"></span>
+									<span>{{ t(`joinOurTeamPage.ourCommitments.items.${item}`) }}</span>
 								</li>
 							</ul>
 						</div>
