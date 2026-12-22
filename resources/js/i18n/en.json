@@ -1500,6 +1500,7 @@
   "cancelled": "Cancelled",
   "cancelConfirmTitle": "Cancel this appointment?",
   "cancelConfirmText": "This action cannot be undone.",
+  "cancelPaymentPending": "A payment is being verified. Contact contact{'@'}aenhance.tn for cancellation requests so the date of your request can be taken into account.",
   "cancelConfirm": "Yes, cancel it",
   "cancelKeep": "Keep it",
   "cancelConfirmAppointment": "Appointment",

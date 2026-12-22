@@ -548,8 +548,21 @@ class AppointmentController extends Controller
                 || $locked->currency !== $appointment->currency) {
                 return [null, false];
             }
-            $existing = Payment::where('appointment_id', $locked->id)
-                ->whereIn('status', ['paid', 'pending'])->latest('id')->lockForUpdate()->first();
+            $active = Payment::where('appointment_id', $locked->id)
+                ->whereIn('status', ['paid', 'pending'])->latest('id')->lockForUpdate();
+            $existing = $active->first();
+            // Only sandbox checkouts can be retired locally when moving to production.
+            if ($existing?->status === 'pending' && $existing->provider === 'clictopay'
+                && ! $existing->paid_at && $existing->checkout_url
+                && parse_url(config('services.clictopay.base_url'), PHP_URL_HOST) === 'ipay.clictopay.com'
+                && parse_url($existing->checkout_url, PHP_URL_HOST) === 'test.clictopay.com') {
+                $existing->update([
+                    'status' => 'failed',
+                    'checkout_url' => null,
+                    'failure_reason' => 'Sandbox checkout retired locally after switching to production.',
+                ]);
+                $existing = $active->first();
+            }
             if ($existing) {
                 return [$existing, false];
             }
@@ -566,6 +579,13 @@ class AppointmentController extends Controller
             if ($payment?->status === 'pending' && $payment->provider === 'clictopay'
                 && $payment->amount == $appointment->price && $payment->currency === $appointment->currency
                 && $payment->checkout_url) {
+                $checkoutHost = parse_url($payment->checkout_url, PHP_URL_HOST);
+                $gatewayHost = parse_url(config('services.clictopay.base_url'), PHP_URL_HOST);
+                if (! $checkoutHost || ! $gatewayHost || strcasecmp($checkoutHost, $gatewayHost) !== 0) {
+                    return back()->withErrors([
+                        'payment' => 'This checkout belongs to a different payment gateway. Please contact support to verify the previous attempt.',
+                    ]);
+                }
                 return Inertia::location($payment->checkout_url);
             }
             return back()->withErrors(['payment' => 'Payment already registered or awaiting verification.']);
@@ -597,6 +617,15 @@ class AppointmentController extends Controller
 
         if (! $gatewayOrderId || ! $formUrl || ($errorCode !== null && (string) $errorCode !== '0')) {
             $msg = (string) ($result['errorMessage'] ?? 'Payment registration failed.');
+            // A rejected registration created no checkout. Keep ambiguous responses reserved.
+            if (in_array((string) $errorCode, ['4', '5'], true)
+                && ! $gatewayOrderId && ! $formUrl) {
+                Payment::whereKey($payment->id)->where('status', 'pending')
+                    ->whereNull('transaction_id')->update([
+                        'status' => 'failed',
+                        'failure_reason' => 'ClickToPay registration rejected (code '.$errorCode.').',
+                    ]);
+            }
             return redirect()->back()->withErrors([
                 'payment' => $msg,
             ]);

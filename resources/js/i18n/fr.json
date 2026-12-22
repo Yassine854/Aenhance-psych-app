@@ -1499,6 +1499,7 @@
   "cancelled": "Annulé",
   "cancelConfirmTitle": "Annuler ce rendez-vous ?",
   "cancelConfirmText": "Cette action est irréversible.",
+  "cancelPaymentPending": "Un paiement est en cours de vérification. Contactez contact{'@'}aenhance.tn pour toute demande d’annulation afin que la date de votre demande soit prise en compte.",
   "cancelConfirm": "Oui, annuler",
   "cancelKeep": "Garder",
   "cancelConfirmAppointment": "Rendez-vous",

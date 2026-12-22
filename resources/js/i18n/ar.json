@@ -1368,6 +1368,7 @@
   "cancelled": "ملغى",
   "cancelConfirmTitle": "إلغاء هذا الموعد؟",
   "cancelConfirmText": "لا يمكن التراجع عن هذا الإجراء.",
+  "cancelPaymentPending": "عملية الدفع قيد التحقق. يرجى التواصل عبر contact{'@'}aenhance.tn لطلب الإلغاء حتى يؤخذ تاريخ طلبكم بعين الاعتبار.",
   "cancelConfirm": "نعم، إلغاء",
   "cancelKeep": "احتفظ به",
   "cancelConfirmAppointment": "الموعد",

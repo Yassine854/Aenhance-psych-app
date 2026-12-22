@@ -18,6 +18,7 @@ class ClickToPayReturnTest extends TestCase
 
     public function test_repeated_starts_reuse_the_same_private_checkout(): void
     {
+        config(['services.clictopay.base_url' => 'https://gateway.example/payment/rest']);
         [$patient, , $appointment] = $this->makePendingAppointment();
         $url = 'https://gateway.example/checkout';
         $this->mock(ClicToPayClient::class, function (MockInterface $mock) use ($url) {
@@ -34,6 +35,57 @@ class ClickToPayReturnTest extends TestCase
         $this->assertStringStartsWith('APT-'.$appointment->id.'-', $payment->gateway_order_number);
         $this->assertNotSame($url, $payment->getRawOriginal('checkout_url'));
         $this->assertArrayNotHasKey('checkout_url', $payment->toArray());
+
+        config(['services.clictopay.base_url' => 'https://other.example/payment/rest']);
+        $this->post(route('appointments.pay', $appointment))->assertSessionHasErrors('payment');
+        $this->assertSame('pending', Payment::sole()->status);
+    }
+
+    public function test_only_sandbox_checkouts_can_be_retired_on_environment_switch(): void
+    {
+        [$patient, , $appointment] = $this->makePendingAppointment();
+        $test = 'https://test.clictopay.com';
+        $live = 'https://ipay.clictopay.com';
+        $this->mock(ClicToPayClient::class, function (MockInterface $mock) use ($test, $live) {
+            $mock->shouldReceive('isConfigured')->andReturnTrue();
+            $mock->shouldReceive('amountToMinorUnits')->andReturn(120000);
+            $mock->shouldReceive('currencyToIso4217Numeric')->andReturn('788');
+            $mock->shouldReceive('register')->twice()->andReturn(
+                ['orderId' => 'sandbox', 'formUrl' => $test.'/checkout'],
+                ['orderId' => 'live', 'formUrl' => $live.'/checkout']
+            );
+        });
+        $this->actingAs($patient);
+        $pay = route('appointments.pay', $appointment);
+        config(['services.clictopay.base_url' => $test.'/payment/rest']);
+        $this->post($pay)->assertRedirect($test.'/checkout');
+        $this->travel(1)->second();
+        config(['services.clictopay.base_url' => $live.'/payment/rest']);
+        $this->post($pay)->assertRedirect($live.'/checkout');
+        $this->assertDatabaseHas('payments', ['transaction_id' => 'sandbox', 'status' => 'failed', 'checkout_url' => null]);
+        config(['services.clictopay.base_url' => $test.'/payment/rest']);
+        $this->post($pay)->assertSessionHasErrors('payment');
+        $this->assertDatabaseHas('payments', ['transaction_id' => 'live', 'status' => 'pending']);
+    }
+
+    public function test_access_denied_does_not_block_the_next_registration(): void
+    {
+        [$patient, , $appointment] = $this->makePendingAppointment();
+        $url = 'https://gateway.example/checkout';
+        $this->mock(ClicToPayClient::class, function (MockInterface $mock) use ($url) {
+            $mock->shouldReceive('isConfigured')->andReturnTrue();
+            $mock->shouldReceive('amountToMinorUnits')->andReturn(120000);
+            $mock->shouldReceive('currencyToIso4217Numeric')->andReturn('788');
+            $mock->shouldReceive('register')->twice()->andReturn(
+                ['errorCode' => '5', 'errorMessage' => 'Access denied'],
+                ['orderId' => 'registered', 'formUrl' => $url]
+            );
+        });
+        $this->actingAs($patient);
+        $this->post(route('appointments.pay', $appointment))->assertSessionHasErrors('payment');
+        $this->assertSame('failed', Payment::sole()->status);
+        $this->travel(1)->second();
+        $this->post(route('appointments.pay', $appointment))->assertRedirect($url);
     }
 
     public function test_an_uncertain_registration_remains_reserved(): void

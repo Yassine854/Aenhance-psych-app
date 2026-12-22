@@ -74,13 +74,31 @@ class ClicToPayClient
             throw $e;
         }
 
-        $gatewayCode = $response->json('errorCode');
+        $gatewayCode = $response->json('errorCode') ?? $response->json('ErrorCode');
         Log::info('ClickToPay register HTTP result', $diagnostic + [
             'http_status' => $response->status(),
             'gateway_error_code' => is_numeric($gatewayCode) ? $gatewayCode : null,
+            'gateway_error_reason' => in_array($gatewayCode, [5, '5'], true)
+                ? $this->registrationRejection($response->json('errorMessage') ?? $response->json('ErrorMessage'))
+                : null,
         ]);
 
         return $this->decodeJson($response->throw());
+    }
+
+    // Code 5 covers several causes. Never log free text that could echo request data.
+    private function registrationRejection(mixed $message): string
+    {
+        $text = is_string($message) ? strtolower(Str::ascii($message)) : '';
+
+        return match (true) {
+            Str::contains($text, ['access denied', 'acces refuse']) => 'access_denied',
+            Str::contains($text, ['password', 'mot de passe'])
+                && Str::contains($text, ['change', 'modifier']) => 'password_change_required',
+            Str::contains($text, ['language', 'langue', 'langage']) => 'invalid_language',
+            str_contains($text, 'jsonparams') => 'invalid_json_params',
+            default => 'unrecognized',
+        };
     }
 
     /**
